@@ -17,13 +17,13 @@ export function Switches({ settings, change, status }: { settings: Settings; cha
           </div>
         )}
       </SwitchRow>
-      <SwitchRow title="Sounds" hint="Everyone in the call hears them" checked={settings.sounds} onChange={(sounds) => change({ sounds })}>
+      <SwitchRow title="Sounds" hint="Others hear them. Turn on before you join." checked={settings.sounds} onChange={(sounds) => change({ sounds })}>
         {settings.sounds && (
           <Slider label="Volume" value={Math.round(settings.volume * 100)} min={0} max={100} step={1} shown={percent(settings.volume)} onChange={(v) => change({ volume: v / 100 })} />
         )}
         {soundsNeedRejoin(settings, status) && (
           <p class="note" data-tone="problem" role="status">
-            Rejoin the call to send sounds.
+            Reload the tab and join again. Then others hear the sounds.
           </p>
         )}
       </SwitchRow>

@@ -28,7 +28,12 @@ describe('status line', () => {
     expect(line(null).text).toBe('Open a call and turn on your camera.');
     expect(line(null, 'Google Meet').text).toBe('Turn on your camera in Google Meet.');
     expect(line(null, 'Google Meet', false).text).toBe('Reload this tab once, then it works in Google Meet.');
-    expect(line(status({ video: 'waiting' })).text).toBe('Turn on your camera in Google Meet.');
+    expect(line(status({ video: 'waiting' })).text).toBe('Turn on your camera in Google Meet. If it is on, wait a moment.');
+  });
+
+  it('says so when the engine has a problem before the first picture', () => {
+    expect(line(status({ video: 'waiting', error: 'no WebGL' }))).toEqual({ text: 'Something went wrong. If your camera is on, reload this tab.', tone: 'problem' });
+    expect(line(status({ error: 'one sound is missing' })).tone).toBe('live');
   });
 
   it('reports failed detection, but not over the master switch', () => {
@@ -67,6 +72,10 @@ describe('speech and sound notes', () => {
     expect(speechNote(on, { state: 'listening', where: 'device' })?.text).toBe('Listening on this computer.');
     expect(speechNote(on, { state: 'listening', where: 'cloud' })?.text).toBe('Listening through Google.');
     expect(speechNote({ ...on, voice: false }, { state: 'needs-language-pack' })).toBeNull();
+  });
+
+  it('says where speech works when the mute button cannot be read', () => {
+    expect(speechNote(on, { state: 'no-mute-button' })).toMatchObject({ tone: 'problem', text: expect.stringMatching(/^Speech works in Google Meet and Teams only\./) });
   });
 
   it('passes on why speech is blocked', () => {

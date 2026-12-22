@@ -1,9 +1,11 @@
 import { useCallback, useState } from 'preact/hooks';
 import type { MemeReaction, Reaction } from '../../../core/types.ts';
+import type { Overrides } from '../../../shared/settings.ts';
 import { newId, saveUserMeme } from '../../../shared/library.ts';
 import { Horizon, pasteKey, UploadZone, type Refused } from '../../components/UploadZone.tsx';
 import { toast, toastError } from '../../components/toast.tsx';
 import { libraryChanged, saveShipped } from '../../lib/library.ts';
+import { isEdited } from '../../lib/overrides.ts';
 import { PageHead, type PageProps } from '../page.tsx';
 import { IMAGE_LIMIT_MB, prepareImage, titleFromName } from '../upload.ts';
 import { newMeme } from './draft.ts';
@@ -15,6 +17,7 @@ const FILTERS = {
   mine: { label: 'Mine', test: (r: Reaction) => r.origin === 'user' },
   gestures: { label: 'Gestures', test: (r: Reaction) => r.gesture !== null },
   speech: { label: 'Speech', test: (r: Reaction) => r.phrases.length > 0 },
+  changed: { label: 'Changed', test: (r: Reaction, overrides: Overrides) => isEdited(overrides, r.id) },
 };
 type Filter = keyof typeof FILTERS;
 
@@ -60,8 +63,9 @@ export function MemesPage({ settings, library, reload }: PageProps) {
   };
   const setEnabled = (reaction: Reaction, enabled: boolean) => void save({ ...reaction, enabled }).catch(toastError);
 
-  const { reactions } = library;
-  const shown = reactions.filter(FILTERS[filter].test);
+  const { reactions, overrides } = library;
+  const passing = (key: Filter) => reactions.filter((r) => FILTERS[key].test(r, overrides));
+  const shown = passing(filter);
   const own = [...shown].sort((a, b) => Number(b.origin === 'user') - Number(a.origin === 'user'));
   const empty = filter === 'mine' && !shown.length;
   const upload = waiting[0];
@@ -84,16 +88,16 @@ export function MemesPage({ settings, library, reload }: PageProps) {
       </UploadZone>
 
       <div class="chips" role="group" aria-label="Filter">
-        {(Object.keys(FILTERS) as Filter[]).map((key) => (
+        {(Object.keys(FILTERS) as Filter[]).filter((key) => key !== 'changed' || key === filter || passing(key).length > 0).map((key) => (
           <button key={key} type="button" class="os-chip" aria-pressed={filter === key} onClick={() => setFilter(key)}>
-            {FILTERS[key].label} <span class="os-anzahl os-zahl">{reactions.filter(FILTERS[key].test).length}</span>
+            {FILTERS[key].label} <span class="os-anzahl os-zahl">{passing(key).length}</span>
           </button>
         ))}
       </div>
 
       <ul class="meme-grid">
         {own.map((reaction) => (
-          <MemeCard key={reaction.id} reaction={reaction} onOpen={() => setEditing(reaction)} onEnabled={(on) => setEnabled(reaction, on)} />
+          <MemeCard key={reaction.id} reaction={reaction} edited={isEdited(overrides, reaction.id)} onOpen={() => setEditing(reaction)} onEnabled={(on) => setEnabled(reaction, on)} />
         ))}
       </ul>
 

@@ -36,6 +36,15 @@ describe('picture types', () => {
   });
 });
 
+describe('GIF size', () => {
+  const gif = (w: number, h: number) => bytes('GIF89a', [w & 255, w >> 8, h & 255, h >> 8]);
+
+  it('refuses GIFs that would be drawn far too large', () => {
+    expect(checkImage(MB, gif(3200, 1800))).toEqual({ ok: true, type: 'image/gif' });
+    expect(checkImage(MB, gif(600, 4000))).toEqual({ ok: false, message: 'This GIF has 600 x 4000 px. The limit is 3200 px per side.' });
+  });
+});
+
 describe('sound types', () => {
   it('knows the four we take', () => {
     expect(sniffAudio(bytes('ID3', [4, 0]))).toBe('audio/mpeg');

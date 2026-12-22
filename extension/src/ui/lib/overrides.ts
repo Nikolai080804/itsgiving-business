@@ -26,6 +26,9 @@ export function overrideFor(original: Reaction, edited: Reaction): ReactionOverr
   return Object.keys(out).length ? (out as ReactionOverride) : null;
 }
 
+/** Whether the user edited it. Only switching it off does not count, the switch shows that. */
+export const isEdited = (all: Overrides, id: string): boolean => Object.hasOwn(all, id) && Object.keys(all[id]!).some((field) => field !== 'enabled');
+
 /** A copy of all overrides with the one for `id` replaced, or removed when it is null. */
 export function withOverride(all: Overrides, id: string, change: ReactionOverride | null): Overrides {
   const { [id]: _old, ...rest } = all;

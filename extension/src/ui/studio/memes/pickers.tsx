@@ -57,7 +57,7 @@ export function SoundSelect(p: { value: MediaRef | null; sounds: SoundItem[]; vo
   const included = list('pack');
   const playing = chosen ? player.isPlaying(chosen.media) : false;
   return (
-    <Field label="Sound" hint="Plays in the call only while Sounds are switched on.">
+    <Field label="Sound" hint={`Plays only while Sounds are on.${own.length ? '' : ' To use your own, save this first and add one under Sounds.'}`}>
       {(id, note) => (
         <div class="with-button">
           <select id={id} class="os-feld" aria-describedby={note} value={chosen?.id ?? ''} onChange={(e) => p.onChange(p.sounds.find((s) => s.id === e.currentTarget.value)?.media ?? null)}>

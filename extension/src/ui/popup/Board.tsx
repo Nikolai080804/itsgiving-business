@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { Reaction } from '../../core/types.ts';
+import type { FireAnswer, RuntimeMessage } from '../../shared/protocol.ts';
 import { Icon } from '../components/Icon.tsx';
 import { IconButton } from '../components/controls.tsx';
 import { MemeThumb } from '../components/MemeThumb.tsx';
@@ -10,8 +11,12 @@ import { tell } from '../lib/messages.ts';
 const HINT = 'Click a meme to show it now';
 const NOT_LIVE = 'Memes show up once your camera is on in a call';
 const OFF = 'Turn the extension on to show memes';
+const OTHER_TAB = 'Switch to the call tab, then click again.';
 
-/** All memes to click. What fires a meme otherwise stands in the fixed line below, so nothing jumps. */
+/**
+ * All memes to click, own ones first. The fixed line below says what fires the meme under the pointer
+ * and what the last click did, so nothing jumps.
+ */
 export function Board({ on, live }: { on: boolean; live: boolean }) {
   const { library, error } = useLibrary();
   const [search, setSearch] = useState('');
@@ -24,12 +29,16 @@ export function Board({ on, live }: { on: boolean; live: boolean }) {
     return () => clearTimeout(timer);
   }, [fired]);
 
-  const all = library?.reactions ?? [];
+  const all = [...(library?.reactions ?? [])].sort((a, b) => Number(b.origin === 'user') - Number(a.origin === 'user'));
   const found = all.filter((r) => matches(r, search));
-  const fire = (reaction: Reaction) => {
-    if (!live) return setFired(on ? NOT_LIVE : OFF);
-    void tell({ m: 'fire', reactionId: reaction.id });
-    setFired(`${reaction.title} is on screen`);
+  const idle = live ? HINT : on ? NOT_LIVE : OFF;
+  const say = (text: string) => {
+    setLooking(null); // the pointer is still on the meme, and its line would hide the message
+    setFired(text);
+  };
+  const show = async (message: RuntimeMessage, done: string) => {
+    const answer = await tell<FireAnswer>(message);
+    say(answer?.shown ? done : answer ? OTHER_TAB : NOT_LIVE);
   };
 
   return (
@@ -40,14 +49,14 @@ export function Board({ on, live }: { on: boolean; live: boolean }) {
           <Icon name="search" size={16} />
           <input type="search" class="os-feld" placeholder="Search memes" value={search} onInput={(e) => setSearch(e.currentTarget.value)} />
         </label>
-        <IconButton icon="shuffle" label="Random meme" disabled={!live} onClick={() => void tell({ m: 'random' })} />
+        <IconButton icon="shuffle" label="Random meme" disabled={!live} onClick={() => void show({ m: 'random' }, 'A random meme is on screen')} />
         <IconButton
           icon="clear"
           label="Clear screen"
           disabled={!live}
           onClick={() => {
             void tell({ m: 'clear' });
-            setFired('Screen cleared');
+            say('Screen cleared');
           }}
         />
       </div>
@@ -56,9 +65,9 @@ export function Board({ on, live }: { on: boolean; live: boolean }) {
           <li key={reaction.id}>
             <button
               type="button"
-              aria-label={`${reaction.title}. ${howToFire(reaction)}`}
+              aria-label={`${reaction.title}. ${howToFire(reaction)}${reaction.enabled ? '' : '. Switched off.'}`}
               data-off={!reaction.enabled}
-              onClick={() => fire(reaction)}
+              onClick={() => (live ? void show({ m: 'fire', reactionId: reaction.id }, `${reaction.title} is on screen`) : say(idle))}
               onMouseEnter={() => setLooking(reaction)}
               onFocus={() => setLooking(reaction)}
               onBlur={() => setLooking(null)}
@@ -71,12 +80,14 @@ export function Board({ on, live }: { on: boolean; live: boolean }) {
         {error && <li class="board-empty">The memes could not be loaded. Close this window and open it again.</li>}
       </ul>
       <p class="board-line">
+        {/* Always there, because readers only notice changes in an element they already know. */}
+        <span role="status">{looking ? '' : fired}</span>
         {looking ? (
           <>
             <strong>{looking.title}</strong> <span>{howToFire(looking)}</span>
           </>
         ) : (
-          <span aria-live="polite">{fired ?? (live ? HINT : on ? NOT_LIVE : OFF)}</span>
+          !fired && <span>{idle}</span>
         )}
       </p>
     </section>

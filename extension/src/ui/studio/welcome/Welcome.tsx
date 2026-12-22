@@ -11,13 +11,16 @@ import { useStage } from '../stage/useStage.ts';
 const STEPS = [
   { title: 'Check your camera', text: 'Give a thumbs up once you see yourself. A meme should appear.' },
   { title: 'Learn your resting face', text: 'Seven seconds of looking bored. Faces like side eye are read against it.' },
-  { title: 'Choose what is on', text: 'You can change all of this in the toolbar, also during a call.' },
+  { title: 'Choose what is on', text: "Click our icon in Chrome's toolbar to change this later. Sounds need to be on before you join." },
 ] as const;
 
 export function Welcome({ settings, change }: PageProps) {
   const [step, setStep] = useState(0);
   const stage = useStage();
-  const learning = useLearnFace(stage, () => setStep(2));
+  const learning = useLearnFace(stage, () => {
+    stage.stop();
+    setStep(2);
+  });
   const { title, text } = STEPS[step]!;
   const heading = useRef<HTMLHeadingElement>(null);
   // Screen readers and keyboards start at the top of each step.
@@ -60,11 +63,12 @@ export function Welcome({ settings, change }: PageProps) {
             <SwitchRow title="Gestures and faces" hint="Hold a pose for half a second and its meme appears." checked={settings.gestures} onChange={(gestures) => change({ gestures })} />
             <SwitchRow
               title="Speech"
-              hint='Ask "What would Christian Lindner say right now?" and his quote appears. Uses your microphone.'
+              hint='Ask "What would Christian Lindner say?" and a real quote appears. Uses your microphone. Chrome loads a speech pack once.'
               checked={settings.voice}
               onChange={(voice) => change({ voice })}
             />
             <SwitchRow title="Sounds" hint="Memes make noise, and everyone in the call hears it." checked={settings.sounds} onChange={(sounds) => change({ sounds })} />
+            <p class="os-notiz">Pin our icon first: puzzle icon in Chrome's toolbar, then the pin next to "it's giving business".</p>
           </div>
         )}
 

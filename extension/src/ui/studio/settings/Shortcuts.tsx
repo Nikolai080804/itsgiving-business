@@ -6,7 +6,7 @@ const NAMES: Record<string, string> = {
   'toggle-all': 'Turn everything on or off',
   'toggle-voice': 'Turn speech on or off',
   'random-meme': 'Show a random meme',
-  clear: 'Clear the screen',
+  clear: 'Clear screen',
 };
 
 export function Shortcuts() {

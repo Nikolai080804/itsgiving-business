@@ -1,7 +1,8 @@
-import { checkSound, HEAD_BYTES } from '../upload.ts';
+import { checkSound, HEAD_BYTES, type AudioType } from '../upload.ts';
 import { mixDown } from './wav.ts';
 
 export interface OpenedSound {
+  type: AudioType;
   samples: Float32Array<ArrayBuffer>;
   rate: number;
   duration: number;
@@ -21,5 +22,5 @@ export async function openSound(file: Blob): Promise<OpenedSound> {
   }
   if (buffer.duration < 0.1) throw new Error('This sound is empty.');
   const channels = Array.from({ length: buffer.numberOfChannels }, (_, i) => buffer.getChannelData(i));
-  return { samples: mixDown(channels), rate: buffer.sampleRate, duration: buffer.duration };
+  return { type: check.type, samples: mixDown(channels), rate: buffer.sampleRate, duration: buffer.duration };
 }

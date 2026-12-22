@@ -1,5 +1,5 @@
 import { useRef, useState } from 'preact/hooks';
-import { deleteUserMeme, deleteUserSound, exportLibrary, importLibrary } from '../../../shared/library.ts';
+import { deleteUserMeme, deleteUserSound } from '../../../shared/library.ts';
 import { saveBaseline, saveMutedPeople, saveOverrides } from '../../../shared/store.ts';
 import { Button } from '../../components/controls.tsx';
 import { Confirm, type Question } from '../../components/dialogs.tsx';
@@ -7,33 +7,48 @@ import { toast, toastError } from '../../components/toast.tsx';
 import { libraryChanged, type Library } from '../../lib/library.ts';
 import { saveFile } from '../../lib/save-file.ts';
 import { Section } from '../page.tsx';
-
-const count = (n: number, one: string): string => `${n} ${one}${n === 1 ? '' : 's'}`;
+import { BACKUP_NAME, count, exportBackup, importBackup, importedText } from './backup.ts';
 
 /** "This deletes 3 memes, 1 sound, ..." without the things there are none of. */
-function whatGoes(memes: number, sounds: number): string {
+function whatGoes(memes: number, sounds: number, canExport: boolean): string {
   const own = [memes && count(memes, 'meme'), sounds && count(sounds, 'sound')].filter(Boolean);
   const all = [...own, 'your changes to the included memes', 'your choice of people'];
-  const copy = own.length ? 'It cannot be undone, so export first if you want a copy.' : 'It cannot be undone.';
-  return `This deletes ${all.join(', ')} and your resting face. ${copy}`;
+  const copy = canExport ? ' Export first if you want a copy of everything except the resting face.' : '';
+  return `This deletes ${all.join(', ')} and your resting face. It cannot be undone.${copy}`;
 }
 
 export function OwnData({ library, reload }: { library: Library; reload: () => Promise<void> }) {
   const input = useRef<HTMLInputElement>(null);
   const [question, setQuestion] = useState<Question | null>(null);
+  const [busy, setBusy] = useState<'export' | 'import' | null>(null);
   const memes = library.reactions.filter((r) => r.origin === 'user');
   const sounds = library.sounds.filter((s) => s.origin === 'user');
-  const nothing = !memes.length && !sounds.length;
+  const nothing = !memes.length && !sounds.length && !Object.keys(library.overrides).length && library.people.every((p) => p.enabled);
 
-  const load = async (file: File) => {
+  const save = async () => {
+    setBusy('export');
     try {
-      const added = await importLibrary(file);
-      await reload();
-      void libraryChanged();
-      toast(`Added ${count(added.memes, 'meme')} and ${count(added.sounds, 'sound')}`);
+      saveFile(await exportBackup(), BACKUP_NAME);
     } catch (error) {
       toastError(error);
     }
+    setBusy(null);
+  };
+
+  const load = async (file: File) => {
+    setBusy('import');
+    try {
+      const added = await importBackup(file);
+      const text = importedText(added);
+      if (added.memes || added.sounds || added.changes) toast(text);
+      else toastError(text);
+    } catch (error) {
+      toastError(error);
+    }
+    // Also after an error: part of the file may have been saved before the disk was full.
+    await reload();
+    void libraryChanged();
+    setBusy(null);
   };
 
   const deleteAll = async () => {
@@ -48,11 +63,11 @@ export function OwnData({ library, reload }: { library: Library; reload: () => P
   return (
     <Section title="Your memes and sounds" hint={`${count(memes.length, 'meme')} and ${count(sounds.length, 'sound')} of your own.`}>
       <div class="buttons">
-        <Button icon="download" disabled={nothing} onClick={() => void exportLibrary().then((f) => saveFile(f, 'my-business-memes.json'), toastError)}>
-          Export
+        <Button icon="download" disabled={nothing || busy !== null} onClick={() => void save()}>
+          {busy === 'export' ? 'Exporting' : 'Export'}
         </Button>
-        <Button icon="upload" onClick={() => input.current?.click()}>
-          Import
+        <Button icon="upload" disabled={busy !== null} onClick={() => input.current?.click()}>
+          {busy === 'import' ? 'Importing' : 'Import'}
         </Button>
         <input
           ref={input}
@@ -68,10 +83,11 @@ export function OwnData({ library, reload }: { library: Library; reload: () => P
         <Button
           look="quiet"
           icon="trash"
+          disabled={busy !== null}
           onClick={() =>
             setQuestion({
               title: 'Delete everything of yours?',
-              text: whatGoes(memes.length, sounds.length),
+              text: whatGoes(memes.length, sounds.length, !nothing),
               confirm: 'Delete all',
               onConfirm: () => deleteAll().catch(toastError),
             })
@@ -80,7 +96,7 @@ export function OwnData({ library, reload }: { library: Library; reload: () => P
           Delete everything of mine
         </Button>
       </div>
-      <p class="os-notiz">One file with all your memes and sounds, to keep or to give to a friend.</p>
+      <p class="os-notiz">One file with your memes, your sounds and what you changed, to keep or to give to a friend. Your resting face is not in it.</p>
       {question && <Confirm question={question} onClose={() => setQuestion(null)} />}
     </Section>
   );

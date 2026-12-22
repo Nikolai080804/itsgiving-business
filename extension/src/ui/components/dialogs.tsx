@@ -3,12 +3,30 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Button, IconButton } from './controls.tsx';
 
-function useOpenDialog() {
+/**
+ * Escape is handled before the browser does it: after a few in a row Chrome closes a window without asking,
+ * and a question about unsaved changes would open inside a window that is gone.
+ */
+function useOpenDialog(onEscape: () => void) {
   const ref = useRef<HTMLDialogElement>(null);
+  const latest = useRef(onEscape);
+  latest.current = onEscape;
   useEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();
-    return () => dialog?.close();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.isComposing) return;
+      // A question can lie on top of a drawer. Only the uppermost window answers.
+      if ([...document.querySelectorAll('dialog[open]')].at(-1) !== dialog) return;
+      event.preventDefault();
+      latest.current();
+    };
+    // On the document, because a click on an empty spot takes the focus out of the window.
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      dialog?.close();
+    };
   }, []);
   return ref;
 }
@@ -23,8 +41,11 @@ export interface Question {
 }
 
 export function Confirm({ question, onClose }: { question: Question; onClose: () => void }) {
-  const ref = useOpenDialog();
   const [busy, setBusy] = useState(false);
+  const close = () => {
+    if (!busy) onClose();
+  };
+  const ref = useOpenDialog(close);
   return (
     <dialog
       ref={ref}
@@ -33,7 +54,7 @@ export function Confirm({ question, onClose }: { question: Question; onClose: ()
       aria-describedby="confirm-text"
       onCancel={(e) => {
         e.preventDefault();
-        if (!busy) onClose();
+        close();
       }}
     >
       <h2 class="os-zwischentitel" id="confirm-title">
@@ -63,9 +84,22 @@ export function Confirm({ question, onClose }: { question: Question; onClose: ()
   );
 }
 
-/** Panel from the right. `onClose` decides whether it really closes, for unsaved changes. */
-export function Drawer(p: { title: string; note?: string; onClose: () => void; footer: ComponentChildren; children: ComponentChildren }) {
-  const ref = useOpenDialog();
+interface DrawerProps {
+  title: string;
+  note?: string;
+  /** Decides whether it really closes, for unsaved changes. */
+  onClose: () => void;
+  /** Why the last try failed. Toasts lie behind the drawer, so it is said here. */
+  problem?: string | null;
+  /** The content has its own `autofocus`. */
+  focusInside?: boolean;
+  footer: ComponentChildren;
+  children: ComponentChildren;
+}
+
+/** Panel from the right. */
+export function Drawer(p: DrawerProps) {
+  const ref = useOpenDialog(p.onClose);
   return (
     <dialog
       ref={ref}
@@ -81,15 +115,20 @@ export function Drawer(p: { title: string; note?: string; onClose: () => void; f
     >
       <div class="drawer-inside">
         <header>
-          {/* Gets the focus on opening, so that nothing is pressed by accident and readers start here. */}
-          <h2 class="os-zwischentitel" tabIndex={-1} autofocus>
+          {/* Usually gets the focus on opening, so that nothing is pressed by accident and readers start here. */}
+          <h2 class="os-zwischentitel" tabIndex={-1} autofocus={!p.focusInside}>
             {p.title}
           </h2>
           {p.note && <span class="os-notiz">{p.note}</span>}
           <IconButton icon="close" label="Close" onClick={p.onClose} />
         </header>
         <div class="drawer-body">{p.children}</div>
-        <footer>{p.footer}</footer>
+        <footer>
+          <p class="os-feld-fehler" role="alert">
+            {p.problem}
+          </p>
+          {p.footer}
+        </footer>
       </div>
     </dialog>
   );

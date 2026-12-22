@@ -11,7 +11,7 @@ export interface Draft {
   durationMs: number;
 }
 
-/** The same limits an imported library has to keep, see shared/library.ts. */
+/** An imported file is cut to the same limits, see settings/backup.ts. */
 export const LIMITS = { title: 80, entries: 12, caption: 120, phrase: 80 } as const;
 
 export const draftOf = (reaction: Reaction): Draft => ({
@@ -30,6 +30,13 @@ export function linesOf(text: string, longest: number): string[] {
     .map((line) => line.replace(/\s+/g, ' ').trim().slice(0, longest))
     .filter(Boolean);
   return [...new Set(lines)].slice(0, LIMITS.entries);
+}
+
+/** Said before saving, because the rest would be gone without a word. Null when everything fits. */
+export function tooMuch(text: string, longest: number): string | null {
+  const lines = text.split('\n').map((line) => line.replace(/\s+/g, ' ').trim());
+  const fits = new Set(lines.filter(Boolean)).size <= LIMITS.entries && lines.every((line) => line.length <= longest);
+  return fits ? null : `Only the first ${LIMITS.entries} lines are kept, ${longest} characters each.`;
 }
 
 export function applyDraft<T extends Reaction>(reaction: T, draft: Draft): T {

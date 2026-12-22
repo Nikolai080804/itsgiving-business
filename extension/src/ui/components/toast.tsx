@@ -9,7 +9,8 @@ interface Message {
 let show: (message: Message) => void = () => {};
 
 export const toast = (text: string): void => show({ text, bad: false });
-export const toastError = (error: unknown): void => show({ text: error instanceof Error ? error.message : String(error), bad: true });
+export const reasonOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
+export const toastError = (error: unknown): void => show({ text: reasonOf(error), bad: true });
 
 const STAY_MS = 4000;
 

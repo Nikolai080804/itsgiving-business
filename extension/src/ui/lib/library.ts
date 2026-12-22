@@ -5,7 +5,7 @@ import type { MediaRef, Pack, Reaction, SoundItem } from '../../core/types.ts';
 import { deleteUserSound, getFile, listUserMemes, listUserSounds } from '../../shared/library.ts';
 import type { RuntimeMessage } from '../../shared/protocol.ts';
 import type { Overrides } from '../../shared/settings.ts';
-import { loadMutedPeople, loadOverrides, onStoreChange, saveOverrides } from '../../shared/store.ts';
+import { loadMutedPeople, loadOverrides, onStoreChange, saveMutedPeople, saveOverrides } from '../../shared/store.ts';
 import { tell } from './messages.ts';
 import { overrideFor, withOverride } from './overrides.ts';
 
@@ -63,6 +63,17 @@ export const removeSound = (sound: SoundItem): Promise<void> =>
       Object.entries(overrides).map(([id, o]) => [id, o.sound && isSame(o.sound, sound.media) ? { ...o, sound: null } : o]),
     );
     await saveOverrides(next);
+  });
+
+/** Adds changes from a backup, returns how many are new. What the user has changed here already stays. */
+export const addChanges = (overrides: Overrides, people: string[]): Promise<number> =>
+  inTurn(async () => {
+    const [current, muted] = await Promise.all([loadOverrides(), loadMutedPeople()]);
+    const added = Object.keys(overrides).filter((id) => !Object.hasOwn(current, id));
+    const more = [...new Set(people)].filter((id) => !muted.includes(id));
+    if (added.length) await saveOverrides({ ...overrides, ...current });
+    if (more.length) await saveMutedPeople([...muted, ...more]);
+    return added.length + more.length;
   });
 
 export const isSame = (a: MediaRef | null, b: MediaRef | null): boolean => a?.store === b?.store && a?.key === b?.key;

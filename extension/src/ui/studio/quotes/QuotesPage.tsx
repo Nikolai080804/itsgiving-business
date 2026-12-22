@@ -9,7 +9,7 @@ import { PageHead, type PageProps } from '../page.tsx';
 
 const Portrait = ({ person }: { person: Person }) => <img class="portrait" src={packUrl(person.portrait, 'portraits')} alt="" loading="lazy" decoding="async" />;
 
-export function QuotesPage({ settings, library, reload }: PageProps) {
+export function QuotesPage({ settings, change, library, reload }: PageProps) {
   const { people } = library;
   const [chosenId, setChosenId] = useState(people[0]?.id);
   const chosen = people.find((p) => p.id === chosenId) ?? people[0];
@@ -25,13 +25,21 @@ export function QuotesPage({ settings, library, reload }: PageProps) {
       <PageHead title="Quotes." more="Real ones, with the source." />
       <p class="page-lead">
         Say "What would {chosen?.name ?? 'Christian Lindner'} say right now?" and pause. The quote appears as soon as you have finished.
-        {!settings.voice && ' Speech is off at the moment, you can switch it on in Settings.'}
+        {!settings.voice && (
+          <>
+            {' '}
+            Speech is off.{' '}
+            <button type="button" class="link" onClick={() => change({ voice: true })}>
+              Turn on speech
+            </button>
+          </>
+        )}
       </p>
       {chosen ? (
         <div class="quotes">
           <ul class="people" aria-label="People">
             {people.map((person) => (
-              <li key={person.id} class="os-zeile" aria-selected={person.id === chosen.id} data-off={!person.enabled}>
+              <li key={person.id} class="os-zeile" data-chosen={person.id === chosen.id} data-off={!person.enabled}>
                 <button type="button" aria-pressed={person.id === chosen.id} onClick={() => setChosenId(person.id)}>
                   <Portrait person={person} />
                   <span>

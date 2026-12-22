@@ -1,4 +1,4 @@
-/** The whole sound with a start and an end handle. Handles move by mouse, touch and arrow keys. */
+/** The whole sound with a start and an end handle. Handles move by mouse, touch and keyboard. */
 import { useMemo, useRef } from 'preact/hooks';
 import type { OpenedSound } from './open.ts';
 import { moveHandle, peaks, type Selection } from './wav.ts';
@@ -49,9 +49,10 @@ export function Waveform({ sound, part, position, onChange }: Props) {
       }}
       onKeyDown={(e) => {
         const steps = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -10, PageUp: 10 }[e.key];
-        if (!steps) return;
+        const to = e.key === 'Home' ? 0 : e.key === 'End' ? sound.duration : steps && part[which] + steps * STEP_SECONDS;
+        if (to === undefined) return;
         e.preventDefault();
-        onChange(moveHandle(part, which, part[which] + steps * STEP_SECONDS, sound.duration));
+        onChange(moveHandle(part, which, to, sound.duration));
       }}
     />
   );

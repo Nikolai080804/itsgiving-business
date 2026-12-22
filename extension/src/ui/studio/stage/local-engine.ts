@@ -105,6 +105,7 @@ export class LocalEngine {
   }
 
   status = (): EngineStatus => this.#engine.status();
+  fire = (reactionId: string): void => this.#engine.fire(reactionId);
   random = (): void => this.#engine.random();
   clear = (): void => this.#engine.clear();
   /** As if the sentence had been spoken. */

@@ -1,5 +1,5 @@
 /** Learns the user's resting face, so that faces are read against it. */
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { BaselineCollector } from '../../../core/baseline.ts';
 import type { StoredBaseline } from '../../../shared/settings.ts';
 import { loadBaseline, saveBaseline } from '../../../shared/store.ts';
@@ -12,11 +12,13 @@ const LEARN_MS = 7000;
 const EXTRA_MS = 8000;
 const NOT_SEEN = 'Your face was not in the picture long enough. Sit in front of the camera and try again.';
 
-type Step = { name: 'idle' } | { name: 'running'; left: number } | { name: 'problem'; text: string; result: StoredBaseline | null };
+type Step = { name: 'idle' } | { name: 'running'; /** 0 in the extra time. */ left: number } | { name: 'problem'; text: string; result: StoredBaseline | null };
 
 export function useLearnFace(stage: Stage, onDone?: () => void) {
   const [step, setStep] = useState<Step>({ name: 'idle' });
   const [made, setMade] = useState<string | null>(null);
+  /** The button that started it, to get the focus back. */
+  const opener = useRef<Element | null>(null);
   const running = step.name === 'running';
   const { watchFace } = stage;
 
@@ -41,7 +43,7 @@ export function useLearnFace(stage: Stage, onDone?: () => void) {
       const left = end - performance.now();
       if (left > 0) return setStep({ name: 'running', left });
       const result = collector.finish(new Date());
-      if (!result && left > -EXTRA_MS) return;
+      if (!result && left > -EXTRA_MS) return setStep({ name: 'running', left: 0 });
       clearInterval(timer);
       const warnings = result ? collector.warnings() : [NOT_SEEN];
       if (result && !warnings.length) void keep(result).catch(toastError);
@@ -62,7 +64,11 @@ export function useLearnFace(stage: Stage, onDone?: () => void) {
     step,
     made,
     ready: stage.status?.detector === 'ready',
-    start: () => setStep({ name: 'running', left: LEARN_MS }),
+    opener,
+    start: () => {
+      if (step.name === 'idle') opener.current = document.activeElement;
+      setStep({ name: 'running', left: LEARN_MS });
+    },
     cancel: () => setStep({ name: 'idle' }),
     keep: (result: StoredBaseline) => void keep(result).catch(toastError),
   };
@@ -71,15 +77,21 @@ export type Learning = ReturnType<typeof useLearnFace>;
 
 /** Lies over the camera picture while learning. */
 export function LearnOverlay({ learning }: { learning: Learning }) {
-  const { step } = learning;
+  const { step, opener } = learning;
+  const box = useRef<HTMLDivElement>(null);
+  // The button just pressed is off or gone in the next step, and the keyboard would start at the top of the page.
+  useEffect(() => {
+    if (step.name !== 'idle') [...(box.current?.querySelectorAll('button') ?? [])].at(-1)?.focus();
+    else if (document.activeElement === document.body && opener.current instanceof HTMLElement) opener.current.focus();
+  }, [step.name, opener]);
   if (step.name === 'idle') return null;
   if (step.name === 'running') {
     return (
-      <div class="learn">
+      <div class="learn" ref={box}>
         <p class="os-titel os-zahl" aria-hidden="true">
           {Math.ceil(step.left / 1000)}
         </p>
-        <p role="status">Look bored. Do not talk or smile for {LEARN_MS / 1000} seconds.</p>
+        <p role="status">{step.left > 0 ? `Look bored. Do not talk or smile for ${LEARN_MS / 1000} seconds.` : 'Still looking for your face.'}</p>
         <Progress value={1 - step.left / LEARN_MS} label="Learning your face" />
         <Button onClick={learning.cancel}>Cancel</Button>
       </div>
@@ -87,7 +99,7 @@ export function LearnOverlay({ learning }: { learning: Learning }) {
   }
   const { result } = step;
   return (
-    <div class="learn">
+    <div class="learn" ref={box}>
       <p role="alert">{step.text}</p>
       <div class="actions">
         <Button look="quiet" onClick={learning.cancel}>

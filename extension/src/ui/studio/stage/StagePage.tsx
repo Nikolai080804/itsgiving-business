@@ -7,6 +7,7 @@ import { GestureList } from './GestureList.tsx';
 import { LearnOverlay, useLearnFace } from './LearnFace.tsx';
 import { NumbersPanel } from './NumbersPanel.tsx';
 import { RecordBar } from './RecordBar.tsx';
+import { ShowMeme } from './ShowMeme.tsx';
 import { SpeechTest } from './SpeechTest.tsx';
 import { useStage } from './useStage.ts';
 
@@ -75,6 +76,7 @@ export function StagePage({ settings, library }: PageProps) {
                 : 'Takes 7 seconds. Side eye and fake smile are read against your resting face.'}
             </p>
           </div>
+          <ShowMeme library={library} onShow={engine && engine.fire} />
           <SpeechTest library={library} settings={settings} onSay={engine && engine.say} />
           <NumbersPanel status={status} numbers={stage.numbers} />
         </div>

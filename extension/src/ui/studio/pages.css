@@ -19,7 +19,7 @@
 .record fieldset:disabled { opacity: 0.45; }
 .record .os-knopf { min-width: 112px; }
 .learn-row { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--os-4); padding-top: var(--os-4); border-top: 1px solid var(--os-linie); }
-.speech-test { padding-top: var(--os-4); border-top: 1px solid var(--os-linie); }
+.show-meme, .speech-test { padding-top: var(--os-4); border-top: 1px solid var(--os-linie); }
 .speech-result { min-height: 40px; padding-top: var(--os-2); color: var(--os-tinte-2); }
 .numbers { font-size: 13px; color: var(--os-tinte-3); }
 .numbers dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 2px var(--os-5); margin: var(--os-3) 0; font-family: var(--font-os-mono); font-size: 12px; letter-spacing: 0; }
@@ -48,7 +48,7 @@
 .meme-open:hover { border-color: var(--os-akzent); transition-duration: var(--os-dauer-an); }
 .meme-card[data-off='true'] .meme-open { opacity: 0.45; }
 .meme-name { display: flex; align-items: center; justify-content: space-between; gap: var(--os-2); }
-.meme-name h2 { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.meme-name h2 { cursor: pointer; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .marks { display: flex; flex-wrap: wrap; gap: 4px; }
 .marks .os-kat { display: block; max-width: 100%; line-height: 22px; overflow: hidden; text-overflow: ellipsis; }
 .marks .os-kat::before { display: inline-block; margin-right: 6px; vertical-align: middle; }
@@ -94,6 +94,7 @@
 .people button { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--os-3); padding: 10px 0 10px var(--os-3); border: 0; background: none; text-align: left; cursor: pointer; border-radius: var(--os-radius-knopf); }
 .people button > span { display: grid; min-width: 0; }
 .people .os-zeile-sub { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.people li[data-chosen='true'] { background: var(--os-wahl-flaeche); }
 .people li[data-off='true'] .portrait { opacity: 0.45; }
 .portrait { flex: none; width: 40px; height: 40px; border-radius: 50%; object-fit: cover; object-position: center 20%; background: var(--os-flaeche-3); }
 .quote-list { position: sticky; top: 88px; }

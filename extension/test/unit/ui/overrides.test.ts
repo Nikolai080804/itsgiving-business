@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { MemeReaction } from '../../../src/core/types.ts';
-import { overrideFor, withOverride } from '../../../src/ui/lib/overrides.ts';
+import { isEdited, overrideFor, withOverride } from '../../../src/ui/lib/overrides.ts';
 
 const stonks: MemeReaction = {
   id: 'stonks',
@@ -32,6 +32,11 @@ describe('changes to a shipped meme', () => {
   it('forgets a field that is back to the original', () => {
     const changed = overrideFor(stonks, { ...stonks, layout: 'full', enabled: false });
     expect(overrideFor(stonks, { ...stonks, ...changed, layout: 'side' } as MemeReaction)).toEqual({ enabled: false });
+  });
+
+  it('calls a meme changed when more than its switch differs', () => {
+    const all = { stonks: { enabled: false }, drake: { enabled: true, gesture: null } };
+    expect([isEdited(all, 'stonks'), isEdited(all, 'drake'), isEdited(all, 'fine'), isEdited(all, 'toString')]).toEqual([false, true, false, false]);
   });
 
   it('removes the entry when a meme is back to the original', () => {

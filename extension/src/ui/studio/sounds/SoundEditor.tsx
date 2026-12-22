@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { Button, Field } from '../../components/controls.tsx';
 import { Confirm, Drawer, type Question } from '../../components/dialogs.tsx';
-import { toastError } from '../../components/toast.tsx';
+import { reasonOf } from '../../components/toast.tsx';
 import { useLeaveGuard } from '../../lib/leave.ts';
 import { LIMITS } from '../memes/draft.ts';
 import type { OpenedSound } from './open.ts';
@@ -55,6 +55,7 @@ export function SoundEditor({ sound, title: first, note, volume, onSave, onClose
   const [part, setPart] = useState(() => firstSelection(sound.duration));
   const [question, setQuestion] = useState<Question | null>(null);
   const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
   const player = usePartPlayer(sound, part, volume);
   const { stop } = player;
   const length = part.end - part.start;
@@ -77,13 +78,14 @@ export function SoundEditor({ sound, title: first, note, volume, onSave, onClose
     if (missing) return;
     stop();
     setSaving(true);
+    setFailed(null);
     try {
       const samples = cut(sound.samples, sound.rate, part.start, part.end);
       const file = new Blob([encodeWav(samples, sound.rate)], { type: 'audio/wav' });
       await onSave(title.trim(), file, Math.round((samples.length / sound.rate) * 1000));
       onClose();
     } catch (error) {
-      toastError(error);
+      setFailed(`Could not save. ${reasonOf(error)}`);
       setSaving(false);
     }
   };
@@ -93,6 +95,7 @@ export function SoundEditor({ sound, title: first, note, volume, onSave, onClose
       title="New sound"
       note={note}
       onClose={leave}
+      problem={failed}
       footer={
         <>
           <Button icon={player.position === null ? 'play' : 'stop'} onClick={player.position === null ? player.play : stop}>

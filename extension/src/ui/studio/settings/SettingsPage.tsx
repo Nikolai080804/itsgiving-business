@@ -1,4 +1,5 @@
 import type { ComponentChildren } from 'preact';
+import { useState } from 'preact/hooks';
 import { Choice, Field, Slider, SwitchRow } from '../../components/controls.tsx';
 import type { Settings } from '../../../shared/settings.ts';
 import { seconds } from '../../lib/describe.ts';
@@ -13,7 +14,7 @@ const SENSITIVITY = [
   { value: 'lively', label: 'Lively' },
 ] as const;
 const SENSITIVITY_HINT: Record<Settings['sensitivity'], string> = {
-  calm: 'Poses must be held half as long again. Fewer memes by mistake.',
+  calm: 'Hold poses 50 % longer. Fewer memes by mistake.',
   normal: 'Most poses need about half a second.',
   lively: 'Poses fire a third sooner. More memes by mistake.',
 };
@@ -25,7 +26,6 @@ const PLACEMENT = [
 const LANGUAGES = [
   { value: 'en-US', label: 'English (US)' },
   { value: 'en-GB', label: 'English (UK)' },
-  { value: 'de-DE', label: 'German' },
 ] as const;
 const ENGINES = [
   { value: 'device', label: 'On this computer' },
@@ -39,10 +39,6 @@ const CURRENCIES = ['€', '$', '£', 'CHF'];
 
 export function SettingsPage({ settings, change, library, reload }: PageProps) {
   const { meeting } = settings;
-  const number = (key: 'people' | 'hourly', most: number) => (e: { currentTarget: HTMLInputElement }) => {
-    const value = Math.round(e.currentTarget.valueAsNumber);
-    if (value >= 1 && value <= most) change({ meeting: { ...meeting, [key]: value } });
-  };
   return (
     <>
       <PageHead title="Settings." more="Saved as you change them." />
@@ -52,7 +48,10 @@ export function SettingsPage({ settings, change, library, reload }: PageProps) {
         <Setting label="Sensitivity" hint={SENSITIVITY_HINT[settings.sensitivity]}>
           <Choice label="Sensitivity" value={settings.sensitivity} options={SENSITIVITY} onChange={(sensitivity) => change({ sensitivity })} />
         </Setting>
-        <Setting label="Where memes appear" hint="Applies to all memes unless you leave it to each one.">
+        <Setting
+          label="Where memes appear"
+          hint={settings.placement === 'auto' ? 'You choose the place in each meme.' : "Overrides each meme's own place. Bottom and full-picture memes stay put."}
+        >
           <Choice label="Where memes appear" value={settings.placement} options={PLACEMENT} onChange={(placement) => change({ placement })} />
         </Setting>
         <p>
@@ -70,7 +69,7 @@ export function SettingsPage({ settings, change, library, reload }: PageProps) {
           <Choice label="Language you speak" value={settings.voiceLang} options={LANGUAGES} onChange={(voiceLang) => change({ voiceLang })} />
         </Setting>
         <Slider
-          label="Pause before a quote appears"
+          label="Pause before speech fires"
           value={settings.voiceDelayMs / 1000}
           min={0.3}
           max={2}
@@ -87,12 +86,8 @@ export function SettingsPage({ settings, change, library, reload }: PageProps) {
 
       <Section title="Meeting cost" hint="For the ticker that counts what the meeting costs.">
         <div class="three">
-          <Field label="People">
-            {(id) => <input id={id} class="os-feld" type="number" min={1} max={500} defaultValue={String(meeting.people)} onInput={number('people', 500)} />}
-          </Field>
-          <Field label="Cost per hour each">
-            {(id) => <input id={id} class="os-feld" type="number" min={1} max={5000} defaultValue={String(meeting.hourly)} onInput={number('hourly', 5000)} />}
-          </Field>
+          <NumberField label="People" value={meeting.people} most={500} onChange={(people) => change({ meeting: { ...meeting, people } })} />
+          <NumberField label="Cost per hour each" value={meeting.hourly} most={5000} onChange={(hourly) => change({ meeting: { ...meeting, hourly } })} />
           <Field label="Currency">
             {(id) => (
               <select id={id} class="os-feld" value={meeting.currency} onChange={(e) => change({ meeting: { ...meeting, currency: e.currentTarget.value } })}>
@@ -119,6 +114,34 @@ export function SettingsPage({ settings, change, library, reload }: PageProps) {
       </Section>
       <Credits pack={library.pack} />
     </>
+  );
+}
+
+/** What was typed stays, also while it cannot be used. */
+function NumberField(p: { label: string; value: number; most: number; onChange: (value: number) => void }) {
+  const [wrong, setWrong] = useState(false);
+  const read = (typed: number) => {
+    const value = Math.round(typed);
+    const fits = value >= 1 && value <= p.most;
+    setWrong(!fits);
+    if (fits) p.onChange(value);
+  };
+  return (
+    <Field label={p.label} error={wrong ? `Between 1 and ${p.most}.` : null}>
+      {(id, note) => (
+        <input
+          id={id}
+          class="os-feld"
+          type="number"
+          min={1}
+          max={p.most}
+          defaultValue={String(p.value)}
+          aria-describedby={note}
+          aria-invalid={wrong}
+          onInput={(e) => read(e.currentTarget.valueAsNumber)}
+        />
+      )}
+    </Field>
   );
 }
 

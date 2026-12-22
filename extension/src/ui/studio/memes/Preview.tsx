@@ -70,7 +70,7 @@ export function Preview({ reaction, draft, file }: { reaction: Reaction; draft: 
             </div>
           )
         ) : (
-          <p class="preview-effect">Drawn live in your picture. Try it on the stage.</p>
+          <p class="preview-effect">Drawn live in your picture. To see it, pick it under "Show a meme" on the Stage.</p>
         )}
       </div>
       {captions.length > 1 && (

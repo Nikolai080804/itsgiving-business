@@ -3,8 +3,8 @@ import { Switch } from '../../components/controls.tsx';
 import { MemeThumb } from '../../components/MemeThumb.tsx';
 import { gestureOf } from '../../lib/describe.ts';
 
-/** What fires a meme, in the colours of the product: blue for gestures, bordeaux for speech, green for own. */
-export function Marks({ reaction }: { reaction: Reaction }) {
+/** What fires a meme, in the colours of the product: blue for gestures, bordeaux for speech, green for own, grey for the rest. */
+export function Marks({ reaction, edited }: { reaction: Reaction; edited: boolean }) {
   const gesture = gestureOf(reaction.gesture);
   const [phrase, ...more] = reaction.phrases;
   return (
@@ -12,6 +12,11 @@ export function Marks({ reaction }: { reaction: Reaction }) {
       {reaction.origin === 'user' && (
         <span class="os-kat" data-kat="gruen">
           Mine
+        </span>
+      )}
+      {edited && (
+        <span class="os-kat" data-kat="grau">
+          Changed
         </span>
       )}
       {gesture && (
@@ -33,7 +38,7 @@ export function Marks({ reaction }: { reaction: Reaction }) {
   );
 }
 
-export function MemeCard(p: { reaction: Reaction; onOpen: () => void; onEnabled: (on: boolean) => void }) {
+export function MemeCard(p: { reaction: Reaction; edited: boolean; onOpen: () => void; onEnabled: (on: boolean) => void }) {
   const { reaction } = p;
   return (
     <li class="meme-card" data-off={!reaction.enabled}>
@@ -41,10 +46,11 @@ export function MemeCard(p: { reaction: Reaction; onOpen: () => void; onEnabled:
         <MemeThumb reaction={reaction} />
       </button>
       <div class="meme-name">
-        <h2>{reaction.title}</h2>
+        {/* For the mouse only: with the keyboard the picture is the button. */}
+        <h2 onClick={p.onOpen}>{reaction.title}</h2>
         <Switch label={`${reaction.title} on`} checked={reaction.enabled} onChange={p.onEnabled} />
       </div>
-      <Marks reaction={reaction} />
+      <Marks reaction={reaction} edited={p.edited} />
     </li>
   );
 }

@@ -50,8 +50,9 @@ export function CameraView({ stage, mirror, title, text, children }: Props) {
           </Button>
         </div>
       )}
-      <div class="camera-chip" data-on={Boolean(held) || waiting} aria-live="polite">
-        <span>{held ? gestureOf(held.id)?.label : detector === 'failed' ? 'Gestures did not start. Turn the camera off and on again.' : 'Gestures start in a moment'}</span>
+      <div class="camera-chip" data-on={Boolean(held) || waiting}>
+        {/* Only the words. The bar changes many times a second. */}
+        <span aria-live="polite">{held ? gestureOf(held.id)?.label : detector === 'failed' ? 'Gestures did not start. Reload this page.' : 'Gestures start in a moment'}</span>
         {detector !== 'failed' && <Progress value={held?.progress ?? 0} label="Pose held" />}
       </div>
       {children}

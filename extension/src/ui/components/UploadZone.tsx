@@ -27,15 +27,16 @@ const hasFiles = (event: DragEvent): boolean => Boolean(event.dataTransfer?.type
 export function UploadZone(p: Props) {
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
-  const { onFiles, pasteType } = p;
+  const { onFiles, pasteType, busy } = p;
 
+  // The whole window takes the drop, not only the zone.
   useEffect(() => {
-    // The whole window takes the drop: a file that misses the zone would otherwise replace the page.
-    const dialogOpen = () => document.querySelector('dialog[open]') !== null;
+    /** New files would take the place of those being read or edited. */
+    const occupied = () => busy || document.querySelector('dialog[open]') !== null;
     const onOver = (event: DragEvent) => {
       if (!hasFiles(event)) return;
       event.preventDefault();
-      if (!dialogOpen()) setOver(true);
+      if (!occupied()) setOver(true);
     };
     const onLeave = (event: DragEvent) => {
       if (!event.relatedTarget) setOver(false);
@@ -44,11 +45,11 @@ export function UploadZone(p: Props) {
       if (!hasFiles(event)) return;
       event.preventDefault();
       setOver(false);
-      if (!dialogOpen()) onFiles([...(event.dataTransfer?.files ?? [])]);
+      if (!occupied()) onFiles([...(event.dataTransfer?.files ?? [])]);
     };
     const onPaste = (event: ClipboardEvent) => {
       const files = [...(event.clipboardData?.files ?? [])].filter((f) => f.type.startsWith(pasteType));
-      if (!files.length || dialogOpen()) return;
+      if (!files.length || occupied()) return;
       event.preventDefault();
       onFiles(files);
     };
@@ -62,7 +63,7 @@ export function UploadZone(p: Props) {
       removeEventListener('drop', onDrop);
       removeEventListener('paste', onPaste);
     };
-  }, [onFiles, pasteType]);
+  }, [onFiles, pasteType, busy]);
 
   return (
     <section class="upload" data-over={over} aria-label={p.title}>

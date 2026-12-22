@@ -48,12 +48,18 @@ export function sniffAudio(bytes: Uint8Array): AudioType | null {
 const tooLarge = (size: number, limit: number): string | null =>
   size > limit * 1024 * 1024 ? `This file has ${Math.ceil(size / 1024 / 1024)} MB. The limit is ${limit} MB.` : null;
 
+/** GIFs are not scaled down, and every frame of a huge one would be drawn into the call. */
+const GIF_MAX_SIDE = 3200;
+const gifTooWide = (width: number, height: number): string | null =>
+  Math.max(width, height) > GIF_MAX_SIDE ? `This GIF has ${width} x ${height} px. The limit is ${GIF_MAX_SIDE} px per side.` : null;
+
 export function checkImage(size: number, head: Uint8Array): Check<ImageType> {
   if (size === 0) return { ok: false, message: 'This file is empty.' };
   const type = sniffImage(head);
   if (type === 'image/heic') return { ok: false, message: 'This is a HEIC photo. Export it as JPG first.' };
   if (!type) return { ok: false, message: 'This is not a picture we can show. Use PNG, JPG, WebP, AVIF or GIF.' };
-  const large = tooLarge(size, IMAGE_LIMIT_MB);
+  const wide = type === 'image/gif' ? gifTooWide(head[6]! | (head[7]! << 8), head[8]! | (head[9]! << 8)) : null;
+  const large = tooLarge(size, IMAGE_LIMIT_MB) ?? wide;
   return large ? { ok: false, message: large } : { ok: true, type };
 }
 
@@ -106,6 +112,9 @@ export async function prepareImage(file: Blob): Promise<PreparedImage> {
   const { width, height } = bitmap;
   const scale = MAX_SIDE / Math.max(width, height);
   try {
+    // Again, because the size in the header can be smaller than the first frame.
+    const wide = check.type === 'image/gif' ? gifTooWide(width, height) : null;
+    if (wide) throw new Error(wide);
     // A video call shows far less than this. GIFs stay as they are, otherwise they would stop moving.
     if (scale >= 1 || check.type === 'image/gif') return { file: typed, width, height };
     const canvas = new OffscreenCanvas(Math.round(width * scale), Math.round(height * scale));

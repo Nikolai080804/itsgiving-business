@@ -1,13 +1,13 @@
-import { useCallback, useState } from 'preact/hooks';
+import { useCallback, useRef, useState } from 'preact/hooks';
 import type { Layout, Reaction } from '../../../core/types.ts';
 import { deleteUserMeme } from '../../../shared/library.ts';
 import { Button, Choice, Field, Slider } from '../../components/controls.tsx';
 import { Confirm, Drawer, type Question } from '../../components/dialogs.tsx';
-import { toast, toastError } from '../../components/toast.tsx';
+import { reasonOf, toast } from '../../components/toast.tsx';
 import { seconds } from '../../lib/describe.ts';
 import { useLeaveGuard } from '../../lib/leave.ts';
 import { libraryChanged, type Library } from '../../lib/library.ts';
-import { applyDraft, draftOf, isChanged, LIMITS, problemWith, riskyPhrases, type Draft } from './draft.ts';
+import { applyDraft, draftOf, isChanged, LIMITS, problemWith, riskyPhrases, tooMuch, type Draft } from './draft.ts';
 import { GestureSelect, SoundSelect } from './pickers.tsx';
 import { Preview } from './Preview.tsx';
 
@@ -34,6 +34,8 @@ export function MemeEditor({ reaction, upload, library, volume, onSave, onDelete
   const [question, setQuestion] = useState<Question | null>(null);
   const [saving, setSaving] = useState(false);
   const [tried, setTried] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
+  const name = useRef<HTMLInputElement>(null);
   const set = (change: Partial<Draft>) => setDraft((now) => ({ ...now, ...change }));
 
   const shipped = library.original.get(reaction.id);
@@ -56,13 +58,14 @@ export function MemeEditor({ reaction, upload, library, volume, onSave, onDelete
 
   const save = async () => {
     setTried(true);
-    if (problem) return;
+    if (problem) return name.current?.focus();
     setSaving(true);
+    setFailed(null);
     try {
       await onSave(applyDraft(reaction, draft));
       onClose();
     } catch (error) {
-      toastError(error);
+      setFailed(`Could not save. ${reasonOf(error)}`);
       setSaving(false);
     }
   };
@@ -73,7 +76,11 @@ export function MemeEditor({ reaction, upload, library, volume, onSave, onDelete
       text: `"${reaction.title}" is removed from this computer. This cannot be undone.`,
       confirm: 'Delete',
       onConfirm: async () => {
-        await deleteUserMeme(reaction.id);
+        try {
+          await deleteUserMeme(reaction.id);
+        } catch (error) {
+          return setFailed(`Could not delete. ${reasonOf(error)}`);
+        }
         void libraryChanged();
         await onDeleted();
         toast(`Deleted "${reaction.title}"`);
@@ -86,6 +93,7 @@ export function MemeEditor({ reaction, upload, library, volume, onSave, onDelete
       title={upload ? 'New meme' : reaction.title}
       note={upload && upload.total > 1 ? `${upload.place} of ${upload.total}` : undefined}
       onClose={leave}
+      problem={failed}
       footer={
         <>
           {reaction.origin === 'user' && !upload && (
@@ -95,7 +103,7 @@ export function MemeEditor({ reaction, upload, library, volume, onSave, onDelete
           )}
           {shipped && (
             <Button look="quiet" disabled={!canReset} onClick={() => setDraft(draftOf(shipped))}>
-              Reset to original
+              Reset fields
             </Button>
           )}
           <span class="end">
@@ -110,13 +118,15 @@ export function MemeEditor({ reaction, upload, library, volume, onSave, onDelete
       }
     >
       <Preview reaction={reaction} draft={draft} file={upload?.file} />
-      <Choice label="Where it appears" value={draft.layout} options={LAYOUTS} onChange={(layout) => set({ layout })} />
+      {/* Effects have their fixed place in the picture. */}
+      {reaction.kind === 'meme' && <Choice label="Where it appears" value={draft.layout} options={LAYOUTS} onChange={(layout) => set({ layout })} />}
 
       {shipped ? null : (
         <Field label="Name" error={tried ? problem : null}>
           {(id, note) => (
             <input
               id={id}
+              ref={name}
               class="os-feld"
               maxLength={LIMITS.title}
               value={draft.title}
@@ -128,7 +138,11 @@ export function MemeEditor({ reaction, upload, library, volume, onSave, onDelete
         </Field>
       )}
       {reaction.kind === 'meme' && (
-        <Field label="Captions" hint="One per line. Each time another one is picked. Leave empty for none.">
+        <Field
+          label="Captions"
+          error={tooMuch(draft.captions, LIMITS.caption)}
+          hint={(reaction.captionBoxes?.length ?? 0) > 1 ? 'One per line. The | separates the two boxes.' : 'One per line. Each time another one is picked. Leave empty for none.'}
+        >
           {(id, note) => (
             <textarea id={id} class="os-feld" rows={Math.min(6, Math.max(3, draft.captions.split('\n').length))} value={draft.captions} aria-describedby={note} onInput={(e) => set({ captions: e.currentTarget.value })} />
           )}
@@ -137,8 +151,9 @@ export function MemeEditor({ reaction, upload, library, volume, onSave, onDelete
       <GestureSelect value={draft.gesture} own={reaction.id} library={library} onChange={(gesture) => set({ gesture })} />
       <Field
         label="Phrases"
+        error={tooMuch(draft.phrases, LIMITS.phrase)}
         hint={
-          risky.length ? `"${risky[0]}" is a single word and may go off in normal talk. Two or more words are safer.` : 'One per line. Say one of them and the meme appears.'
+          risky.length ? `"${risky[0]}" is one word. It fires whenever you say it almost on its own.` : 'One per line. Say one on its own, pause, and the meme appears.'
         }
       >
         {(id, note) => (
@@ -147,7 +162,7 @@ export function MemeEditor({ reaction, upload, library, volume, onSave, onDelete
       </Field>
       <SoundSelect value={draft.sound} sounds={library.sounds} volume={volume} onChange={(sound) => set({ sound })} />
       <Slider label="Stays for" value={draft.durationMs / 1000} min={1} max={15} step={0.5} shown={seconds(draft.durationMs)} onChange={(s) => set({ durationMs: s * 1000 })} />
-      <p class="os-notiz">While you hold the pose it stays longer, up to 6 seconds.</p>
+      <p class="os-notiz">Counts for speech and clicks. With a gesture it stays while you hold the pose, up to 6 seconds.</p>
       {question && <Confirm question={question} onClose={() => setQuestion(null)} />}
     </Drawer>
   );

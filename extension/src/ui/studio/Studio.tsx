@@ -20,10 +20,26 @@ const NAV: { route: Route; label: string; icon: IconName }[] = [
   { route: 'settings', label: 'Settings', icon: 'settings' },
 ];
 
+/** A file dropped anywhere else would replace the page, with everything unsaved on it. */
+function useNoFileDrops() {
+  useEffect(() => {
+    const keepPage = (event: DragEvent) => {
+      if (event.dataTransfer?.types.includes('Files')) event.preventDefault();
+    };
+    addEventListener('dragover', keepPage);
+    addEventListener('drop', keepPage);
+    return () => {
+      removeEventListener('dragover', keepPage);
+      removeEventListener('drop', keepPage);
+    };
+  }, []);
+}
+
 export function Studio() {
   const route = useRoute();
   const [settings, change] = useSettings();
   const { library, error, reload } = useLibrary();
+  useNoFileDrops();
 
   useEffect(() => {
     const page = NAV.find((n) => n.route === route)?.label ?? 'Welcome';

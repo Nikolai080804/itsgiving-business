@@ -9,8 +9,10 @@ interface Entry {
 /** Programs and fonts inside this extension. */
 const PARTS: Entry[] = [
   { title: "it's giving, the original", credit: { author: 'gazijarin', license: 'MIT', sourceUrl: 'https://github.com/gazijarin/itsgiving' } },
-  { title: 'Overreact', credit: { author: 'Taradepan R and contributors', license: 'MIT' } },
-  { title: 'Meet Soundboard', credit: { author: 'Florian Richard', license: 'MIT' } },
+  { title: 'Overreact', credit: { author: 'Taradepan R and contributors', license: 'MIT', sourceUrl: 'https://github.com/taradepan/overreact' } },
+  { title: 'Meet Gesture Reactions', credit: { author: 'geekofycoder', license: 'MIT', sourceUrl: 'https://github.com/geekofycoder/meet-gesture-reactions' } },
+  { title: 'Meeting Soundboard', credit: { author: 'Noah Schechter', license: 'MIT', sourceUrl: 'https://github.com/nschechter/meeting-soundboard' } },
+  { title: 'Meet Soundboard', credit: { author: 'Florian Richard', license: 'MIT', sourceUrl: 'https://github.com/fricha05/meet-soundboard' } },
   { title: 'Preact', credit: { author: 'Jason Miller', license: 'MIT', sourceUrl: 'https://github.com/preactjs/preact' } },
   { title: 'idb', credit: { author: 'Jake Archibald', license: 'ISC', sourceUrl: 'https://github.com/jakearchibald/idb' } },
   { title: 'MediaPipe', credit: { author: 'Google', license: 'Apache 2.0', sourceUrl: 'https://github.com/google-ai-edge/mediapipe' } },
