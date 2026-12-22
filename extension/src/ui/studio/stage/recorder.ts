@@ -1,22 +1,22 @@
-import { cropFor, recordingType, type Format } from './crop.ts';
+import { recordingType } from './crop.ts';
 
 const VIDEO_BITS = 8_000_000;
 
-/** Records the finished picture, cut to a format, with a sound track. */
+/** Records the finished picture with a sound track. */
 export class StageRecorder {
   #recorder: MediaRecorder;
-  #cut: MediaStreamTrack;
+  #picture: MediaStreamTrack;
   #parts: Blob[] = [];
   /** Also resolves when recording ends by itself because the camera went off. */
   #stopped: Promise<unknown>;
   readonly type: string;
 
-  constructor(video: MediaStreamTrack, audio: MediaStreamTrack, format: Format) {
+  constructor(video: MediaStreamTrack, audio: MediaStreamTrack) {
     const type = recordingType((t) => MediaRecorder.isTypeSupported(t));
     if (!type) throw new Error('This browser cannot record video.');
     this.type = type;
-    this.#cut = cutTo(video, format);
-    this.#recorder = new MediaRecorder(new MediaStream([this.#cut, audio]), { mimeType: type, videoBitsPerSecond: VIDEO_BITS });
+    this.#picture = oneKind(video.clone());
+    this.#recorder = new MediaRecorder(new MediaStream([this.#picture, audio]), { mimeType: type, videoBitsPerSecond: VIDEO_BITS });
     this.#recorder.ondataavailable = (event) => {
       if (event.data.size) this.#parts.push(event.data);
     };
@@ -29,27 +29,31 @@ export class StageRecorder {
   async stop(): Promise<Blob> {
     if (this.#recorder.state !== 'inactive') this.#recorder.stop();
     await this.#stopped;
-    this.#cut.stop();
+    this.#picture.stop();
     return new Blob(this.#parts, { type: this.type.split(';')[0] });
   }
 }
 
-/** A second track with only the middle of every frame. */
-function cutTo(video: MediaStreamTrack, format: Format): MediaStreamTrack {
-  const source = video.clone();
+/**
+ * The engine passes camera frames through untouched and draws the ones with a meme itself. Those two differ
+ * in colour space, and the camera may change its size. A file holds one kind only, so every frame is
+ * redrawn in the size of the first.
+ */
+function oneKind(source: MediaStreamTrack): MediaStreamTrack {
   const output = new MediaStreamTrackGenerator({ kind: 'video' });
-  const transform = new TransformStream<VideoFrame, VideoFrame>({
+  let canvas: OffscreenCanvas | null = null;
+  const redraw = new TransformStream<VideoFrame, VideoFrame>({
     transform(frame, controller) {
-      const { x, y, width, height } = cropFor(frame.displayWidth, frame.displayHeight, format);
-      const part = new VideoFrame(frame, { visibleRect: { x, y, width, height }, displayWidth: width, displayHeight: height });
+      canvas ??= new OffscreenCanvas(frame.displayWidth, frame.displayHeight);
+      canvas.getContext('2d', { alpha: false })!.drawImage(frame, 0, 0, canvas.width, canvas.height);
+      controller.enqueue(new VideoFrame(canvas, { timestamp: frame.timestamp, duration: frame.duration ?? undefined }));
       frame.close();
-      controller.enqueue(part);
     },
   });
   new MediaStreamTrackProcessor({ track: source })
-    .readable.pipeThrough(transform)
+    .readable.pipeThrough(redraw)
     .pipeTo(output.writable)
-    .catch(() => {})
+    .catch(() => {}) // recording has ended
     .finally(() => source.stop());
   return output;
 }

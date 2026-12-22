@@ -14,9 +14,9 @@ import { useStage } from './useStage.ts';
 let triedBefore: ReadonlySet<string> = new Set();
 
 export function StagePage({ settings, library }: PageProps) {
-  const stage = useStage();
   const [mirror, setMirror] = useState(true);
   const [format, setFormat] = useState<Format>('16:9');
+  const stage = useStage(format);
   const [recording, setRecording] = useState(false);
   const [tried, setTried] = useState(triedBefore);
   const learning = useLearnFace(stage);
@@ -46,7 +46,6 @@ export function StagePage({ settings, library }: PageProps) {
           <CameraView
             stage={stage}
             mirror={mirror}
-            format={format}
             title="See it before others do"
             text="The picture stays on this computer. The camera goes off when you leave this page."
           >

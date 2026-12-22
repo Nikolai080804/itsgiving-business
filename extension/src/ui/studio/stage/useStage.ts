@@ -3,10 +3,16 @@ import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import type { RawFace } from '../../../core/types.ts';
 import type { EngineStatus } from '../../../shared/protocol.ts';
 import { StageAudio } from './audio.ts';
+import type { Format } from './crop.ts';
+import { cutCamera } from './cut.ts';
 import { LocalEngine, type Numbers } from './local-engine.ts';
 
 const LOOK_EVERY_MS = 100;
-const CAMERA: MediaTrackConstraints = { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } };
+/** A tall cut keeps a third of the width, so it starts from a larger picture. */
+const CAMERA: Record<Format, MediaTrackConstraints> = {
+  '16:9': { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } },
+  '9:16': { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } },
+};
 
 export type CameraState = 'off' | 'starting' | 'on' | 'blocked' | 'missing' | 'busy' | 'failed';
 
@@ -27,6 +33,7 @@ function stateFor(error: unknown): CameraState {
 interface Running {
   engine: LocalEngine;
   video: MediaStreamTrack;
+  device: MediaStreamTrack;
 }
 
 export interface Stage {
@@ -43,7 +50,7 @@ export interface Stage {
   watchFace: (listener: ((face: RawFace | null) => void) | null) => void;
 }
 
-export function useStage(): Stage {
+export function useStage(format: Format = '16:9'): Stage {
   const [camera, setCamera] = useState<CameraState>('off');
   const [running, setRunning] = useState<Running | null>(null);
   const [status, setStatus] = useState<EngineStatus | null>(null);
@@ -55,10 +62,13 @@ export function useStage(): Stage {
   const now = useRef<Running | null>(null);
   /** Goes up with every start and stop, so a camera that opens too late is closed again. */
   const round = useRef(0);
+  const wanted = useRef(format);
+  wanted.current = format;
 
   const stop = useCallback(() => {
     round.current++;
     now.current?.engine.close();
+    now.current?.device.stop();
     now.current = null;
     setRunning(null);
     setStatus(null);
@@ -71,7 +81,7 @@ export function useStage(): Stage {
     setCamera('starting');
     audio.current!.start();
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: CAMERA });
+      const stream = await navigator.mediaDevices.getUserMedia({ video: CAMERA[wanted.current] });
       const device = stream.getVideoTracks()[0]!;
       if (mine !== round.current) return device.stop();
       const engine = new LocalEngine({
@@ -82,15 +92,20 @@ export function useStage(): Stage {
           faceListener.current?.(face);
         },
       });
-      const video = engine.run(device);
-      video.addEventListener('ended', stop);
-      now.current = { engine, video };
+      const video = engine.run(cutCamera(device, () => wanted.current));
+      device.addEventListener('ended', stop);
+      now.current = { engine, video, device };
       setRunning(now.current);
       setCamera('on');
     } catch (error) {
       if (mine === round.current) setCamera(stateFor(error));
     }
   }, [stop]);
+
+  useEffect(() => {
+    // A camera that cannot do it keeps its size.
+    running?.device.applyConstraints(CAMERA[format]).catch(() => {});
+  }, [running, format]);
 
   useEffect(() => {
     if (!running) return;

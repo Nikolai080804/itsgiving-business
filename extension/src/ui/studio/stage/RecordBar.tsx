@@ -46,7 +46,7 @@ export function RecordBar({ stage, format, onFormat, onRecording }: Props) {
     if (!stage.video) return;
     try {
       const audio = await stage.audio.record(voice);
-      recorder.current = new StageRecorder(stage.video, audio, format);
+      recorder.current = new StageRecorder(stage.video, audio);
       setSeconds(0);
       onRecording(true);
     } catch (error) {

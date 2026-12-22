@@ -7,8 +7,6 @@
 .camera-off { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: var(--os-2); padding: var(--os-6); text-align: center; }
 .camera-off p { max-width: 44ch; }
 .camera-off .os-knopf { margin-top: var(--os-2); }
-/* What a 9:16 recording leaves out. */
-.camera[data-format='9:16'][data-on='true'] .camera-picture::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--os-schleier) 34.18%, transparent 34.18% 65.82%, var(--os-schleier) 65.82%); }
 .camera-chip { position: absolute; left: var(--os-3); bottom: var(--os-3); display: grid; gap: 5px; min-width: 150px; padding: var(--os-2) var(--os-3); border-radius: var(--os-radius-marke); background: var(--os-nacht); color: var(--os-auf-nacht); font-size: 13px; visibility: hidden; }
 .camera-chip[data-on='true'] { visibility: visible; }
 .camera-chip .progress { background: var(--os-nacht-linie); }
@@ -39,19 +37,21 @@
 .gesture-tick { width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--os-linie-fest); }
 .gesture-tick[data-on='true'] { color: var(--os-plus); background: var(--os-plus-flaeche); border-color: transparent; }
 .gesture-name { display: flex; justify-content: space-between; gap: var(--os-3); font-size: 14px; }
-.gesture-name > * { min-width: 0; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.gesture-name { white-space: nowrap; }
+.gesture-name > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
 
 /* Memes */
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: var(--os-6) 0 var(--os-4); }
 .meme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(216px, 1fr)); gap: var(--os-5) var(--os-4); }
-.meme-card { display: grid; gap: var(--os-2); align-content: start; min-width: 0; }
+.meme-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--os-2); align-content: start; min-width: 0; }
 .meme-open { padding: 0; border: 1px solid var(--os-linie); border-radius: var(--os-radius-karte); background: none; overflow: hidden; cursor: pointer; transition: border-color var(--os-dauer-aus) var(--ease-standard); }
 .meme-open:hover { border-color: var(--os-akzent); transition-duration: var(--os-dauer-an); }
 .meme-card[data-off='true'] .meme-open { opacity: 0.45; }
 .meme-name { display: flex; align-items: center; justify-content: space-between; gap: var(--os-2); }
 .meme-name h2 { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .marks { display: flex; flex-wrap: wrap; gap: 4px; }
-.marks .os-kat { max-width: 100%; overflow: hidden; }
+.marks .os-kat { display: block; max-width: 100%; line-height: 22px; overflow: hidden; text-overflow: ellipsis; }
+.marks .os-kat::before { display: inline-block; margin-right: 6px; vertical-align: middle; }
 
 .preview { margin: 0; display: grid; gap: var(--os-2); }
 .preview-frame { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--os-radius-karte); background: var(--os-flaeche-3); }

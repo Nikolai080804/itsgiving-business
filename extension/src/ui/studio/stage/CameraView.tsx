@@ -3,7 +3,6 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { Button, Progress } from '../../components/controls.tsx';
 import { gestureOf } from '../../lib/describe.ts';
-import type { Format } from './crop.ts';
 import { CAMERA_PROBLEMS, type Stage } from './useStage.ts';
 
 const Sky = () => (
@@ -17,14 +16,13 @@ const Sky = () => (
 interface Props {
   stage: Stage;
   mirror: boolean;
-  format?: Format;
   /** Explains what the camera is for, while it is off. */
   title: string;
   text: string;
   children?: ComponentChildren;
 }
 
-export function CameraView({ stage, mirror, format = '16:9', title, text, children }: Props) {
+export function CameraView({ stage, mirror, title, text, children }: Props) {
   const video = useRef<HTMLVideoElement>(null);
   const { video: track } = stage;
   useEffect(() => {
@@ -36,7 +34,7 @@ export function CameraView({ stage, mirror, format = '16:9', title, text, childr
   const held = stage.status?.gesture;
   const loading = stage.camera === 'on' && stage.status?.detector !== 'ready' && stage.status?.detector !== 'failed';
   return (
-    <div class="camera" data-format={format} data-on={stage.camera === 'on'}>
+    <div class="camera">
       {/* Turned round by a style, so the text on memes is drawn a second time the right way round. */}
       <div class="camera-picture">
         <video ref={video} autoplay muted playsInline style={mirror ? { transform: 'scaleX(-1)' } : undefined} aria-label="Your camera with memes" />
