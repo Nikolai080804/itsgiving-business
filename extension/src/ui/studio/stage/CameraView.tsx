@@ -32,7 +32,8 @@ export function CameraView({ stage, mirror, title, text, children }: Props) {
 
   const problem = CAMERA_PROBLEMS[stage.camera];
   const held = stage.status?.gesture;
-  const loading = stage.camera === 'on' && stage.status?.detector !== 'ready' && stage.status?.detector !== 'failed';
+  const detector = stage.status?.detector;
+  const waiting = stage.camera === 'on' && detector !== 'ready';
   return (
     <div class="camera">
       {/* Turned round by a style, so the text on memes is drawn a second time the right way round. */}
@@ -49,9 +50,9 @@ export function CameraView({ stage, mirror, title, text, children }: Props) {
           </Button>
         </div>
       )}
-      <div class="camera-chip" data-on={Boolean(held) || loading} aria-live="polite">
-        <span>{held ? gestureOf(held.id)?.label : 'Gestures start in a moment'}</span>
-        <Progress value={held?.progress ?? 0} label="Pose held" />
+      <div class="camera-chip" data-on={Boolean(held) || waiting} aria-live="polite">
+        <span>{held ? gestureOf(held.id)?.label : detector === 'failed' ? 'Gestures did not start. Turn the camera off and on again.' : 'Gestures start in a moment'}</span>
+        {detector !== 'failed' && <Progress value={held?.progress ?? 0} label="Pose held" />}
       </div>
       {children}
     </div>

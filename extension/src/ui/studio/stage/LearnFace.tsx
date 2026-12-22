@@ -8,6 +8,8 @@ import { toast, toastError } from '../../components/toast.tsx';
 import type { Stage } from './useStage.ts';
 
 const LEARN_MS = 7000;
+/** A slow computer sees fewer pictures per second and gets this much longer to see enough. */
+const EXTRA_MS = 8000;
 const NOT_SEEN = 'Your face was not in the picture long enough. Sit in front of the camera and try again.';
 
 type Step = { name: 'idle' } | { name: 'running'; left: number } | { name: 'problem'; text: string; result: StoredBaseline | null };
@@ -38,8 +40,9 @@ export function useLearnFace(stage: Stage, onDone?: () => void) {
     const timer = setInterval(() => {
       const left = end - performance.now();
       if (left > 0) return setStep({ name: 'running', left });
-      clearInterval(timer);
       const result = collector.finish(new Date());
+      if (!result && left > -EXTRA_MS) return;
+      clearInterval(timer);
       const warnings = result ? collector.warnings() : [NOT_SEEN];
       if (result && !warnings.length) void keep(result).catch(toastError);
       else setStep({ name: 'problem', text: warnings.join(' '), result });

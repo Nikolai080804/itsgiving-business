@@ -66,6 +66,7 @@ const browser = await chromium.launch({
   args: [
     '--use-fake-device-for-media-stream',
     '--use-fake-ui-for-media-stream',
+    ...(set.detect ? ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] : []),
     ...(set.camera ? [`--use-file-for-fake-video-capture=${path.resolve(out, set.camera)}`] : []),
   ],
 });

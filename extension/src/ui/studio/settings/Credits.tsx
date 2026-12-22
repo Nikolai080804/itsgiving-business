@@ -10,6 +10,9 @@ interface Entry {
 const PARTS: Entry[] = [
   { title: "it's giving, the original", credit: { author: 'gazijarin', license: 'MIT', sourceUrl: 'https://github.com/gazijarin/itsgiving' } },
   { title: 'Overreact', credit: { author: 'Taradepan R and contributors', license: 'MIT' } },
+  { title: 'Meet Soundboard', credit: { author: 'Florian Richard', license: 'MIT' } },
+  { title: 'Preact', credit: { author: 'Jason Miller', license: 'MIT', sourceUrl: 'https://github.com/preactjs/preact' } },
+  { title: 'idb', credit: { author: 'Jake Archibald', license: 'ISC', sourceUrl: 'https://github.com/jakearchibald/idb' } },
   { title: 'MediaPipe', credit: { author: 'Google', license: 'Apache 2.0', sourceUrl: 'https://github.com/google-ai-edge/mediapipe' } },
   { title: 'Inter', credit: { author: 'The Inter Project Authors', license: 'OFL 1.1', sourceUrl: 'https://github.com/rsms/inter' } },
   { title: 'JetBrains Mono', credit: { author: 'The JetBrains Mono Project Authors', license: 'OFL 1.1', sourceUrl: 'https://github.com/JetBrains/JetBrainsMono' } },

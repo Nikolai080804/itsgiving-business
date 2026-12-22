@@ -97,6 +97,19 @@ export const SETS = {
       studio('delete all', 'settings', { size: NARROW, dark: true, act: async (p) => { await p.click('text=Delete everything of mine'); await p.waitForTimeout(200); } }),
     ],
   },
+  /** What only shows after a click or further down. */
+  rest: {
+    columns: 3,
+    width: 2100,
+    scenes: [
+      studio('welcome 2', 'welcome', { size: NARROW, act: async (p) => { await p.click('text=Start camera'); await p.waitForTimeout(700); await p.click('text=Next'); await p.waitForTimeout(200); } }),
+      studio('welcome 3', 'welcome', { size: NARROW, dark: true, act: async (p) => { await p.click('text=Next'); await p.click('text=Do this later'); await p.waitForTimeout(200); } }),
+      studio('settings, shortcuts', 'settings', { size: NARROW, act: (p) => p.mouse.wheel(0, 700) }),
+      studio('settings, end', 'settings', { size: NARROW, dark: true, act: async (p) => { await p.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true))); await p.waitForTimeout(150); await p.evaluate(() => document.querySelector('main').lastElementChild.scrollIntoView({ block: 'end' })); await p.waitForTimeout(150); } }),
+      studio('sound added', 'sounds', { size: NARROW, act: async (p, set) => { await addSound(p, set); await p.click('.drawer footer .end .os-knopf:last-child'); await p.waitForTimeout(600); } }),
+      studio('stage, wide, dark', 'stage', { dark: true }),
+    ],
+  },
   /** The running stage without detection: camera, memes in the picture, recording. */
   camera: {
     columns: 2,
@@ -142,10 +155,15 @@ export const SETS = {
         size: NARROW,
         act: async (page) => {
           await page.click('text=Start camera');
-          await page.waitForSelector('.learn-row .os-knopf:not(:disabled)', { timeout: 20000 });
-          await page.click('.learn-row .os-knopf');
-          await page.waitForTimeout(3000);
           await page.click('.numbers summary');
+          const ready = page.waitForSelector('.learn-row .os-knopf:not(:disabled)', { timeout: 20000 });
+          const talk = setInterval(() => page.textContent('.numbers').then(console.log, () => {}), 2500);
+          await ready.finally(() => clearInterval(talk));
+          await page.click('.learn-row .os-knopf');
+          await page.waitForTimeout(1500);
+          console.log(await page.textContent('.learn'));
+          await page.waitForSelector('.learn [role=alert], .toasts > *', { timeout: 15000 }).catch(() => {});
+          console.log(await page.textContent('.camera'), await page.textContent('.learn-row'), await page.textContent('.toasts'), await page.textContent('.numbers'));
         },
       }),
     ],
