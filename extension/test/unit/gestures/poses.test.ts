@@ -9,7 +9,7 @@ import { MOVING, POSES, STILLS, VARIANTS, type Motion } from '../../fixtures/pos
 
 const SCALES = [['near', NEAR], ['far', FAR]] as const;
 const IDS = Object.keys(POSES) as GestureId[];
-const NEEDS_HISTORY: GestureId[] = ['money_rub', 'chest_thump', 'left_frame', 'shrug'];
+const NEEDS_HISTORY: GestureId[] = ['clap', 'shrug'];
 
 /** What fires while the film runs. */
 function fired(frames: RawFrame[], sensitivity: Sensitivity = 'normal'): GestureId[] {
@@ -44,12 +44,6 @@ describe.each(SCALES)('seen from %s', (_, view) => {
 
   it.each(Object.entries(MOVING))('%s for a minute fires nothing', (_name, motion) => {
     expect(fired(film(motion as Motion, 60_000, { view }))).toEqual([]);
-  });
-});
-
-describe('leaving the picture', () => {
-  it('needs somebody to have been there for three seconds', () => {
-    expect(fired(film((ms) => (ms > 1500 && ms < 3500 ? {} : { face: null, body: null }), 9000))).toEqual([]);
   });
 });
 

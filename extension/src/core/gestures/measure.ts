@@ -1,31 +1,26 @@
 /** Turns one raw camera frame, plus a short memory, into the scene the rules look at. */
 import { Baseline } from '../baseline.ts';
-import { dist, median, palmOf, sub } from '../geometry.ts';
+import { dist, median, palmOf } from '../geometry.ts';
 import type { Pt, RawFace, RawFrame, RawHand } from '../types.ts';
 import { viewBody, type BodyView } from './body.ts';
 import { palmLength, viewHand, type HandView, type Side } from './hand.ts';
 import { headFromBody, headFromFace, type Head } from './head.ts';
-import { Dwell, HandTracks, Presence, Recent, turns, type HandSample } from './motion.ts';
+import { Claps, Dwell, HandTracks, Recent, turns, type Clapping, type HandSample } from './motion.ts';
 
 /** How long the last face stands in for one that is hidden behind the hands. */
 export const FACE_MEMORY_MS = 1000;
-const Z_CAP = 8;
 
 /** The expression, raw and in sigmas above the user's own resting face. */
 export interface Expression {
   jaw: number; zJaw: number;
-  squint: number; zSquint: number;
-  blink: number; lidsShut: boolean;
-  smile: number; zSmile: number;
-  sneer: number; zSneer: number;
-  brow: number; zDisgust: number;
+  squint: number;
+  blink: number;
+  smile: number;
   lookDown: number;
   /** Eyes to the person's left minus to the right, -1..1. */
   gaze: number;
   /** The mouth has been opening and closing lately. */
   talking: boolean;
-  /** Largest change of mouth and smile over the last moments. */
-  restless: number;
 }
 
 export interface Scene {
@@ -35,18 +30,10 @@ export interface Scene {
   face: Expression | null;
   hands: HandView[];
   body: BodyView | null;
-  /** Somebody was here for a while and is gone. */
-  gone: boolean;
+  claps: Clapping;
   generic: boolean;
   /** Milliseconds a condition has been true, for signs that need extra patience. */
   dwell: (key: string, on: boolean) => number;
-}
-
-/** Eyelids closed by shape, not by score: the score also rises when somebody looks down. */
-function lidsShut(face: RawFace): boolean {
-  const open = (top: number, bottom: number, a: number, b: number) =>
-    dist(face.pts[top]!, face.pts[bottom]!) / (dist(face.pts[a]!, face.pts[b]!) || 1e-6);
-  return Math.max(open(159, 145, 33, 133), open(386, 374, 362, 263)) < 0.16;
 }
 
 function sideOf(hand: RawHand, frame: RawFrame, head: Head): Side | null {
@@ -64,15 +51,18 @@ function sideOf(hand: RawHand, frame: RawFrame, head: Head): Side | null {
 function sampleOf(hand: RawHand, ts: number): HandSample {
   const p = hand.pts;
   const size = palmLength(p);
-  const tips = { x: (p[8]!.x + p[12]!.x) / 2, y: (p[8]!.y + p[12]!.y) / 2 };
-  const rub = sub(p[4]!, tips);
-  return { ts, palm: palmOf(p), tip: p[8]!, size, rub: { x: rub.x / size, y: rub.y / size } };
+  return { ts, palm: palmOf(p), tip: p[8]!, size };
 }
 
-/** The detector sometimes reports one hand twice. */
-function withoutTwins(hands: RawHand[], faceWidth: number): RawHand[] {
-  const apart = (a: RawHand, b: RawHand) => a.pts.reduce((s, p, i) => s + dist(p, b.pts[i]!), 0) / a.pts.length;
-  return hands.filter((h, i) => !hands.slice(0, i).some((other) => apart(h, other) < 0.08 * faceWidth));
+/** The detector sometimes reports one hand twice. Two real hands in one place have a wrist each. */
+function withoutTwins(frame: RawFrame, faceWidth: number): RawHand[] {
+  const [a, b] = frame.hands;
+  if (!a || !b) return frame.hands;
+  const apart = a.pts.reduce((sum, p, i) => sum + dist(p, b.pts[i]!), 0) / a.pts.length;
+  const place = palmOf(a.pts);
+  const wrists = frame.body && [15, 16].filter((i) => (frame.body!.visibility[i] ?? 0) > 0.3 && dist(frame.body!.pts[i]!, place) < 1.1 * faceWidth);
+  const samePlace = dist(place, palmOf(b.pts)) < 0.18 * faceWidth && wrists !== null && wrists.length < 2;
+  return apart < 0.08 * faceWidth || samePlace ? [a] : frame.hands;
 }
 
 const inPicture = (p: Pt, frame: RawFrame): boolean => p.x >= 0 && p.y >= 0 && p.x <= frame.w && p.y <= frame.h;
@@ -80,27 +70,27 @@ const inPicture = (p: Pt, frame: RawFrame): boolean => p.x >= 0 && p.y >= 0 && p
 export class Observer {
   private lastHead: { head: Head; ts: number } | null = null;
   private readonly tracks = new HandTracks();
-  private readonly presence = new Presence();
+  private readonly claps = new Claps();
   private readonly waiting = new Dwell();
   private readonly jaw = new Recent(1500);
-  private readonly mouth = new Recent(900);
-  private readonly smile = new Recent(900);
   private shoulderHeights: number[] = [];
   private shoulderAt = -Infinity;
 
   look(frame: RawFrame, base: Baseline): Scene {
     const { ts } = frame;
     const head = this.headIn(frame, base);
-    const samples = head ? withoutTwins(frame.hands, head.w).filter((h) => inPicture(palmOf(h.pts), frame)) : [];
+    const samples = head ? withoutTwins(frame, head.w).filter((h) => inPicture(palmOf(h.pts), frame)) : [];
     const tracks = head ? this.tracks.update(samples.map((h) => sampleOf(h, ts)), ts, head.w) : [];
     const bodySeen = Boolean(frame.body && Math.min(frame.body.visibility[11] ?? 0, frame.body.visibility[12] ?? 0) > 0.5);
+    const hands = head ? samples.map((h, i) => viewHand(h, head, sideOf(h, frame, head), tracks[i]!)) : [];
+    const body = head && bodySeen ? this.bodyIn(frame, head) : null;
     return {
       ts,
       head,
       face: frame.face ? this.expression(frame.face, base, ts) : null,
-      hands: head ? samples.map((h, i) => viewHand(h, head, sideOf(h, frame, head), tracks[i]!)) : [],
-      body: head && bodySeen ? this.bodyIn(frame, head) : null,
-      gone: this.presence.update(Boolean(frame.face) || frame.hands.length > 0 || bodySeen, ts),
+      hands,
+      body,
+      claps: this.claps.update(frame.hands.length > 0, body && body.wristsSeen > 0.5 ? body.wrists : null, ts),
       generic: base.generic,
       dwell: (key, on) => this.waiting.ms(key, on, ts),
     };
@@ -130,23 +120,15 @@ export class Observer {
   private expression(face: RawFace, base: Baseline, ts: number): Expression {
     const s = (name: string) => face.shapes[name] ?? 0;
     const pair = (name: string) => (s(`${name}Left`) + s(`${name}Right`)) / 2;
-    const zPair = (name: string) => (base.z(`${name}Left`, s(`${name}Left`)) + base.z(`${name}Right`, s(`${name}Right`))) / 2;
-    const cap = (name: string) => Math.min(zPair(name), Z_CAP);
     this.jaw.add(ts, s('jawOpen'));
-    this.mouth.add(ts, s('jawOpen'));
-    this.smile.add(ts, pair('mouthSmile'));
     return {
       jaw: s('jawOpen'), zJaw: base.z('jawOpen', s('jawOpen')),
-      squint: pair('eyeSquint'), zSquint: zPair('eyeSquint'),
-      blink: Math.min(s('eyeBlinkLeft'), s('eyeBlinkRight')), lidsShut: lidsShut(face),
-      smile: pair('mouthSmile'), zSmile: zPair('mouthSmile'),
-      sneer: pair('noseSneer'), zSneer: zPair('noseSneer'),
-      brow: pair('browDown'),
-      zDisgust: 2 * cap('noseSneer') + cap('browDown') + cap('mouthFrown') + cap('mouthUpperUp'),
+      squint: pair('eyeSquint'),
+      blink: Math.min(s('eyeBlinkLeft'), s('eyeBlinkRight')),
+      smile: pair('mouthSmile'),
       lookDown: pair('eyeLookDown'),
       gaze: (s('eyeLookOutLeft') + s('eyeLookInRight') - s('eyeLookInLeft') - s('eyeLookOutRight')) / 2,
       talking: turns(this.jaw.values(), 0.08) >= 2,
-      restless: Math.max(this.mouth.range(), this.smile.range()),
     };
   }
 }

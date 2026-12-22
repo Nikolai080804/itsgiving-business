@@ -1,14 +1,15 @@
 import { GESTURES, type GestureId } from './gestures/catalog.ts';
 import type { Sensitivity } from './types.ts';
 
-/** A pose may be lost this long (one or two frames) and still counts as held. */
-const DROPOUT_MS = 150;
+/** A pose may be lost this long and goes on where it was. After that its time runs backwards. */
+const DROPOUT_MS = 160;
 /** After firing, the pose must be gone this long before it can fire again. */
 const RELEASE_MS = 400;
 /** Nothing fires this long after anything fired. */
 const PAUSE_MS = 1200;
 /** Most time a single step may add. A frozen picture is no proof of holding. */
 const MAX_STEP_MS = 250;
+const LOSS = 1.5;
 
 const PATIENCE: Record<Sensitivity, number> = { calm: 1.5, normal: 1, lively: 0.7 };
 const HOLD = new Map(GESTURES.map((g) => [g.id, g.holdMs]));
@@ -32,6 +33,7 @@ export class Arming {
   private readonly runs = new Map<GestureId, Run>();
   private latched: { id: GestureId; seenAt: number } | null = null;
   private firedAt = -Infinity;
+  private lastTs = 0;
 
   constructor(private sensitivity: Sensitivity) {}
 
@@ -60,8 +62,13 @@ export class Arming {
   }
 
   private track(gesture: GestureId | null, ts: number): void {
+    const step = Math.min(Math.max(ts - this.lastTs, 0), MAX_STEP_MS);
+    this.lastTs = ts;
+    // Detectors lose a hand now and then. A pose seen in two of three pictures still gets there.
     for (const [id, run] of this.runs) {
-      if (id !== gesture && ts - run.seenAt > DROPOUT_MS) this.runs.delete(id);
+      if (id === gesture || ts - run.seenAt <= DROPOUT_MS) continue;
+      run.heldMs -= LOSS * step;
+      if (run.heldMs <= 0) this.runs.delete(id);
     }
     if (!gesture || gesture === this.latched?.id) return;
     const run = this.runs.get(gesture);

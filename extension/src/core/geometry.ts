@@ -1,5 +1,5 @@
 import type { Anchors, Box } from '../shared/protocol.ts';
-import type { Pt, RawFrame, RawHand } from './types.ts';
+import type { Pt, RawFrame } from './types.ts';
 
 export const sub = (a: Pt, b: Pt): Pt => ({ x: a.x - b.x, y: a.y - b.y });
 export const dot = (a: Pt, b: Pt): number => a.x * b.x + a.y * b.y;
@@ -80,25 +80,9 @@ export function boxOf(points: Pt[]): Box {
 const PALM = [0, 5, 9, 13, 17];
 export const palmOf = (pts: Pt[]): Pt => mean(PALM.map((i) => pts[i]!));
 
-const points = (hand: RawHand): boolean => {
-  const [wrist, joint, tip] = [hand.pts[0]!, hand.pts[6]!, hand.pts[8]!];
-  const middleFolded = dist(wrist, hand.pts[12]!) < 1.1 * dist(wrist, hand.pts[10]!);
-  return dist(wrist, tip) > 1.1 * dist(wrist, joint) && middleFolded;
-};
-
-/** Where things are, 0..1 of the picture. A face half out of the picture reaches below 0 or above 1. */
+/** Where the face is, 0..1 of the picture. Half out of the picture it reaches below 0 or above 1. */
 export function anchorsOf(frame: RawFrame): Anchors {
-  const share = (p: Pt) => ({ x: p.x / frame.w, y: p.y / frame.h });
-  const hand = frame.hands.find(points) ?? frame.hands[0];
-  let face: Box | null = null;
-  if (frame.face) {
-    const b = boxOf(frame.face.pts);
-    face = { x: b.x / frame.w, y: b.y / frame.h, w: b.w / frame.w, h: b.h / frame.h };
-  }
-  return {
-    ts: frame.ts,
-    face,
-    index: hand ? share(hand.pts[8]!) : null,
-    palms: frame.hands.map((h) => share(palmOf(h.pts))),
-  };
+  if (!frame.face) return { ts: frame.ts, face: null };
+  const b = boxOf(frame.face.pts);
+  return { ts: frame.ts, face: { x: b.x / frame.w, y: b.y / frame.h, w: b.w / frame.w, h: b.h / frame.h } };
 }

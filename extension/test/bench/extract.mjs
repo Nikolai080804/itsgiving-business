@@ -2,8 +2,11 @@
  * What the detector sees in films and photos, written down once so that gesture rules can be tried
  * without a browser. Needs a test build (npm run build:e2e) and ffmpeg. Everything stays in local/bench.
  *
- *   node test/bench/extract.mjs talking     local/bench/talking/*.mp4, ten pictures a second
- *   node test/bench/extract.mjs poses       local/bench/poses/<pose>/*.jpg, each held for two seconds
+ *   node test/bench/extract.mjs talking [name]   local/bench/talking/*.mp4
+ *   node test/bench/extract.mjs films [pose]     local/bench/films/<pose>/*.mp4, for movements
+ *   node test/bench/extract.mjs poses [pose]     local/bench/poses/<pose>/*.jpg, each held for a good second
+ *
+ * Films are looked at as often as in a call: 14 times a second.
  */
 import { chromium } from '@playwright/test';
 import * as esbuild from 'esbuild';
@@ -19,7 +22,9 @@ const EXTENSION = join(ROOT, 'dist-e2e');
 const TYPES = { '.js': 'text/javascript', '.wasm': 'application/wasm', '.jpg': 'image/jpeg' };
 const ffmpeg = [join(homedir(), '.local/bin/ffmpeg'), 'ffmpeg'].find((path) => path === 'ffmpeg' || existsSync(path));
 const [what = 'talking', only] = process.argv.slice(2);
-const HELD = 20;
+const HELD = 14;
+const PER_SECOND = 14;
+const folders = (path) => readdirSync(path, { withFileTypes: true }).filter((one) => one.isDirectory() && (!only || one.name === only)).map((one) => one.name);
 
 const folder = mkdtempSync(join(tmpdir(), 'igb-bench-'));
 const { outputFiles } = await esbuild.build({ entryPoints: [join(import.meta.dirname, 'extract.entry.ts')], bundle: true, write: false, format: 'iife', target: 'chrome139' });
@@ -40,20 +45,31 @@ try {
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
   const out = join(BENCH, 'frames', what);
   mkdirSync(out, { recursive: true });
-  const see = (pictures) => page.evaluate((list) => window.extract(list), pictures);
+  const see = (pictures, stepMs = 100) => page.evaluate(([list, step]) => window.extract(list, step), [pictures, stepMs]);
+  let films = 0;
+  const watch = async (file) => {
+    const name = `film${films++}`;
+    mkdirSync(join(folder, name));
+    execFileSync(ffmpeg, ['-v', 'error', '-i', file, '-vf', "scale='if(gt(iw,ih),min(960,iw),-2)':'if(gt(iw,ih),-2,min(960,ih))'", '-r', String(PER_SECOND), '-q:v', '3', join(folder, name, '%04d.jpg')]);
+    const pictures = readdirSync(join(folder, name)).sort().map((one) => `/${name}/${one}`);
+    const frames = await see(pictures, 1000 / PER_SECOND);
+    rmSync(join(folder, name), { recursive: true });
+    console.log(basename(file), frames.length, 'pictures, face in', frames.filter((one) => one.face).length, 'hands in', frames.filter((one) => one.hands.length).length, `${Math.round(await page.evaluate(() => window.averageMs()))} ms each`);
+    return frames;
+  };
 
   if (what === 'talking') {
-    for (const film of readdirSync(join(BENCH, 'talking')).filter((name) => name.endsWith('.mp4'))) {
-      const name = basename(film, '.mp4');
-      mkdirSync(join(folder, name));
-      execFileSync(ffmpeg, ['-v', 'error', '-i', join(BENCH, 'talking', film), '-r', '10', '-q:v', '3', join(folder, name, '%04d.jpg')]);
-      const pictures = readdirSync(join(folder, name)).sort().map((one) => `/${name}/${one}`);
-      const frames = await see(pictures);
-      writeFileSync(join(out, `${name}.json`), JSON.stringify(frames));
-      console.log(name, frames.length, 'pictures, face in', frames.filter((one) => one.face).length, 'hands in', frames.filter((one) => one.hands.length).length, `${Math.round(await page.evaluate(() => window.averageMs()))} ms each`);
+    for (const film of readdirSync(join(BENCH, 'talking')).filter((name) => name.endsWith('.mp4') && (!only || name.startsWith(only)))) {
+      writeFileSync(join(out, `${basename(film, '.mp4')}.json`), JSON.stringify(await watch(join(BENCH, 'talking', film))));
+    }
+  } else if (what === 'films') {
+    for (const pose of folders(join(BENCH, 'films'))) {
+      const result = {};
+      for (const film of readdirSync(join(BENCH, 'films', pose)).filter((name) => /\.(mp4|webm|mov)$/.test(name))) result[film] = await watch(join(BENCH, 'films', pose, film));
+      writeFileSync(join(out, `${pose}.json`), JSON.stringify(result));
     }
   } else {
-    for (const pose of readdirSync(join(BENCH, 'poses'), { withFileTypes: true }).filter((one) => one.isDirectory() && (!only || one.name === only)).map((one) => one.name)) {
+    for (const pose of folders(join(BENCH, 'poses'))) {
       const result = {};
       for (const photo of readdirSync(join(BENCH, 'poses', pose)).filter((name) => name.endsWith('.jpg'))) {
         const target = `${pose}-${photo}`;

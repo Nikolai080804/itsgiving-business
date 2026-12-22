@@ -6,7 +6,7 @@
  * mirrored, so the person's right hand is on the left (negative x).
  * `fw` turns those units into pixels, so one pose can be seen from near and far.
  */
-import type { HandShape, Pt, RawBody, RawFace, RawFrame, RawHand } from '../../src/core/types.ts';
+import type { HandShape, Pt, Pt3, RawBody, RawFace, RawFrame, RawHand } from '../../src/core/types.ts';
 
 type Finger = 'index' | 'middle' | 'ring' | 'pinky';
 type Vec = [number, number, number];
@@ -138,10 +138,11 @@ function localHand(spec: HandSpec): Vec[] {
   return [[0, 0, 0], base, knuckle, joint, tip, ...fingers];
 }
 
-function project(p: Vec, yaw: number, pitch: number, flip: number): Pt {
+/** z grows away from the camera, as in the detector. */
+function project(p: Vec, yaw: number, pitch: number, flip: number): Pt3 {
   const x = p[0] * Math.cos(yaw) + p[2] * Math.sin(yaw);
   const z = -p[0] * Math.sin(yaw) + p[2] * Math.cos(yaw);
-  return { x: x * flip, y: -(p[1] * Math.cos(pitch) - z * Math.sin(pitch)) };
+  return { x: x * flip, y: -(p[1] * Math.cos(pitch) - z * Math.sin(pitch)), z: -(z * Math.cos(pitch) + p[1] * Math.sin(pitch)) };
 }
 
 const turnBy = (p: Pt, angle: number): Pt => ({
@@ -154,8 +155,8 @@ const palmOf = (pts: Pt[]): Pt => {
   return { x: five.reduce((s, p) => s + p.x, 0) / 5, y: five.reduce((s, p) => s + p.y, 0) / 5 };
 };
 
-/** 21 landmarks in face widths. */
-export function handPoints(spec: HandSpec): Pt[] {
+/** 21 landmarks in face widths, and the same hand in space. */
+export function handPoints(spec: HandSpec): { pts: Pt[]; space: Pt3[] } {
   const flat = localHand(spec).map((p) => project(p, rad(spec.yaw ?? 0), rad(spec.pitch ?? 0), spec.side === 'Right' ? 1 : -1));
   const anchor = spec.anchor ?? 'palm';
   const pin = (pts: Pt[]) => (anchor === 'palm' ? palmOf(pts) : pts[anchor]!);
@@ -169,8 +170,12 @@ export function handPoints(spec: HandSpec): Pt[] {
   const size = 0.67 * (spec.scale ?? 1);
   const turned = flat.map((p) => turnBy({ x: p.x * size, y: p.y * size }, angle));
   const origin = pin(turned);
-  return turned.map((p) => ({ x: p.x - origin.x + spec.at[0], y: p.y - origin.y + spec.at[1] }));
+  return {
+    pts: turned.map((p) => ({ x: p.x - origin.x + spec.at[0], y: p.y - origin.y + spec.at[1] })),
+    space: flat.map((p) => ({ ...turnBy({ x: p.x * PALM_CM, y: p.y * PALM_CM }, angle), z: p.z * PALM_CM })),
+  };
 }
+const PALM_CM = 8;
 
 /* ---------- face ---------- */
 
@@ -268,11 +273,13 @@ export function frameOf(pose: PoseSpec, view: View = NEAR): RawFrame {
   const eyes = view.eyes ?? { x: w * 0.5, y: h * 0.27 };
   const random = view.random ?? seeded(7);
   const noise = () => (view.jitter ? (random() + random() - 1) * view.jitter * fw : 0);
+  const noise3 = () => (view.jitter ? (random() + random() - 1) * view.jitter * PALM_CM * 1.5 : 0);
   const px = (p: Pt): Pt => ({ x: eyes.x + p.x * fw + noise(), y: eyes.y + p.y * fw + noise() });
 
-  const local = (pose.hands ?? []).map((spec) => ({ side: spec.side, pts: handPoints(spec), shape: spec.shape }));
+  const local = (pose.hands ?? []).map((spec) => ({ side: spec.side, ...handPoints(spec), shape: spec.shape }));
   const hands: RawHand[] = local.map((hand) => ({
     pts: hand.pts.map(px),
+    space: hand.space.map((p) => ({ x: p.x + noise3(), y: p.y + noise3(), z: p.z + noise3() })),
     side: hand.side,
     shape: hand.shape ?? 'None',
     shapeScore: hand.shape ? 0.8 : 0.4,

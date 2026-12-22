@@ -5,7 +5,6 @@ import { EMPTY, both, gaze, type HandSpec, type PoseSpec } from './people.ts';
 export type Motion = PoseSpec | ((ms: number) => PoseSpec);
 
 const POINT = { middle: 1, ring: 1, pinky: 1 };
-const LONG_THREE = { index: 1, middle: 1, ring: 1 };
 
 /** The same hand on the other side of the body. */
 export function mirrored(hand: HandSpec): HandSpec {
@@ -26,53 +25,55 @@ const handOnChest = (ms: number): HandSpec => {
   return { side: 'Right', at: [0.05 - 0.12 * out, 1.45 - 0.05 * out], curl: 1, thumb: 'tucked', yaw: 180, roll: 75, scale: 1 + 0.25 * out };
 };
 
+/** Applause as the detector sees it: the wrists come and go, the hands themselves are found only now and then. */
+const clapping = (ms: number): PoseSpec => {
+  const apart = 0.45 + 0.22 * wave(ms, 2.6);
+  const found = Math.floor(ms / 230) % 2 === 0;
+  return {
+    face: { shapes: both('mouthSmile', 0.4) },
+    hands: found ? [{ side: 'Right', at: [-0.3, 1.8], roll: 30, yaw: 90, thumb: 'along' }] : [],
+    body: { elbows: [[1.2, 2.5], [-1.2, 2.5]], wrists: [[apart, 2.1], [-apart, 2.1]] },
+  };
+};
+
+/** A pistol: index finger out, thumb up. pitch 80 aims at the camera. */
+const gun = (at: [number, number], change: Partial<HandSpec> = {}): HandSpec => ({ side: 'Right', at, curl: POINT, thumb: 'side', ...change });
+const LAUGH = { shapes: { ...both('mouthSmile', 0.75), ...both('eyeSquint', 0.4), jawOpen: 0.15 } };
+const glass: HandSpec = { side: 'Right', at: [-1.15, 0.75], curl: { index: 0.42, middle: 0.46, ring: 0.5, pinky: 0.55 }, thumb: 'opposed', roll: 10, yaw: 60 };
+
 export const POSES: Record<GestureId, Motion> = {
   time_out: { hands: [
     { side: 'Right', anchor: 12, at: [0, 1.3], yaw: 75, thumb: 'along' },
     { side: 'Left', at: [0.05, 1.2], yaw: 75, roll: -90, thumb: 'along' },
   ] },
-  rhombus: { hands: pair({ side: 'Right', anchor: 8, at: [-0.05, 2.05], aim: { landmark: 4, at: [-0.05, 1.6] }, yaw: 180, thumb: 'side', curl: 0.08, spread: 2 }) },
   heart: { hands: pair({ side: 'Right', anchor: 8, at: [-0.04, 1.1], aim: { landmark: 4, at: [-0.04, 1.6] }, yaw: 70, thumb: 'opposed', curl: 0.45 }) },
   crossed_arms: {
     hands: pair({ side: 'Right', at: [0.6, 0.95], roll: 28, yaw: 180, thumb: 'along' }),
     body: { elbows: [[1.25, 2.4], [-1.25, 2.4]] },
   },
   prayer: { hands: pair({ side: 'Right', at: [-0.12, 1.15], roll: 3, yaw: 80, thumb: 'along' }) },
-  hands_up: { hands: pair({ side: 'Right', at: [-1.65, -0.1], roll: -8 }), body: { elbows: [[1.95, 1.4], [-1.95, 1.4]] } },
+  clap: clapping,
   hands_on_head: { hands: pair({ side: 'Right', at: [-0.42, -0.42], roll: 35, yaw: 180 }), body: { elbows: [[1.5, 0.8], [-1.5, 0.8]] } },
-  hands_behind_head: { body: { elbows: [[1.75, 0.45], [-1.75, 0.45]], wrists: [[0.55, 0.15], [-0.55, 0.15]] } },
-  cover_mouth: { hands: [{ side: 'Right', at: [-0.15, 0.55], roll: 75, yaw: 180, thumb: 'along' }] },
+  two_thumbs_up: { hands: pair({ side: 'Right', at: [-1.2, 1.1], curl: 1, thumb: 'side', roll: 90, yaw: 180 }) },
+  finger_guns: { hands: pair(gun([-0.8, 1.3], { pitch: 75, roll: 5 })) },
+  arms_up: { hands: pair({ side: 'Right', at: [-1.65, -0.5], curl: 1, thumb: 'tucked', roll: -8 }), body: { elbows: [[1.95, 0.9], [-1.95, 0.9]] } },
   facepalm: { hands: [{ side: 'Right', at: [-0.05, 0], roll: 20, yaw: 180 }] },
-  phone: { hands: [{ side: 'Left', at: [0.78, 0.32], curl: LONG_THREE, thumb: 'side', roll: -150 }] },
-  temple_tap: { hands: [{ side: 'Right', anchor: 8, at: [-0.52, -0.06], curl: POINT, thumb: 'tucked', roll: 40, yaw: 150 }] },
-  chin_stroke: { hands: [{ side: 'Right', anchor: 8, at: [0.21, 0.79], aim: { landmark: 4, at: [-0.24, 0.77] }, yaw: 180, curl: { index: 0.4, middle: 0.75, ring: 0.8, pinky: 0.8 } }] },
-  shush: { hands: [{ side: 'Right', anchor: 8, at: [0.01, 0.31], curl: POINT, thumb: 'tucked', roll: 6, yaw: 60 }] },
-  nose_pinch: { hands: [{ side: 'Right', anchor: 8, at: [0.08, 0.27], aim: { landmark: 4, at: [-0.09, 0.28] }, yaw: 180, curl: { index: 0.5, middle: 0.7, ring: 0.8, pinky: 0.8 }, thumbTo: { landmark: 8, dx: 0.25 } }] },
-  finger_guns: { hands: [{ side: 'Right', at: [-1.3, 1.3], roll: -90, curl: POINT, thumb: 'side' }] },
-  money_rub: (ms) => ({ hands: [{ side: 'Right', at: [-1.25, 0.9], curl: { index: 0.35, middle: 0.4, ring: 0.75, pinky: 0.85 }, thumbTo: { landmark: 8, dx: 0.02 + 0.13 * wave(ms, 2.2), dy: -0.05 } }] }),
   shrug: { hands: pair({ side: 'Right', at: [-1.6, 1.45], roll: -60, yaw: 20, pitch: 25, spread: 9 }), body: { raise: 0.2, elbows: [[1.3, 2.4], [-1.3, 2.4]] } },
+  fist_on_chest: { hands: [{ side: 'Right', at: [0.05, 1.5], curl: 1, thumb: 'tucked', yaw: 180, roll: 75 }] },
+  cheers: { face: LAUGH, hands: [glass] },
   thumb_up: { hands: [{ side: 'Right', at: [-1, 1.4], curl: 1, thumb: 'side', roll: 90, yaw: 180 }] },
   thumb_down: { hands: [{ side: 'Right', at: [-1, 1.2], curl: 1, thumb: 'side', roll: 90 }] },
   point_up: { hands: [{ side: 'Right', at: [-1.2, 0.25], curl: POINT, thumb: 'tucked', roll: 4 }] },
+  point: { hands: [gun([-1.1, 1.0], { pitch: 80, thumb: 'tucked' })] },
   stop_palm: { hands: [{ side: 'Right', at: [-1.2, 0.6], roll: -4 }] },
-  fist_pump: { hands: [{ side: 'Right', at: [-1.3, 0], curl: 1, thumb: 'tucked' }] },
-  chest_thump: (ms) => ({ hands: [handOnChest(ms)] }),
   victory: { hands: [{ side: 'Right', at: [-1.15, 0.6], curl: { ring: 1, pinky: 1 }, thumb: 'tucked', spread: 14 }] },
   jaw_drop: { face: { shapes: { jawOpen: 0.62 } } },
-  squint: { face: { turn: 0.2, shapes: { ...both('eyeSquint', 0.72), ...both('browDown', 0.5) } } },
-  side_eye: { face: { shapes: gaze('Left', 0.95) } },
-  disgust: { face: { shapes: { ...both('noseSneer', 0.25), ...both('browDown', 0.4), ...both('mouthFrown', 0.2), ...both('mouthUpperUp', 0.4) } } },
-  fake_smile: { face: { shapes: { ...both('mouthSmile', 0.85), ...both('eyeSquint', 0.12) } } },
-  asleep: { face: { shapes: { ...both('eyeBlink', 0.85), ...both('eyeLookDown', 0.5) } } },
-  left_frame: (ms) => (ms < 3600 ? {} : EMPTY),
+  side_eye: { face: { shapes: gaze('Left', 0.85) } },
 };
 
 /** A second way people make the same sign. */
 export const VARIANTS: [GestureId, string, Motion][] = [
-  ['phone', 'a fist held to the ear', { hands: [{ side: 'Left', at: [0.74, 0.12], curl: 0.8, thumb: 'along', roll: -6, yaw: 120 }] }],
   ['facepalm', 'with the face lost behind the hand', (ms) => ({ ...(POSES.facepalm as PoseSpec), face: ms < 200 ? {} : null })],
-  ['cover_mouth', 'with both hands', { hands: pair({ side: 'Right', at: [-0.24, 0.58], roll: 62, yaw: 180, thumb: 'along' }) }],
-  ['cover_mouth', 'with the face lost behind the hand', (ms) => ({ ...(POSES.cover_mouth as PoseSpec), face: ms < 200 ? {} : null })],
   ['hands_on_head', 'with the face lost', (ms) => ({ ...(POSES.hands_on_head as PoseSpec), face: ms < 200 ? {} : null })],
   ['hands_on_head', 'at the sides, with only one hand found', {
     hands: [{ side: 'Right', at: [-0.75, -0.02], roll: 20, yaw: 180 }],
@@ -83,14 +84,31 @@ export const VARIANTS: [GestureId, string, Motion][] = [
     body: { elbows: [[1.25, 1.7], [-1.25, 1.7]] },
     face: ms < 200 ? {} : null,
   })],
-  ['hands_up', 'with only the arms visible', { body: { elbows: [[1.95, 1.4], [-1.95, 1.4]], wrists: [[1.75, 0.3], [-1.75, 0.3]] } }],
-  ['finger_guns', 'with both hands', { hands: pair({ side: 'Right', at: [-1.3, 1.3], roll: 90, yaw: 180, curl: POINT, thumb: 'side' }) }],
+  ['arms_up', 'with open hands', { hands: pair({ side: 'Right', at: [-1.65, -0.1], roll: -8 }), body: { elbows: [[1.95, 1.4], [-1.95, 1.4]] } }],
+  ['arms_up', 'with only the arms visible', { body: { elbows: [[1.95, 1.2], [-1.95, 1.2]], wrists: [[1.75, 0], [-1.75, 0]] } }],
+  ['arms_up', 'with the hands above the picture', { body: { elbows: [[1.6, -0.8], [-1.6, -0.8]], wrists: [[0.9, -0.2], [-0.9, -0.2]], visibility: 0.7 } }],
+  ['arms_up', 'straight up', { hands: pair({ side: 'Right', at: [-0.6, -1.7], roll: 5, yaw: 180 }), body: { elbows: [[0.95, -0.3], [-0.95, -0.3]] } }],
+  ['arms_up', 'jumping', (ms) => ({ hands: pair({ side: 'Right', at: [-1.5, -0.5 + 0.3 * wave(ms, 1.8)], curl: 0.9, thumb: 'tucked' }) })],
+  ['two_thumbs_up', 'with one hand seen badly', {
+    hands: [
+      { side: 'Right', at: [-1.2, 1.1], curl: 1, thumb: 'side', roll: 90, yaw: 180 },
+      { side: 'Left', at: [1.2, 1.1], curl: 0.62, thumb: 'side', roll: -85, yaw: 180 },
+    ],
+  }],
+  ['finger_guns', 'to the sides', { hands: pair(gun([-1.3, 1.3], { roll: -90 })) }],
+  ['finger_guns', 'with two fingers each, up in the air', { hands: pair(gun([-1.6, 0.7], { curl: { ring: 1, pinky: 1 }, spread: 1, roll: 25, pitch: 30 })) }],
+  ['finger_guns', 'one pistol with two fingers', { hands: [gun([-1.4, 1.2], { curl: { ring: 1, pinky: 1 }, spread: 1, roll: 15, pitch: 30, thumb: 'out' })] }],
+  ['point', 'to the side', { hands: [gun([-1.3, 1.1], { roll: -88 })] }],
+  ['point', 'with the other hand', { hands: [{ ...gun([1.1, 0.9], { pitch: 80, thumb: 'tucked' }), side: 'Left' }] }],
+  ['fist_on_chest', 'beating', (ms) => ({ hands: [handOnChest(ms)] })],
+  ['cheers', 'with the other hand', { face: LAUGH, hands: [mirrored(glass)] }],
   ['stop_palm', 'in front of the chest', { hands: [{ side: 'Right', at: [-0.45, 1.2], scale: 1.45 }] }],
   ['stop_palm', 'close to the camera', { hands: [{ side: 'Left', at: [0.4, 0.7], scale: 1.8 }] }],
   ['point_up', 'with a tilted hand', { hands: [{ side: 'Left', at: [1.2, 0.1], curl: POINT, thumb: 'tucked', roll: 18 }] }],
   ['victory', 'with a tilted hand', { hands: [{ side: 'Left', at: [1.1, 0.7], curl: { ring: 1, pinky: 1 }, thumb: 'tucked', spread: 14, roll: 20 }] }],
   ['thumb_up', 'with the other hand', { hands: [{ side: 'Left', at: [0.9, 1.2], curl: 1, thumb: 'side', roll: -90, yaw: 180 }] }],
-  ['side_eye', 'to the other side', { face: { shapes: gaze('Right', 0.95) } }],
+  ['thumb_up', 'close to the face, like Mr. Bean', { hands: [{ side: 'Right', at: [-0.62, 0.35], curl: 1, thumb: 'side', roll: 90, yaw: 180 }] }],
+  ['side_eye', 'to the other side', { face: { shapes: gaze('Right', 0.85) } }],
   ['shrug', 'when the shoulders are not visible', { hands: pair({ side: 'Right', at: [-1.6, 1.45], roll: -60, yaw: 20, pitch: 25, spread: 9 }), body: null }],
 ];
 
@@ -111,6 +129,7 @@ export const STILLS: Record<string, PoseSpec> = {
   'holding a mug at the chest': { hands: [{ ...cup, at: [-0.4, 1.6] }] },
   'both hands on the headset': { hands: pair({ side: 'Right', at: [-0.72, 0.22], curl: 0.45, roll: 8, yaw: 150 }) },
   'pushing the glasses up': { hands: [{ side: 'Right', anchor: 8, at: [0, 0.06], curl: POINT, thumb: 'tucked', roll: 15, yaw: 180 }] },
+  'smiling while putting the glasses straight': { face: LAUGH, hands: pair({ side: 'Right', at: [-0.95, 0.26], curl: 0.4, thumb: 'opposed', roll: 12, yaw: 40 }) },
   'putting the glasses straight with both hands': { hands: pair({ side: 'Right', anchor: 8, at: [-0.52, -0.04], curl: POINT, thumb: 'tucked', roll: 40, yaw: 150 }) },
   'one hand on the headset, the other not found': {
     hands: [{ side: 'Right', at: [-0.72, 0.22], curl: 0.45, roll: 8, yaw: 150 }],
@@ -120,7 +139,17 @@ export const STILLS: Record<string, PoseSpec> = {
   'holding a pen': { hands: [{ side: 'Right', at: [-0.9, 1.3], curl: { index: 0.5, middle: 0.55, ring: 0.8, pinky: 0.9 }, thumbTo: { landmark: 8, dy: -0.05 }, roll: 30 }] },
   typing: { hands: pair({ side: 'Right', at: [-0.6, 2.35], roll: 15, yaw: 180, pitch: 60, curl: 0.35 }) },
   'arms folded': { body: { elbows: [[1.35, 2.5], [-1.35, 2.5]], wrists: [[-0.75, 2.25], [0.75, 2.35]] } },
-  'stretching overhead': { hands: pair({ side: 'Right', at: [-0.4, -1.4], roll: 5, yaw: 180 }), body: { elbows: [[0.95, -0.3], [-0.95, -0.3]] } },
+  'leaning back, hands behind the head': { body: { elbows: [[1.75, 0.45], [-1.75, 0.45]], wrists: [[0.55, 0.15], [-0.55, 0.15]] } },
+  'hand over the mouth': { hands: [{ side: 'Right', at: [-0.15, 0.55], roll: 75, yaw: 180, thumb: 'along' }] },
+  'stroking the chin': { hands: [{ side: 'Right', anchor: 8, at: [0.21, 0.79], aim: { landmark: 4, at: [-0.24, 0.77] }, yaw: 180, curl: { index: 0.4, middle: 0.75, ring: 0.8, pinky: 0.8 } }] },
+  'a finger on the lips': { hands: [{ side: 'Right', anchor: 8, at: [0.01, 0.31], curl: POINT, thumb: 'tucked', roll: 6, yaw: 60 }] },
+  'pinching the nose': { hands: [{ side: 'Right', anchor: 8, at: [0.08, 0.27], aim: { landmark: 4, at: [-0.09, 0.28] }, yaw: 180, curl: { index: 0.5, middle: 0.7, ring: 0.8, pinky: 0.8 }, thumbTo: { landmark: 8, dx: 0.25 } }] },
+  'a finger at the temple': { hands: [{ side: 'Right', anchor: 8, at: [-0.52, -0.06], curl: POINT, thumb: 'tucked', roll: 40, yaw: 150 }] },
+  'a phone at the ear': { hands: [{ side: 'Left', at: [0.74, 0.12], curl: 0.8, thumb: 'along', roll: -6, yaw: 120 }] },
+  'smiling with a phone at the ear': { face: LAUGH, hands: [{ side: 'Left', at: [0.74, 0.12], curl: 0.8, thumb: 'along', roll: -6, yaw: 120 }] },
+  'a glass next to a serious face': { hands: [glass] },
+  'pointing at oneself with both hands': { hands: pair(gun([-0.55, 1.7], { roll: 88, yaw: 180 })) },
+  'eyes closed': { face: { shapes: { ...both('eyeBlink', 0.85), ...both('eyeLookDown', 0.5) } } },
   'one hand talking': { hands: [openTalk(-1.1, 1.5, -20)] },
   'three fingers': { hands: [{ side: 'Right', at: [-1.2, 0.8], curl: { pinky: 1 }, thumb: 'tucked', spread: 8 }] },
   'a real smile': { face: { shapes: { ...both('mouthSmile', 0.9), ...both('eyeSquint', 0.55), ...both('mouthUpperUp', 0.7) } } },
@@ -164,6 +193,7 @@ export const MOVING: Record<string, (ms: number) => PoseSpec> = {
     const up = Math.min(1, Math.max(0, (ms % 5000) / 700), Math.max(0, (3200 - (ms % 5000)) / 600));
     return { hands: [{ ...cup, at: [-0.4 + 0.1 * up, 2.1 - 1.5 * up] }], face: { nod: -0.05 * up, shapes: { jawOpen: 0.15 * up } } };
   },
+  'folding and unfolding the hands': (ms) => ({ hands: pair({ side: 'Right', at: [-0.35 - 0.15 * wave(ms, 1.2), 1.9], roll: 25, yaw: 150, curl: 0.6 }) }),
   'beating time with a fist while talking': (ms) => ({ face: talkingFace(ms), hands: [{ side: 'Right', at: [-0.6, 1.4 + 0.15 * wave(ms, 2)], curl: 1, thumb: 'tucked', roll: 5 }] }),
   'getting up and coming back within a second': (ms) => (ms % 5000 > 4100 ? EMPTY : {}),
 };

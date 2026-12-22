@@ -1,7 +1,7 @@
 // Parts adapted from Overreact (MIT, Taradepan R and contributors)
 /** One hand: which fingers are out, which way it points, where it is. */
 import { cross, dist, dot, length, palmOf, sub, unit } from '../geometry.ts';
-import type { Pt, RawHand } from '../types.ts';
+import type { Pt, Pt3, RawHand } from '../types.ts';
 import { all, atLeast, atMost } from './fit.ts';
 import { onFace, upright, type Head } from './head.ts';
 import type { Track } from './motion.ts';
@@ -43,6 +43,21 @@ export interface HandView {
   speed: number;
   tipSpeed: number;
   track: Track;
+  /** What the hand looks like in space. Null when the detector gave no depth. */
+  space: SpaceView | null;
+}
+
+export interface SpaceView {
+  /** Direction of the index finger, length 1. z = -1 points at the camera. */
+  aim: Pt3;
+  /** How far the index tip is ahead of the other three tips in that direction, in palm lengths. */
+  lead: number;
+  /** The same for index and middle finger together, ahead of the other two. */
+  leadPair: number;
+  /** Stretched index finger, in palm lengths. A bent one is short. */
+  reach: number;
+  /** Per finger: folded into the palm. */
+  folded: Record<Finger, number>;
 }
 
 /** In pixels, sturdy against a hand tipped toward the camera. */
@@ -76,6 +91,32 @@ function facing(p: Pt[], side: Side | null, size: number): HandView['shows'] {
   return area < 0 === (side === 'Right') ? 'palm' : 'back';
 }
 
+const apart = (a: Pt3, b: Pt3): number => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+
+/**
+ * In the picture a finger that points at the camera looks folded. In space it does not. Measured on
+ * 1300 hands of people who talk: the lead of the index finger stays below 0.3 in nearly all of them.
+ */
+function inSpace(p: Pt3[] | undefined): SpaceView | null {
+  if (p?.length !== 21) return null;
+  const at = (i: number) => p[i]!;
+  const reach = apart(at(5), at(8)) || 1e-6;
+  const aim = { x: (at(8).x - at(5).x) / reach, y: (at(8).y - at(5).y) / reach, z: (at(8).z - at(5).z) / reach };
+  const along = (i: number) => at(i).x * aim.x + at(i).y * aim.y + at(i).z * aim.z;
+  const palm = Math.max(apart(at(0), at(9)), 1.35 * apart(at(5), at(17)), 1e-6);
+  const foldedIn = (name: Finger) => {
+    const [, joint, , tip] = JOINTS[name];
+    return atMost(apart(at(0), at(tip)) / (apart(at(0), at(joint)) || 1e-6), 1.04, 0.15);
+  };
+  return {
+    aim,
+    lead: (along(8) - Math.max(along(12), along(16), along(20))) / palm,
+    leadPair: (Math.min(along(8), along(12)) - Math.max(along(16), along(20))) / palm,
+    reach: reach / palm,
+    folded: Object.fromEntries(FINGERS.map((name) => [name, foldedIn(name)])) as Record<Finger, number>,
+  };
+}
+
 export function viewHand(raw: RawHand, head: Head, side: Side | null, track: Track): HandView {
   const size = palmLength(raw.pts);
   const palm = palmOf(raw.pts);
@@ -100,6 +141,7 @@ export function viewHand(raw: RawHand, head: Head, side: Side | null, track: Tra
     speed: track.speed('palm', 320, head.w),
     tipSpeed: track.speed('tip', 500, head.w),
     track,
+    space: inSpace(raw.space),
   };
 }
 
@@ -109,7 +151,8 @@ export const out = (h: HandView, ...names: Finger[]): number => all(...names.map
 export const folded = (h: HandView, ...names: Finger[]): number => all(...names.map((n) => h.folded[n]));
 /** At least `n` of the four fingers are stretched out. */
 export const openHand = (h: HandView, n = 4): number => FINGERS.map((f) => h.out[f]).sort((a, b) => b - a)[n - 1]!;
-export const fist = (h: HandView): number => folded(h, ...FINGERS);
+/** Folded in the picture and in space: a finger that points at the camera only looks folded. */
+export const fist = (h: HandView): number => all(folded(h, ...FINGERS), h.space ? all(...FINGERS.map((f) => h.space!.folded[f])) : 1);
 /** Held still. Talking hands move at 1 to 4 face widths per second. */
 export const still = (h: HandView, limit = 0.9): number => atMost(h.speed, limit, limit);
 /** Both palm and index tip rest: a scratching finger moves while the hand hardly does. */

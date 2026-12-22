@@ -1,0 +1,134 @@
+// Parts adapted from Overreact (MIT, Taradepan R and contributors)
+/** Signs of one hand. Distances in face widths, y grows downward from the eyes. */
+import { depthInside, dist, dot } from '../geometry.ts';
+import { all, any, atLeast, atMost, holds } from './fit.ts';
+import { fist, folded, openHand, out, pointing, still, up, type HandView } from './hand.ts';
+import type { Head } from './head.ts';
+import type { Scene } from './measure.ts';
+import { shruggingHands } from './rules-two-hands.ts';
+import { agrees, aside, atCamera, indexAlone, thumbBeyond, thumbSign } from './signs.ts';
+
+const FACE = { x: 0, y: 0.2 };
+const EYES = { x: 0, y: 0 };
+const FOREHEAD = { x: 0, y: -0.18 };
+const best = (s: Scene, rule: (h: HandView) => number): number => any(...s.hands.map(rule));
+const awayFromFace = (h: HandView, limit: number): number => atLeast(dist(h.palmF, FACE), limit, 0.35);
+
+/** The other arm is up as well. Then it may be a sign with two hands of which one is not seen yet. */
+function otherArmUp(s: Scene, h: HandView, head: Head): boolean {
+  if (s.hands.length > 1) return s.hands.some((other) => other !== h && other.palm.y < head.at.chin.y + 1.3);
+  if (!s.body || !h.side || s.body.wristsSeen < 0.5) return false;
+  return s.body.wrists[h.side === 'Left' ? 1 : 0].y < head.at.chin.y + 1.3;
+}
+
+/** Gives the second hand a moment to appear. */
+const alone = (s: Scene, h: HandView, head: Head, sign: string, fit: number): number => (
+  otherArmUp(s, h, head) ? all(fit, atLeast(s.dwell(`${sign}-alone`, fit > -0.15), 500, 500)) : fit
+);
+
+function thumb(s: Scene, head: Head, way: 1 | -1): number {
+  return best(s, (h) => {
+    const fit = all(
+      thumbSign(h, head, way), awayFromFace(h, 0.55),
+      // A thumb at the chin may belong to a hand that strokes it.
+      any(atLeast(dist(h.f[4]!, head.at.chin), 0.35, 0.3), atLeast(fist(h), 0.95, 0.3)),
+    );
+    return alone(s, h, head, way === 1 ? 'thumb-up' : 'thumb-down', fit);
+  });
+}
+export const thumbUp = (s: Scene, head: Head): number => thumb(s, head, 1);
+export const thumbDown = (s: Scene, head: Head): number => thumb(s, head, -1);
+
+/** Leo in front of the TV: the index finger at the camera or to the side, the arm raised. */
+export function point(s: Scene, head: Head): number {
+  return best(s, (h) => {
+    const fit = all(
+      indexAlone(h),
+      // A finger that goes up is a remark, one that goes down points at the desk.
+      any(atLeast(atCamera(h), 0.62, 0.25), all(atLeast(aside(h), 0.8, 0.2), atMost(Math.abs(up(pointing(h, 'index'))), 0.55, 0.2))),
+      atMost(h.palm.y, head.at.chin.y + 1.5, 0.4), awayFromFace(h, 0.75), still(h, 0.8),
+      // A finger on the lips asks for silence.
+      atLeast(dist(h.f[8]!, head.at.mouth), 0.5, 0.3),
+      // Two fingers are pistols, or they point at the person.
+      ...s.hands.map((other) => (other === h ? 1 : -indexAlone(other))),
+    );
+    return alone(s, h, head, 'point', fit);
+  });
+}
+
+export function pointUp(s: Scene, head: Head): number {
+  const signs = s.hands.map((h) => all(
+    h.out.index, folded(h, 'middle', 'ring', 'pinky'),
+    atLeast(up(pointing(h, 'index')), 0.88, 0.12), atMost(h.p[8]!.y, 0.1, 0.4),
+    // Beside the head or above it. An L on the forehead is above it too, but with the thumb out.
+    any(atLeast(Math.abs(h.palmF.x), 0.72, 0.3), all(atMost(h.palm.y, head.at.top.y - 0.4, 0.3), atMost(h.thumbOut, 0, 0.5))), still(h),
+  ));
+  return signs.filter((fit) => fit > 0).length > 1 ? -1 : any(...signs);
+}
+
+/** A fist on the breastbone, still or beating. The forearm comes in from the side. */
+export function fistOnChest(s: Scene, head: Head): number {
+  return best(s, (h) => all(
+    // Around a mug the fingers stay half open.
+    atLeast(fist(h), 0.6, 0.4),
+    atMost(Math.abs(h.palm.x), 0.8, 0.3), atLeast(h.palm.y, head.at.chin.y + 0.62, 0.3), holds(h.shows !== 'palm'), atMost(h.palm.y, head.at.chin.y + 1.9, 0.4),
+    // A fist that beats time while talking stands upright.
+    atLeast(Math.abs(h.dir.x), 0.55, 0.3), atMost(up(h.thumbDir), 0.85, 0.2), still(h, 3),
+  ));
+}
+
+/** Leo with the glass: something is held up next to the face, and the face laughs. */
+export function cheers(s: Scene, head: Head): number {
+  const { face } = s;
+  if (!face) return -1;
+  const laughs = any(atLeast(face.smile, 0.5, 0.25), all(atLeast(face.smile, 0.35, 0.2), atLeast(face.jaw, 0.2, 0.2)));
+  // Both hands at the head put on headphones.
+  const free = (h: HandView) => all(
+    ...s.hands.map((other) => (other === h ? 1 : atLeast(dist(other.palmF, FACE), 1.5, 0.3))),
+    s.body && s.body.wristsSeen > 0.5 ? atLeast(Math.max(...s.body.wrists.map((w) => dist(w, FACE))), 1.5, 0.3) : 1,
+  );
+  return all(laughs, best(s, (h) => all(
+    free(h),
+    // Fingers around something: neither stretched nor closed, the thumb on the other side of it.
+    atMost(openHand(h, 2), 0.35, 0.5), atMost(fist(h), 0.6, 0.5), atMost(indexAlone(h), 0, 0.4), atMost(thumbBeyond(h, 1), 0.3, 0.3), atLeast(up(h.dir), -0.35, 0.4),
+    atMost(h.palm.y, head.at.chin.y + 0.75, 0.4), atLeast(h.palm.y, -0.6, 0.4), atLeast(Math.abs(h.palm.x), 0.6, 0.3), atMost(Math.abs(h.palm.x), 2.2, 0.5),
+    // At the mouth it is only a drink, at the temple somebody adjusts their glasses.
+    atLeast(dist(h.palmF, head.at.mouth), 0.62, 0.3), atLeast(Math.min(...[4, 8, 12].map((i) => dist(h.f[i]!, FACE))), 0.56, 0.2), still(h, 0.6),
+  )));
+}
+
+/** A hand as big as one touching the face. Bigger means it is held out toward the camera. */
+export function facepalm(s: Scene, head: Head): number {
+  return all(holds(head.source !== 'body'), best(s, (h) => all(
+    openHand(h, 3), atMost(h.size, 1.05, 0.3), still(h), holds(h.shows !== 'palm'),
+    atLeast(Math.max(depthInside(EYES, h.f), depthInside(FOREHEAD, h.f)), 0.05, 0.15),
+    atMost(dist(h.palmF, { x: 0, y: 0.05 }), 0.7, 0.4),
+  )));
+}
+
+export function stopPalm(s: Scene, head: Head): number {
+  // One hand of a shrug can look like a raised palm.
+  const shrugging = holds(shruggingHands(s, head) < -0.1);
+  return all(shrugging, best(s, (h) => all(
+    openHand(h), atLeast(up(h.dir), 0.78, 0.22), atLeast(up(pointing(h, 'middle')), 0.6, 0.3), atLeast(h.breadth, 0.53, 0.15),
+    // In front of the body it is unclear whose hand it is, so palm or back stays open.
+    holds(h.shows === 'palm' || (h.shows === null && h.side === null)),
+    // Raised: relaxed open hands of people who talk reach up to shoulder height.
+    atMost(h.palm.y, head.at.chin.y + 0.5, 0.3), atLeast(h.palm.y, -1.1, 0.4),
+    // Beside the face without touching it, or held out toward the camera.
+    any(all(atLeast(Math.abs(h.palmF.x), 0.85, 0.3), atLeast(Math.min(dist(h.f[8]!, FACE), dist(h.f[12]!, FACE)), 0.68, 0.3)), atLeast(h.size, 0.95, 0.3)),
+    still(h, 0.7),
+  )));
+}
+
+export function victory(s: Scene, head: Head): number {
+  return best(s, (h) => {
+    const angle = Math.acos(Math.min(1, dot(pointing(h, 'index'), pointing(h, 'middle')))) * (180 / Math.PI);
+    return all(
+      // Half bent fingers are a guess of the detector, not a sign.
+      atLeast(out(h, 'index', 'middle'), 0.3, 0.5) + agrees(h, 'Victory'), folded(h, 'ring', 'pinky'),
+      atLeast(angle, 8, 8), atLeast(h.tipGap, 1.5, 0.6), atLeast(up(pointing(h, 'middle')), 0.2, 0.4),
+      awayFromFace(h, 0.75), atMost(h.palm.y, head.at.chin.y + 1.3, 0.5), still(h),
+    );
+  });
+}

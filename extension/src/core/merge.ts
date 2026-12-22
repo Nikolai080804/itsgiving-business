@@ -1,11 +1,11 @@
 /** The shipped pack, the user's changes to it and the user's own memes and sounds, as one library. Pure. */
 import type { Overrides, ReactionOverride } from '../shared/settings.ts';
-import type { MediaRef, MemeReaction, Pack, Person, Reaction, SoundItem } from './types.ts';
+import type { Character, MediaRef, MemeReaction, Pack, Reaction, SoundItem } from './types.ts';
 
 export interface Library {
   /** Everything, also what is switched off, so that a preview can still find it. */
   reactions: Reaction[];
-  people: Person[];
+  characters: Character[];
   sounds: SoundItem[];
   /** Only what is switched on. Several reactions on one gesture take turns, see core/picker.ts. */
   byGesture: Map<string, Reaction[]>;
@@ -35,7 +35,7 @@ export function mergeLibrary(
   overrides: Overrides,
   userMemes: readonly MemeReaction[],
   userSounds: readonly SoundItem[],
-  mutedPeople: readonly string[],
+  mutedCharacters: readonly string[],
 ): Library {
   const userSoundKeys = new Set(userSounds.map((sound) => sound.media.key));
   const heard = (sound: MediaRef | null): MediaRef | null =>
@@ -56,10 +56,10 @@ export function mergeLibrary(
     else byGesture.set(reaction.gesture, [reaction]);
   }
 
-  const muted = new Set(mutedPeople);
+  const muted = new Set(mutedCharacters);
   return {
     reactions,
-    people: pack.people.map((person) => (muted.has(person.id) ? { ...person, enabled: false } : person)),
+    characters: pack.characters.map((one) => (muted.has(one.id) ? { ...one, enabled: false } : one)),
     sounds: [...pack.sounds, ...userSounds],
     byGesture,
   };

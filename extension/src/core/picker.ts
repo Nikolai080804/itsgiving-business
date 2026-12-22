@@ -1,5 +1,5 @@
 /** Chooses captions and reactions without showing the same one twice in a row. Pure, seedable. */
-import type { Reaction } from './types.ts';
+import type { Character, Reaction } from './types.ts';
 
 export type Random = () => number;
 
@@ -41,9 +41,9 @@ export class Picker {
     return this.#pick('any', reactions, (reaction) => reaction.id);
   }
 
-  /** One of several fixed lines, not the one from last time. */
-  line(name: string, lines: readonly string[]): string {
-    return this.#pick(`line:${name}`, lines, (line) => line) ?? '';
+  /** Somebody to quote, not the one from last time. */
+  character(characters: readonly Character[]): Character | null {
+    return this.#pick('character', characters, (one) => one.id);
   }
 
   #pick<T>(slot: string, from: readonly T[], key: (item: T) => string): T | null {

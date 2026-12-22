@@ -37,8 +37,18 @@ describe('Arming', () => {
   it('survives a lost frame but not a real break', () => {
     const lost = run(new Arming('normal'), (ts) => (ts === 240 ? null : 'thumb_up'), 0, 1000, 120);
     expect(lost).toHaveLength(1);
-    const broken = run(new Arming('normal'), (ts) => (ts % 600 < 320 ? 'thumb_up' : null), 0, 6000, 40);
+    const broken = run(new Arming('normal'), (ts) => (ts % 700 < 320 ? 'thumb_up' : null), 0, 6000, 40);
     expect(broken).toEqual([]);
+  });
+
+  it('gets there when the detector sees the pose in two of three pictures', () => {
+    const fired = run(new Arming('normal'), (ts) => (ts % 210 < 140 ? 'thumb_up' : null), 0, 1500, 70);
+    expect(fired).toHaveLength(1);
+    expect(fired[0]![1]).toBeLessThanOrEqual(900);
+  });
+
+  it('forgets a pose that was seen too rarely', () => {
+    expect(run(new Arming('normal'), (ts) => (ts % 560 < 140 ? 'thumb_up' : null), 0, 6000, 70)).toEqual([]);
   });
 
   it('fires once per pose, again only after a release', () => {
@@ -68,12 +78,12 @@ describe('Arming', () => {
   it('reports what is held and how far it is', () => {
     const arming = new Arming('normal');
     expect(arming.update(null, 0)).toEqual({ fired: null, held: null, progress: 0 });
-    arming.update('asleep', 100);
-    const half = arming.update('asleep', 300);
-    expect(half.held).toBe('asleep');
-    expect(half.progress).toBeCloseTo(200 / holdOf('asleep'));
-    run(arming, () => 'asleep', 380, 4000);
-    expect(arming.update('asleep', 4080)).toEqual({ fired: null, held: 'asleep', progress: 1 });
+    arming.update('side_eye', 100);
+    const half = arming.update('side_eye', 300);
+    expect(half.held).toBe('side_eye');
+    expect(half.progress).toBeCloseTo(200 / holdOf('side_eye'));
+    run(arming, () => 'side_eye', 380, 4000);
+    expect(arming.update('side_eye', 4080)).toEqual({ fired: null, held: 'side_eye', progress: 1 });
     run(arming, () => null, 4160, 4700);
     expect(arming.update(null, 4800)).toEqual({ fired: null, held: null, progress: 0 });
   });

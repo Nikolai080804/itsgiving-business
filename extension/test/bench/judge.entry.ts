@@ -3,15 +3,20 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Arming } from '../../src/core/arming.ts';
 import { Baseline, BaselineCollector } from '../../src/core/baseline.ts';
-import { GESTURES } from '../../src/core/gestures/catalog.ts';
 import { GestureReader } from '../../src/core/gestures/classify.ts';
-import { loadPackSync } from './pack-gestures.ts';
+import { usedGestures } from './pack-gestures.ts';
 import { headFromBody, headFromFace } from '../../src/core/gestures/head.ts';
 import type { Pt, RawFace, RawFrame, Sensitivity } from '../../src/core/types.ts';
 
 const FRAMES = join(process.argv[2]!, 'frames');
 const LEVELS: Sensitivity[] = ['calm', 'normal', 'lively'];
-const used = loadPackSync();
+const used = usedGestures();
+/** Folders with another name than their gesture. Folders of signs we do not have must stay quiet. */
+const SAME: Record<string, string> = { hands_up: 'arms_up', chest_thump: 'fist_on_chest', two_finger_guns: 'finger_guns', point_at_camera: 'point', point_side: 'point', chest_beat: 'fist_on_chest' };
+const expected = (folder: string): string | null => {
+  const id = SAME[folder] ?? folder;
+  return used.has(id) ? id : null;
+};
 
 interface Hit {
   id: string;
@@ -20,6 +25,7 @@ interface Hit {
 
 function run(frames: RawFrame[], level: Sensitivity, baseline = Baseline.from(null)): { hits: Hit[]; seen: Record<string, number>; near: string } {
   const reader = new GestureReader(baseline, level);
+  reader.setWanted(used);
   const arming = new Arming(level);
   const hits: Hit[] = [];
   const seen: Record<string, number> = {};
@@ -74,28 +80,41 @@ for (const learned of [false, true]) {
       const frames = read<RawFrame[]>('talking', film);
       minutes += (frames.at(-1)!.ts - frames[0]!.ts) / 60_000;
       const { hits } = run(frames, level, learned ? ownFace(frames) : undefined);
-      all.push(...hits.map((one) => `${one.id}${used.has(one.id) ? '' : '*'}@${film.slice(0, 9)}:${one.at.toFixed(0)}s`));
+      all.push(...hits.map((one) => `${one.id}@${film.slice(0, 9)}:${one.at.toFixed(0)}s`));
     }
     console.log(`  ${learned ? 'face learned' : 'new user    '} ${level.padEnd(6)} ${(all.length / minutes).toFixed(1)}/min  ${all.join(' ')}`);
   }
 }
 
 const resting = list('talking').flatMap((film) => read<RawFrame[]>('talking', film)).flatMap((one) => one.face ?? []).sort((a, b) => (a.shapes.jawOpen ?? 0) - (b.shapes.jawOpen ?? 0))[0];
+const why = (near: string, frames: RawFrame[]) => {
+  const last = frames.at(-1)!;
+  return `(${near}, ${last.hands.length} hands${last.face ? '' : ', no face'}${last.body ? '' : ', no body'})`;
+};
+const line = (folder: string, right: number, count: number, others: string[]) => console.log(`  ${(expected(folder) ? '' : 'not ') + folder} `.padEnd(24), `${right}/${count}  ${others.join('  ')}`);
+
 console.log('\nPOSES: photo held for two seconds, normal');
-const wrong: string[] = [];
 for (const file of list('poses')) {
-  const pose = file.replace('.json', '');
+  const folder = file.replace('.json', '');
+  const wanted = expected(folder);
   const photos = Object.entries(read<Record<string, RawFrame[]>>('poses', file));
   let right = 0;
   const others: string[] = [];
   for (const [photo, frames] of photos) {
     const { hits, near } = run(resting ? withFaceBefore(frames, resting) : frames, 'normal');
-    const first = hits[0]?.id;
-    if (pose === 'none' ? !first : first === pose) right += 1;
-    else others.push(`${photo.replace('.jpg', '')}:${first ?? `- (${near}${frames.at(-1)!.hands.length ? '' : ', no hand'}${frames.at(-1)!.face ? '' : ', no face'})`}`);
+    const first = hits[0]?.id ?? null;
+    if (first === wanted) right += 1;
+    else others.push(`${photo.replace('.jpg', '')}:${first ?? `- ${why(near, frames)}`}`);
   }
-  console.log(`  ${pose.padEnd(18)} ${right}/${photos.length}  ${others.join('  ')}`);
-  wrong.push(...others);
+  line(folder, right, photos.length, others);
 }
-const known = new Set(GESTURES.map((one) => one.id as string));
-for (const pose of list('poses').map((one) => one.replace('.json', ''))) if (pose !== 'none' && !known.has(pose)) console.log(`  ? ${pose} is no gesture`);
+
+console.log('\nFILMS: seconds at which something fires, normal');
+for (const file of list('films')) {
+  const folder = file.replace('.json', '');
+  for (const [film, frames] of Object.entries(read<Record<string, RawFrame[]>>('films', file))) {
+    const { hits } = run(frames, 'normal');
+    const seconds = (frames.at(-1)!.ts - frames[0]!.ts) / 1000;
+    console.log(`  ${(expected(folder) ? '' : 'not ') + folder} `.padEnd(24), `${film.slice(0, 24)} ${seconds.toFixed(0)} s:  ${hits.map((one) => `${one.id}@${one.at.toFixed(1)}`).join(' ') || '-'}`);
+  }
+}

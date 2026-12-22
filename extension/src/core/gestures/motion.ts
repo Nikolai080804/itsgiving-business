@@ -1,6 +1,6 @@
 // Parts adapted from Overreact (MIT, Taradepan R and contributors)
-/** What still frames cannot show: speed, rubbing, beating, talking, who was there a moment ago. */
-import { dist, dot } from '../geometry.ts';
+/** What still frames cannot show: speed, clapping, talking. */
+import { dist, mean, mid } from '../geometry.ts';
 import type { Pt } from '../types.ts';
 
 const KEEP_MS = 1600;
@@ -15,8 +15,6 @@ export interface HandSample {
   tip: Pt;
   /** Palm length in pixels. */
   size: number;
-  /** Thumb tip seen from the tips of index and middle finger, in palm lengths. */
-  rub: Pt;
 }
 
 /** One hand followed over time. */
@@ -81,11 +79,6 @@ export function turns(values: number[], swing: number): number {
   return count;
 }
 
-const AXES: Pt[] = [0, 45, 90, 135].map((deg) => ({ x: Math.cos((deg * Math.PI) / 180), y: Math.sin((deg * Math.PI) / 180) }));
-
-/** Turns of a moving point along whichever axis it moves most. */
-export const turnsOf = (path: Pt[], swing: number): number => Math.max(...AXES.map((axis) => turns(path.map((p) => dot(p, axis)), swing)));
-
 /** Recent values of one number. */
 export class Recent {
   private readonly items: { ts: number; v: number }[] = [];
@@ -100,31 +93,38 @@ export class Recent {
   values(): number[] {
     return this.items.map((i) => i.v);
   }
-
-  range(): number {
-    const v = this.values();
-    return v.length ? Math.max(...v) - Math.min(...v) : 0;
-  }
 }
 
-/** Notices when somebody who was there for a while is gone. */
-export class Presence {
-  private presentMs = 0;
-  private absentMs = 0;
-  private last: number | null = null;
+export interface Clapping {
+  /** How often the hands changed between coming together and going apart in the last moments. */
+  beats: number;
+  /** How often the detector lost all hands or found one again. Clapping hands blur, resting ones do not. */
+  blurs: number;
+  /** Share of the time in which the hands were close to each other. */
+  together: number;
+  /** Between the hands, seen from the eyes. */
+  at: Pt;
+}
 
-  update(visible: boolean, ts: number): boolean {
-    const step = this.last === null ? 0 : Math.min(ts - this.last, 500);
-    this.last = ts;
-    if (visible) {
-      // Coming back after a real absence starts a new visit, a flicker does not.
-      if (this.absentMs > 1000) this.presentMs = 0;
-      this.absentMs = 0;
-      this.presentMs += step;
-      return false;
-    }
-    this.absentMs += step;
-    return this.presentMs >= 3000;
+const NO_CLAPPING: Clapping = { beats: 0, blurs: 0, together: 0, at: { x: 0, y: Infinity } };
+const CLAPS_MS = 1300;
+const CLOSE = 1.5;
+
+/** Follows the distance between the hands: the wrists of the body model, which sees them also when they blur. */
+export class Claps {
+  private samples: { ts: number; gap: number; seen: boolean; at: Pt }[] = [];
+
+  update(seen: boolean, wrists: [Pt, Pt] | null, ts: number): Clapping {
+    this.samples = this.samples.filter((s) => ts - s.ts <= CLAPS_MS);
+    if (wrists) this.samples.push({ ts, gap: dist(...wrists), seen, at: mid(...wrists) });
+    const { samples } = this;
+    if (samples.length < 8 || ts - samples[0]!.ts < 0.7 * CLAPS_MS) return NO_CLAPPING;
+    return {
+      beats: turns(samples.map((s) => s.gap), 0.15),
+      blurs: samples.filter((s, i) => i > 0 && s.seen !== samples[i - 1]!.seen).length,
+      together: samples.filter((s) => s.gap < CLOSE).length / samples.length,
+      at: mean(samples.map((s) => s.at)),
+    };
   }
 }
 

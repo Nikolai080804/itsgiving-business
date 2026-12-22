@@ -11,6 +11,11 @@ export interface Pt {
   y: number;
 }
 
+/** A point of the hand in space, in centimetres around the middle of the hand. z grows away from the camera. */
+export interface Pt3 extends Pt {
+  z: number;
+}
+
 /** MediaPipe's built-in hand shapes. 'None' means a hand is there but matches no shape. */
 export type HandShape =
   | 'None'
@@ -25,6 +30,8 @@ export type HandShape =
 export interface RawHand {
   /** 21 landmarks, MediaPipe order (0 wrist, 4 thumb tip, 8 index tip, 12 middle tip, 16 ring tip, 20 pinky tip). */
   pts: Pt[];
+  /** The same landmarks in space. Shows a finger that points at the camera, which looks folded in the picture. */
+  space?: Pt3[];
   side: 'Left' | 'Right';
   shape: HandShape;
   shapeScore: number;
@@ -60,13 +67,7 @@ export type Sensitivity = 'calm' | 'normal' | 'lively';
 export type Placement = 'auto' | 'face' | 'side';
 export type Layout = 'face' | 'side' | 'lower' | 'full';
 
-export type EffectId =
-  | 'money-rain'
-  | 'air-chart'
-  | 'breaking-news'
-  | 'bcg-matrix'
-  | 'meeting-cost'
-  | 'im-out';
+export type EffectId = 'meeting-cost' | 'party' | 'rainbow' | 'film';
 
 export interface CaptionBox {
   x: number;
@@ -126,27 +127,23 @@ export type Reaction = MemeReaction | EffectReaction;
 
 export interface Quote {
   id: string;
-  /** English text shown on the card. */
+  /** Word for word as in the film. */
   text: string;
-  /** Wording in the original language when `translated`. */
-  original?: string;
-  translated: boolean;
-  year: string;
-  occasion: string;
+  /** Page on which somebody has read this wording. */
   sourceUrl: string;
   /** Topic words that make this quote the better pick, e.g. 'budget', 'delay'. */
   fits: string[];
 }
 
-export interface Person {
+/** Somebody from a film or a series, with their famous lines. */
+export interface Character {
   id: string;
   name: string;
-  role: string;
-  portrait: MediaRef;
-  credit: Credit;
+  film: string;
+  year: string;
   /** Spellings a speech recogniser may output. Lower case. */
   aliases: string[];
-  /** Aliases that are also normal words. Only valid inside a request phrase. */
+  /** Aliases that are also normal words, and the film's title. Only valid inside a request phrase. */
   riskyAliases: string[];
   quotes: Quote[];
   enabled: boolean;
@@ -163,10 +160,9 @@ export interface SoundItem {
 
 /** pack.json, built by scripts/build.mjs from pack/ and, if present, the local folder. */
 export interface Pack {
-  version: 1;
+  version: 2;
   reactions: Reaction[];
-  people: Person[];
+  characters: Character[];
   sounds: SoundItem[];
   requestPhrases: string[];
-  buzzwords: string[];
 }

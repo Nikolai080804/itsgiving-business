@@ -25,29 +25,30 @@ function fired(frameAt: (ts: number) => RawFrame, sensitivity: Sensitivity = 'no
 /** Everyday pictures and signs we do not have. Nothing may fire, not even when lively. */
 const NOTHING = [
   'handsTalking', 'handsRelaxed', 'handsOpenLowWhileTalking', 'handsOpenCloseTogether', 'handTalkingFingerGun', 'handHanging',
-  'posesDesk', 'posesArmsStraightUp', 'posesFoldedArms', 'handsCupAtMouth', 'facesTalking', 'facesLaughing', 'facesKiss',
+  'posesDesk', 'posesFoldedArms', 'handsCupAtMouth', 'facesTalking', 'facesLaughing', 'facesKiss',
   'handsCrossed', 'handsLOnForehead', 'handsLAwayFromHead', 'handsOkay', 'handOkayLoose',
-  'handsWeb', 'handsHorns', 'handsSalute', 'handsShaka',
+  'handsWeb', 'handsSalute', 'handsShaka',
 ];
 
 const SIGNS: Record<string, Expected[]> = {
-  handsThumbsUp: all('handsThumbsUp', 'thumb_up').map((id, i) => (REAL.handsThumbsUp![i]!.pose ? id : null)),
+  handsThumbsUp: all('handsThumbsUp', 'thumb_up').map((id, i) => (i === 3 ? 'two_thumbs_up' : REAL.handsThumbsUp![i]!.pose ? id : null)),
   // Held low and sideways, or cut off by the arm: two of seven are missed.
   handsV: [null, 'victory', null, 'victory', 'victory', 'victory', 'victory'],
   handsVMore: ['victory', null, null, 'victory', 'victory', null, 'victory'],
   handsHeart: all('handsHeart', 'heart').map((id, i) => (REAL.handsHeart![i]!.pose ? id : null)),
   handsShrug: all('handsShrug', 'shrug'),
-  handRollSafe: ['temple_tap'],
-  // The body model puts the mouth of the turned heads in 2 to 4 beside the finger. No face mesh to correct it.
-  handsShush: ['shush', 'shush', null, null, null, 'shush'],
+  handRollSafe: [null],
+  handsShush: all('handsShush', null),
   handsIndexUp: ['point_up', 'point_up', null],
   handsThumbsDown: [null, 'thumb_down'],
-  poseAbsoluteCinema: ['hands_up'],
+  // Both hands are above the picture in 1, and the body model guesses them at the hips. In 2 only one arm is up.
+  posesArmsStraightUp: ['arms_up', null, null],
+  poseAbsoluteCinema: ['arms_up'],
   // In the first one the hands belong to somebody else.
-  handsUpWide: [null, 'hands_up', 'hands_up'],
+  handsUpWide: all('handsUpWide', 'arms_up'),
   // 1 is a strongly turned head, in 5 the head lies on the shoulder.
   posesHandsOnHead: ['hands_on_head', null, 'hands_on_head', 'hands_on_head', 'hands_on_head', null],
-  handsOverFace: [null, null, null, 'cover_mouth', 'facepalm', 'facepalm', null, 'cover_mouth'],
+  handsOverFace: [null, null, null, null, 'facepalm', 'facepalm', null, null],
   // 2 is a laugh with an open mouth: smile 0.78.
   facesJawDrop: ['jaw_drop', 'jaw_drop', null, 'jaw_drop'],
   handsHoldUp: [null, null, 'stop_palm', null],
@@ -55,9 +56,10 @@ const SIGNS: Record<string, Expected[]> = {
   handsVulcan: [null, null, 'stop_palm'],
   // Finger guns at the hip are left out on purpose: talking hands pass through that shape down there.
   handsFingerGun: all('handsFingerGun', null),
-  // A raised fist at head height is a raised fist, whatever the arm means. In the dab it is a known misfire.
-  posesFlex: [null, null, 'fist_pump'],
-  posesDab: [null, 'fist_pump', null],
+  // Two people in a crowd with both arms in the air.
+  handsHorns: ['arms_up', null, 'arms_up'],
+  posesFlex: all('posesFlex', null),
+  posesDab: all('posesDab', null),
 };
 
 describe('people in photos', () => {
@@ -89,7 +91,6 @@ describe('people in photos', () => {
   });
 
   it('a pointing hand that the detector reads as two bent fingers is no V sign', () => {
-    // The first one shushes, so a lively reader may see that.
     for (const sample of REAL.handsBentTwoFingers!) {
       expect(fired((ts) => realFrame(sample, ts)), sample.src).toEqual([]);
       expect(fired((ts) => realFrame(sample, ts), 'lively'), sample.src).not.toContain('victory');
@@ -104,7 +105,7 @@ describe('people in photos', () => {
 describe('real hands from photos without a face, held up beside a person', () => {
   const handOnly = (key: string) => REAL[key]!.filter((s) => !s.pose && s.hands.length === 1);
   it.each([
-    ['handsOpenPalm', 'stop_palm', 4], ['handsFingerGun', 'finger_guns', 4], ['handsThumbsUp', 'thumb_up', 2],
+    ['handsOpenPalm', 'stop_palm', 4], ['handsFingerGun', 'point', 4], ['handsThumbsUp', 'thumb_up', 2],
     ['handsThumbsDown', 'thumb_down', 1], ['handsVMore', 'victory', 2],
     ['handsCrossed', null, 1], ['handsOkay', null, 0], ['handOkayLoose', null, 1], ['handsWeb', null, 1],
   ] as const)('%s reads as %s', (key, id, count) => {

@@ -1,12 +1,13 @@
 // Parts adapted from Overreact (MIT, Taradepan R and contributors)
 /** Signs that take both hands or both arms. Distances in face widths, y grows downward from the eyes. */
-import { depthInside, dist, distToSegment, sub } from '../geometry.ts';
+import { depthInside, dist, distToSegment } from '../geometry.ts';
 import type { Pt } from '../types.ts';
 import type { BodyView } from './body.ts';
 import { all, any, atLeast, atMost, holds } from './fit.ts';
 import { openHand, out, pointing, still, up, type HandView } from './hand.ts';
 import type { Head } from './head.ts';
 import type { Scene } from './measure.ts';
+import { atCamera, barrelOfTwo, indexAlone, palmOut, thumbSign, thumbUpRoughly } from './signs.ts';
 
 const NO = -1;
 const pairOf = (s: Scene): [HandView, HandView] | null => (s.hands.length >= 2 ? [s.hands[0]!, s.hands[1]!] : null);
@@ -26,20 +27,6 @@ export function timeOut(s: Scene, head: Head): number {
     atLeast(post.palm.y - roof.palm.y, 0.25, 0.3), atMost(post.palm.y, head.at.chin.y + 2, 0.5),
   );
   return all(any(tee(pair[0], pair[1]), tee(pair[1], pair[0])), both(pair, still));
-}
-
-export function rhombus(s: Scene, head: Head): number {
-  const pair = pairOf(s);
-  if (!pair) return NO;
-  const [a, b] = pair;
-  const tips = (a.p[8]!.y + b.p[8]!.y) / 2;
-  const thumbs = (a.p[4]!.y + b.p[4]!.y) / 2;
-  return all(
-    close(a.p[8]!, b.p[8]!, 0.32), close(a.p[4]!, b.p[4]!, 0.36),
-    atLeast(tips - thumbs, 0.12, 0.3),
-    atLeast(Math.abs(a.p[0]!.x - b.p[0]!.x), 0.6, 0.5),
-    both(pair, (h) => all(h.out.index, atLeast(h.palm.y - head.at.chin.y, 0.1, 0.4), still(h))),
-  );
 }
 
 export function heart(s: Scene, head: Head): number {
@@ -93,35 +80,6 @@ export function prayer(s: Scene, head: Head): number {
   return all(flat(hand), place(hand.palm), atMost(hand.breadth, 0.35, 0.3), atLeast(s.body.wristsSeen, 0.6, 0.4), close(...s.body.wrists, 0.4));
 }
 
-function armsUp(body: BodyView, head: Head): number {
-  const wide = (wrist: Pt, elbow: Pt, sign: number) => all(
-    atLeast(wrist.x * sign, 1.05, 0.5), atMost(wrist.y, head.at.chin.y + 0.05, 0.4), atLeast(wrist.y, -1.7, 0.5),
-    // Forearms upright or leaning out. Leaning in, the hands are on the head.
-    atLeast(elbow.y - wrist.y, 0.4, 0.5), atMost((elbow.x - wrist.x) * sign, 0.7, 0.4),
-  );
-  return all(
-    atLeast(body.wristsSeen, 0.5, 0.5), atLeast(body.elbowsSeen, 0.5, 0.5),
-    wide(body.wrists[0], body.elbows[0], 1), wide(body.wrists[1], body.elbows[1], -1),
-  );
-}
-
-export function handsUp(s: Scene, head: Head): number {
-  const pair = pairOf(s);
-  if (!pair) {
-    // Hands at the edge of the picture are often missed, the arms are not. Then the arms must be patient.
-    const arms = s.body && s.hands.every((h) => openHand(h, 3) >= 0) ? armsUp(s.body, head) : NO;
-    return all(arms, atLeast(s.dwell('arms-up', arms > -0.2), 500, 500));
-  }
-  const [left, right] = leftToRight(pair);
-  const raised = (h: HandView, sign: number) => all(
-    openHand(h), atLeast(up(h.dir), 0.6, 0.4), still(h),
-    atLeast(h.palmF.x * sign, 0.85, 0.4),
-    atMost(h.palm.y, head.at.chin.y - 0.1, 0.5), atLeast(h.palm.y, -1.7, 0.5),
-    holds(h.shows !== 'back'),
-  );
-  return all(raised(left, -1), raised(right, 1), atMost(Math.abs(left.palm.y - right.palm.y), 0.8, 0.6));
-}
-
 /** Palm on the crown or at the upper sides, not beside the head and not on the face. */
 const onHead = (h: HandView, head: Head, lowest = 0): number => all(
   atMost(h.palmF.y, lowest, 0.4), atLeast(h.palmF.y, head.at.top.y - 0.8, 0.4),
@@ -162,18 +120,75 @@ export function handsOnHead(s: Scene, head: Head): number {
   return all(armsSeen, any(wristsUp, seen ? otherHandToo(s.body, seen, head) : NO));
 }
 
-export function handsBehindHead(s: Scene, head: Head): number {
-  const { body } = s;
-  if (!body) return NO;
-  const arm = (elbow: Pt, wrist: Pt, sign: number) => all(
-    atLeast(body.shoulderY - elbow.y, 0.05, 0.5), atLeast(elbow.x * sign, 1.15, 0.5),
-    atMost(Math.abs(wrist.x), 1, 0.4), atMost(wrist.y, head.at.chin.y - 0.05, 0.4), atLeast(wrist.y, -0.75, 0.4),
+/** One arm in the air: the hand beside the head at eye level or higher, or above the head. `sign`: 1 for the right side of the picture. */
+const raised = (at: Pt, sign: number, head: Head): number => any(
+  all(atMost(at.y, 0.25, 0.4), atLeast(at.x * sign, 1.15, 0.4)),
+  all(atMost(at.y, 0.5, 0.4), atLeast(at.x * sign, 1.6, 0.4)),
+  all(atMost(at.y, head.at.top.y - 0.75, 0.4), atLeast(at.x * sign, 0.1, 0.4)),
+);
+
+/** Both arms thrown up, whatever the hands do. Celebrating people move, so nothing has to be still. */
+export function armsUp(s: Scene, head: Head): number {
+  const pair = pairOf(s);
+  if (pair) {
+    const [left, right] = leftToRight(pair);
+    return all(raised(left.palm, -1, head), raised(right.palm, 1, head), both(pair, (h) => atLeast(up(h.dir), 0.1, 0.5)));
+  }
+  // High hands leave the picture. The arms below them are still there.
+  if (!s.body) return NO;
+  const { elbows, wrists, shoulderY } = s.body;
+  const arm = (elbow: Pt, wrist: Pt, sign: number) => any(
+    all(raised(wrist, sign, head), atLeast(elbow.y - wrist.y, 0.4, 0.5), atMost(elbow.y, shoulderY + 0.65, 0.5)),
+    // An elbow above the eyes needs no wrist, which is often cut off. With the hands behind the head it is lower.
+    all(atMost(elbow.y, shoulderY - 0.95, 0.4), atMost(elbow.y, -0.45, 0.4)),
   );
-  // Whatever is seen of the hands peeks out beside the head.
-  const hidden = s.hands.map((h) => all(atMost(Math.abs(h.palmF.x), 1, 0.4), atLeast(Math.abs(h.palmF.x), 0.35, 0.3), still(h)));
   return all(
-    atLeast(body.elbowsSeen, 0.5, 0.5),
-    arm(body.elbows[0], body.wrists[0], 1), arm(body.elbows[1], body.wrists[1], -1), ...hidden,
+    atLeast(s.body.elbowsSeen, 0.5, 0.5),
+    arm(elbows[0], wrists[0], 1), arm(elbows[1], wrists[1], -1),
+  );
+}
+
+export function twoThumbsUp(s: Scene, head: Head): number {
+  const pair = pairOf(s);
+  if (!pair) return NO;
+  // Two at once are no accident, so one of them may be seen badly.
+  const [a, b] = pair;
+  return all(any(all(thumbSign(a, head, 1), thumbUpRoughly(b)), all(thumbSign(b, head, 1), thumbUpRoughly(a))), both(pair, (h) => still(h, 1.4)));
+}
+
+export function fingerGuns(s: Scene, head: Head): number {
+  const high = (h: HandView) => all(
+    atMost(h.palm.y, head.at.chin.y + 2.3, 0.5), still(h, 1.4),
+    // Fingertips at the head put glasses or headphones straight.
+    atLeast(dist(h.f[8]!, { x: 0, y: 0.2 }), 0.8, 0.3),
+  );
+  // One finger that goes straight up makes a point, two of them count something.
+  const gun = (h: HandView) => any(all(indexAlone(h), any(atMost(up(pointing(h, 'index')), 0.8, 0.12), atLeast(atCamera(h), 0.55, 0.3))), barrelOfTwo(h));
+  const pair = pairOf(s);
+  let two = NO;
+  if (pair) {
+    const [clear, weak] = [gun(pair[0]), gun(pair[1])].sort((a, b) => b - a) as [number, number];
+    // Pointing at the camera, a hand hides its own finger. Then one clear barrel is enough.
+    const [left, right] = leftToRight(pair);
+    // Two fingers that point at each other point at the person: "me?"
+    const notAtSelf = any(atLeast(right.p[8]!.x - left.p[8]!.x, 0.5 * (right.palm.x - left.palm.x), 0.5), atLeast(Math.min(atCamera(left), atCamera(right)), 0.6, 0.3));
+    const bothAtCamera = atLeast(Math.min(atCamera(pair[0]), atCamera(pair[1])), 0.55, 0.3);
+    two = all(clear, any(weak + 0.1, all(bothAtCamera, both(pair, (h) => -openHand(h, 4)))), both(pair, high), any(bothAtCamera, atLeast(Math.min(left.thumbOut, right.thumbOut), -0.1, 0.5)), atLeast(dist(pair[0].palm, pair[1].palm), 0.8, 0.4), notAtSelf);
+  }
+  // One pistol with two fingers and the thumb out. With one finger it is somebody who points.
+  return any(two, ...s.hands.map((h) => all(barrelOfTwo(h), atLeast(h.thumbOut, 0.2, 0.5), high(h),
+    // Next to the head the hand holds headphones, glasses or hair.
+    atLeast(dist(h.palmF, { x: 0, y: 0.2 }), 1.25, 0.4))));
+}
+
+/** Hands that meet, part and meet again in front of the chest. */
+export function clap(s: Scene, head: Head): number {
+  const { beats, blurs, together, at } = s.claps;
+  return all(
+    atLeast(beats, 2.5, 2), atLeast(blurs, 2.5, 2), atLeast(together, 0.85, 0.2),
+    atLeast(at.y, head.at.chin.y + 0.65, 0.4), atMost(Math.abs(at.x), 0.8, 0.4),
+    // A hand that holds a microphone at the mouth does not clap, however much the other one moves.
+    ...s.hands.map((h) => atLeast(h.palm.y, head.at.chin.y + 0.25, 0.3)),
   );
 }
 
@@ -182,19 +197,11 @@ export function shruggingHands(s: Scene, head: Head): number {
   const pair = pairOf(s);
   if (!pair) return NO;
   const [left, right] = leftToRight(pair);
-  const palmOut = (h: HandView, sign: number) => {
-    const fingers = sub(h.p[12]!, h.p[0]!);
-    const lean = (Math.atan2(fingers.x * sign, -fingers.y) * 180) / Math.PI;
-    // Upturned palms are seen at a flat angle, so stretched fingers look half bent.
-    const relaxed = all(-any(...Object.values(h.folded)), h.thumbOut);
-    return all(
-      any(openHand(h, 3), relaxed), still(h, 0.6), holds(h.shows !== 'back'),
-      // Fingers point outward: 0 is straight up as in "stop", past 120 the hands just hang.
-      atLeast(lean, 22, 30), atMost(lean, 118, 30),
-      atLeast(h.palm.x * sign, 0.75, 0.5), atLeast(h.palm.y, head.at.chin.y - 0.2, 0.4), atMost(h.palm.y, 2.4, 0.5),
-    );
-  };
-  return all(palmOut(left, -1), palmOut(right, 1), atLeast(right.palm.x - left.palm.x, 1.9, 0.8), atMost(Math.abs(left.palm.y - right.palm.y), 0.7, 0.5));
+  const side = (h: HandView, sign: number) => all(
+    palmOut(h, sign), still(h, 0.6), holds(h.shows !== 'back'),
+    atLeast(h.palm.x * sign, 0.75, 0.5), atLeast(h.palm.y, head.at.chin.y - 0.2, 0.4), atMost(h.palm.y, 2.4, 0.5),
+  );
+  return all(side(left, -1), side(right, 1), atLeast(right.palm.x - left.palm.x, 1.9, 0.8), atMost(Math.abs(left.palm.y - right.palm.y), 0.7, 0.5));
 }
 
 export function shrug(s: Scene, head: Head): number {
