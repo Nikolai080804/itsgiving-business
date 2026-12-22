@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>fake meet</title>
+<!-- Adapted from Overreact (MIT, Taradepan R and the Overreact contributors), test/fake-meet/index.html. -->
+<!-- Stand-in for a Meet call, served with Meet's own Content-Security-Policy headers: it asks for
+     the camera and mic like Meet does, shows the local stream, and sends it through a loopback
+     peer connection so "remote" shows what other people in a call would receive. -->
+<video id="local" autoplay muted playsinline width="640"></video>
+<video id="remote" autoplay muted playsinline width="640"></video>
+<video id="other" autoplay muted playsinline width="320"></video>
+<script nonce="__NONCE__">
+  const violations = [];
+  addEventListener('securitypolicyviolation', (e) => violations.push(`${e.violatedDirective} ${e.blockedURI}`));
+  const local = document.getElementById('local'), remote = document.getElementById('remote'), other = document.getElementById('other');
+  let stream, sender, receiver;
+  local.style.transform = 'scaleX(-1)';   // Meet shows you your own picture mirrored
+  const mirrored = (element) => { const m = new DOMMatrixReadOnly(getComputedStyle(element).transform); return m.a * m.d - m.b * m.c < 0; };
+  // The canvas the extension lays over a video while an effect runs, or null.
+  const cover = (video) => {
+    const canvas = video.nextElementSibling?.tagName === 'CANVAS' ? video.nextElementSibling : null;
+    if (!canvas) return null;
+    const a = video.getBoundingClientRect(), b = canvas.getBoundingClientRect();
+    const dot = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d');
+    dot.drawImage(canvas, canvas.width >> 1, canvas.height >> 1, 1, 1, 0, 0, 1, 1);
+    const middle = dot.getImageData(0, 0, 1, 1).data;
+    return { sameBox: ['left', 'top', 'width', 'height'].every((side) => Math.abs(a[side] - b[side]) <= 1), mirrored: mirrored(canvas), painted: middle[3] > 0 };
+  };
+
+  // What the other side of the call gets.
+  let ears = null;
+  function received(track) {
+    if (track.kind === 'video') return void (remote.srcObject = new MediaStream([track]));
+    const player = new Audio();   // Chrome only decodes received sound that some element plays
+    player.muted = true;
+    player.srcObject = new MediaStream([track]);
+    player.play();
+    const context = new AudioContext();
+    ears = context.createAnalyser();
+    ears.fftSize = 2048;
+    context.createMediaStreamSource(player.srcObject).connect(ears);
+  }
+  // Loudest sample of the last 40 ms or so at the other side.
+  function loudness() {
+    if (!ears) return null;
+    const data = new Float32Array(ears.fftSize);
+    ears.getFloatTimeDomainData(data);
+    return data.reduce((peak, value) => Math.max(peak, Math.abs(value)), 0);
+  }
+  // A tiny grey copy of the picture, to compare two moments.
+  function thumb(video) {
+    const canvas = new OffscreenCanvas(32, 18), c = canvas.getContext('2d');
+    if (!video.videoWidth) return null;
+    c.drawImage(video, 0, 0, 32, 18);
+    const { data } = c.getImageData(0, 0, 32, 18);
+    return Array.from({ length: 32 * 18 }, (_, i) => (data[4 * i] + data[4 * i + 1] + data[4 * i + 2]) / 3);
+  }
+
+  async function camOn() {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 }, audio: true });
+    local.srcObject = stream;
+    sender = new RTCPeerConnection();
+    receiver = new RTCPeerConnection();
+    sender.onicecandidate = (e) => e.candidate && receiver.addIceCandidate(e.candidate);
+    receiver.onicecandidate = (e) => e.candidate && sender.addIceCandidate(e.candidate);
+    receiver.ontrack = (e) => received(e.track);
+    for (const track of stream.getTracks()) sender.addTrack(track, stream);
+    const offer = await sender.createOffer();
+    await sender.setLocalDescription(offer);
+    await receiver.setRemoteDescription(offer);
+    const answer = await receiver.createAnswer();
+    await receiver.setLocalDescription(answer);
+    await sender.setRemoteDescription(answer);
+  }
+
+  function camOff() {
+    for (const track of stream.getTracks()) track.stop();
+    if (meet) {
+      for (const track of meet.tracks) track.stop();
+      meet.worker.terminate();
+      meet = null;
+    }
+    sender.close();
+    receiver.close();
+  }
+
+  // The way the real Meet page handles the camera, as traced in a call on 2026-12-06. The camera
+  // always goes through a worker: Meet makes the outgoing track itself on the page, hands its
+  // writable end and the camera's frames to the worker, and sends copies of that track. Its
+  // background effect is switched inside the worker. The preview shows the camera track itself
+  // while the effect is off and a copy of the worker's track while it is on.
+  // "direct": seen after the camera was turned off and on with no background effect. The worker still
+  // runs, but Meet then swaps the track it sends for a copy of the camera track itself.
+  // The effect here keeps a fixed box in the middle (the "person") and paints the rest one flat grey.
+  const workerSource = `
+    let on = false, writable;
+    const canvas = new OffscreenCanvas(1280, 720), c = canvas.getContext('2d');
+    onmessage = ({ data }) => {
+      if ('on' in data) on = data.on;
+      if (data.writable) writable = data.writable;
+      if (data.readable) data.readable.pipeThrough(new TransformStream({
+        transform(frame, controller) {
+          if (!on) return controller.enqueue(frame);
+          c.fillStyle = 'rgb(200,200,200)';
+          c.fillRect(0, 0, 1280, 720);
+          c.drawImage(frame, 400, 180, 480, 540, 400, 180, 480, 540);
+          controller.enqueue(new VideoFrame(canvas, { timestamp: frame.timestamp }));
+          frame.close();
+        },
+      })).pipeTo(writable).catch(() => {}).then(() => postMessage('camera ended'));
+    };`;
+  let meet = null;
+  async function camOnLikeMeet(effect = false, direct = false) {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 }, audio: true });
+    const [camera] = stream.getVideoTracks();
+    const policy = trustedTypes.createPolicy('fake-meet', { createScriptURL: (address) => address });
+    const worker = new Worker(policy.createScriptURL(URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' }))));
+    const made = new MediaStreamTrackGenerator({ kind: 'video' });
+    const { writable } = made;
+    worker.postMessage({ writable, on: effect }, [writable]);
+    const { readable } = new MediaStreamTrackProcessor({ track: camera });
+    worker.postMessage({ readable }, [readable]);
+    const shown = made.clone(), sent = shown.clone();
+    meet = { worker, tracks: [made, shown, sent], shown, ended: false };
+    worker.onmessage = () => { meet.ended = true; };
+    local.srcObject = effect ? new MediaStream([shown]) : stream;
+    sender = new RTCPeerConnection();
+    receiver = new RTCPeerConnection();
+    sender.onicecandidate = (e) => e.candidate && receiver.addIceCandidate(e.candidate);
+    receiver.onicecandidate = (e) => e.candidate && sender.addIceCandidate(e.candidate);
+    receiver.ontrack = (e) => received(e.track);
+    await sender.addTransceiver('video', { direction: 'sendonly' }).sender.replaceTrack(sent);
+    for (const track of stream.getAudioTracks()) sender.addTrack(track, stream);
+    const offer = await sender.createOffer();
+    await sender.setLocalDescription(offer);
+    await receiver.setRemoteDescription(offer);
+    const answer = await receiver.createAnswer();
+    await receiver.setLocalDescription(answer);
+    await sender.setRemoteDescription(answer);
+    if (direct) {
+      const copy = camera.clone();
+      meet.tracks.push(copy);
+      await sender.getSenders().find((s) => s.track?.kind === 'video').replaceTrack(copy);
+    }
+  }
+  // Another track the page makes itself that has nothing to do with the camera, as a shared screen
+  // might be: a plain grey picture, shown in the third video.
+  function otherTrackOn() {
+    const made = new MediaStreamTrackGenerator({ kind: 'video' });
+    const writer = made.writable.getWriter();
+    const canvas = new OffscreenCanvas(640, 360), c = canvas.getContext('2d');
+    c.fillStyle = 'rgb(120,120,120)';
+    c.fillRect(0, 0, 640, 360);
+    setInterval(() => writer.write(new VideoFrame(canvas, { timestamp: Math.round(performance.now() * 1000) })).catch(() => {}), 100);
+    other.srcObject = new MediaStream([made]);
+  }
+  function backgroundEffect(on) {
+    meet.worker.postMessage({ on });
+    local.srcObject = on ? new MediaStream([meet.shown]) : stream;
+  }
+
+  // Other ways a page can hold and drop the camera.
+  let copy;
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  async function cloneThenStopOriginal() {
+    copy = stream.clone();
+    for (const track of stream.getTracks()) track.stop();
+    local.srcObject = copy;
+    await wait(400);
+    const before = local.currentTime;
+    await wait(800);
+    return local.currentTime > before;   // the clone is still playing
+  }
+  const stopClone = () => { for (const track of copy.getTracks()) track.stop(); };
+  const stopViaPrototype = () => { for (const track of stream.getTracks()) MediaStreamTrack.prototype.stop.call(track); };
+  const setVideoEnabled = (on) => { for (const track of stream.getVideoTracks()) track.enabled = on; };
+  // One copy of the camera is switched off while a second copy, the one on show, stays on.
+  // Returns the brightness of what the second copy plays (a switched-off camera plays black).
+  async function muteOriginalKeepCopy() {
+    copy = stream.clone();
+    local.srcObject = copy;
+    setVideoEnabled(false);
+    await wait(1200);
+    return probe(local, 0, 0, 1, 1).brightness;
+  }
+
+  // Mean brightness (0-255) of a box given in fractions of the frame, plus the playback clock.
+  function probe(video, x, y, w, h) {
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+    if (!canvas.width) return { brightness: null, time: video.currentTime };
+    const c = canvas.getContext('2d');
+    c.drawImage(video, 0, 0);
+    const { data } = c.getImageData(x * canvas.width, y * canvas.height, w * canvas.width, h * canvas.height);
+    let sum = 0;
+    for (let i = 0; i < data.length; i += 4) sum += (data[i] + data[i + 1] + data[i + 2]) / 3;
+    return { brightness: sum / (data.length / 4), time: video.currentTime };
+  }
+
+  window.fake = {
+    loudness, thumb: (which) => thumb({ remote, local, other }[which]), muteMic: (on) => { for (const track of stream.getAudioTracks()) track.enabled = !on; },
+    camOn, camOnLikeMeet, backgroundEffect, otherTrackOn, camOff, violations, workerSawCameraEnd: () => meet.ended,
+    framesShown: (which) => ({ remote, local, other })[which].getVideoPlaybackQuality().totalVideoFrames, cloneThenStopOriginal, stopClone, stopViaPrototype, setVideoEnabled, muteOriginalKeepCopy,
+    probe: (which, x, y, w, h) => probe({ remote, local, other }[which], x, y, w, h),
+    mirrored: (which) => mirrored({ remote, local, other }[which]),
+    cover: (which) => cover({ remote, local, other }[which]),
+    info: () => {
+      const [video] = stream.getVideoTracks();
+      return { audio: stream.getAudioTracks().length, video: stream.getVideoTracks().length, label: video.label, width: video.getSettings().width, state: video.readyState };
+    },
+  };
+</script>

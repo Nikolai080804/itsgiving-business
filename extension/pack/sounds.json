@@ -1,0 +1,238 @@
+[
+ {
+  "id": "cash-register",
+  "title": "Cash register",
+  "media": "cash-register.mp3",
+  "durationMs": 2160,
+  "credit": {
+   "author": "Zott820",
+   "license": "CC0 1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "sourceUrl": "https://freesound.org/people/Zott820/sounds/209578/"
+  }
+ },
+ {
+  "id": "coins-drop",
+  "title": "Coins",
+  "media": "coins-drop.mp3",
+  "durationMs": 2832,
+  "credit": {
+   "author": "dominictreis",
+   "license": "CC0 1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "sourceUrl": "https://freesound.org/people/dominictreis/sounds/334969/"
+  }
+ },
+ {
+  "id": "opening-bell",
+  "title": "Opening bell",
+  "media": "opening-bell.mp3",
+  "durationMs": 2472,
+  "credit": {
+   "author": "dnewtonjr",
+   "license": "CC0 1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "sourceUrl": "https://freesound.org/people/dnewtonjr/sounds/189782/"
+  }
+ },
+ {
+  "id": "sad-trombone",
+  "title": "Sad trombone",
+  "media": "sad-trombone.mp3",
+  "durationMs": 3456,
+  "credit": {
+   "author": "kirbydx",
+   "license": "CC0 1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "sourceUrl": "https://freesound.org/people/kirbydx/sounds/175409/"
+  }
+ },
+ {
+  "id": "record-scratch",
+  "title": "Record scratch",
+  "media": "record-scratch.mp3",
+  "durationMs": 1104,
+  "credit": {
+   "author": "musicvision31",
+   "license": "CC0 1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "sourceUrl": "https://freesound.org/people/musicvision31/sounds/431780/"
+  }
+ },
+ {
+  "id": "air-horn",
+  "title": "Air horn",
+  "media": "air-horn.mp3",
+  "durationMs": 2040,
+  "credit": {
+   "author": "pfranzen",
+   "license": "CC0 1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "sourceUrl": "https://freesound.org/people/pfranzen/sounds/528807/"
+  }
+ },
+ {
+  "id": "rimshot",
+  "title": "Ba-dum-tss",
+  "media": "rimshot.mp3",
+  "durationMs": 2232,
+  "credit": {
+   "author": "dilly_deelin",
+   "license": "CC0 1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "sourceUrl": "https://freesound.org/people/dilly_deelin/sounds/748181/"
+  }
+ },
+ {
+  "id": "crickets",
+  "title": "Crickets",
+  "media": "crickets.mp3",
+  "durationMs": 3456,
+  "credit": {
+   "author": "HECKFRICKER",
+   "license": "CC0 1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "sourceUrl": "https://freesound.org/people/HECKFRICKER/sounds/753271/"
+  }
+ },
+ {
+  "id": "crowd-boo",
+  "title": "Boo",
+  "media": "crowd-boo.mp3",
+  "durationMs": 2088,
+  "credit": {
+   "author": "Nox_Sound",
+   "license": "CC0 1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "sourceUrl": "https://freesound.org/people/Nox_Sound/sounds/752707/"
+  }
+ },
+ {
+  "id": "applause",
+  "title": "Applause",
+  "media": "applause.mp3",
+  "durationMs": 2808,
+  "credit": {
+   "author": "Nox_Sound",
+   "license": "CC0 1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "sourceUrl": "https://freesound.org/people/Nox_Sound/sounds/752710/"
+  }
+ },
+ {
+  "id": "dun-dun-dun",
+  "title": "Dun dun dun",
+  "media": "dun-dun-dun.mp3",
+  "durationMs": 1536,
+  "credit": {
+   "author": "Sean-TE0",
+   "license": "CC0 1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "sourceUrl": "https://freesound.org/people/Sean-TE0/sounds/411232/"
+  }
+ },
+ {
+  "id": "news-sting",
+  "title": "News jingle",
+  "media": "news-sting.mp3",
+  "durationMs": 3456,
+  "credit": {
+   "author": "Thejack288",
+   "license": "CC0 1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "sourceUrl": "https://freesound.org/people/Thejack288/sounds/156060/"
+  }
+ },
+ {
+  "id": "buzzer-wrong",
+  "title": "Wrong buzzer",
+  "media": "buzzer-wrong.mp3",
+  "durationMs": 1104,
+  "credit": {
+   "author": "-Andreas",
+   "license": "CC0 1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "sourceUrl": "https://freesound.org/people/-Andreas/sounds/648462/"
+  }
+ },
+ {
+  "id": "ding-correct",
+  "title": "Right answer",
+  "media": "ding-correct.mp3",
+  "durationMs": 768,
+  "credit": {
+   "author": "Qvantor",
+   "license": "CC0 1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "sourceUrl": "https://freesound.org/people/Qvantor/sounds/878603/"
+  }
+ },
+ {
+  "id": "phone-ring",
+  "title": "Old phone",
+  "media": "phone-ring.mp3",
+  "durationMs": 2424,
+  "credit": {
+   "author": "meisterleise",
+   "license": "CC0 1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "sourceUrl": "https://freesound.org/people/meisterleise/sounds/332073/"
+  }
+ },
+ {
+  "id": "money-counter",
+  "title": "Money counter",
+  "media": "money-counter.mp3",
+  "durationMs": 3264,
+  "credit": {
+   "author": "madvedj",
+   "license": "CC0 1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "sourceUrl": "https://freesound.org/people/madvedj/sounds/178097/"
+  }
+ },
+ {
+  "id": "typewriter",
+  "title": "Typewriter",
+  "media": "typewriter.mp3",
+  "durationMs": 3240,
+  "credit": {
+   "author": "_stubb",
+   "license": "CC0 1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "sourceUrl": "https://freesound.org/people/_stubb/sounds/406242/"
+  }
+ },
+ {
+  "id": "champagne-pop",
+  "title": "Champagne cork",
+  "media": "champagne-pop.mp3",
+  "durationMs": 1104,
+  "credit": {
+   "author": "Kate_is_yellow",
+   "license": "CC0 1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "sourceUrl": "https://freesound.org/people/Kate_is_yellow/sounds/708201/"
+  }
+ },
+ {
+  "id": "boom-impact",
+  "title": "Boom",
+  "media": "boom-impact.mp3",
+  "durationMs": 1824,
+  "credit": {
+   "author": "Its Giving Business",
+   "license": "MIT"
+  }
+ },
+ {
+  "id": "hold-music",
+  "title": "Hold music",
+  "media": "hold-music.mp3",
+  "durationMs": 3288,
+  "credit": {
+   "author": "Its Giving Business",
+   "license": "MIT"
+  }
+ }
+]

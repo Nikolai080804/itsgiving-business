@@ -1,0 +1,1430 @@
+{
+ "requestPhrases": [
+  "what would X say",
+  "what would X say right now",
+  "what would X say about this",
+  "what would X say to that",
+  "what did X say",
+  "what did X once say",
+  "how did X put it",
+  "how would X put it",
+  "in the words of X",
+  "as X once said",
+  "as X would say",
+  "X would say",
+  "what would X tell us",
+  "give me an X quote",
+  "quote X",
+  "what's X's take",
+  "channel X",
+  "any wise words from X",
+  "let's ask X",
+  "what does X think"
+ ],
+ "people": [
+  {
+   "id": "christian-lindner",
+   "name": "Christian Lindner",
+   "role": "Former German Finance Minister (FDP)",
+   "portrait": "christian-lindner.jpg",
+   "credit": {
+    "author": "Sandro Halank, Wikimedia Commons",
+    "license": "CC BY-SA 4.0, cropped",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2020-02-14_Christian_Lindner_(Bundestagsprojekt_2020)_by_Sandro_Halank%E2%80%932.jpg"
+   },
+   "aliases": [
+    "lindner",
+    "christian lindner",
+    "lintner",
+    "lindener",
+    "lindtner",
+    "lynnder",
+    "lindnar",
+    "chris lindner",
+    "christian lintner"
+   ],
+   "riskyAliases": [
+    "linda",
+    "lender",
+    "christian linda",
+    "lindy"
+   ],
+   "quotes": [
+    {
+     "id": "lindner-thorny",
+     "text": "Problems are just thorny opportunities.",
+     "translated": true,
+     "original": "Probleme sind nur dornige Chancen.",
+     "year": "1997",
+     "occasion": "TV interview, aged 18",
+     "sourceUrl": "https://www.spiegel.de/politik/deutschland/christian-lindner-im-video-von-1997-probleme-sind-nur-dornige-chancen-a-1167552.html",
+     "fits": [
+      "project is failing",
+      "bad news",
+      "bug or outage",
+      "someone complains",
+      "spinning a setback"
+     ]
+    },
+    {
+     "id": "lindner-not-govern",
+     "text": "It is better not to govern than to govern wrongly.",
+     "translated": true,
+     "original": "Es ist besser, nicht zu regieren, als falsch zu regieren.",
+     "year": "2017",
+     "occasion": "Quitting coalition talks, Berlin",
+     "sourceUrl": "https://www.tagesspiegel.de/politik/lindners-plan-3898000.html",
+     "fits": [
+      "walking away from a deal",
+      "declining a project",
+      "someone quits",
+      "negotiation collapses",
+      "saying no to a client"
+     ]
+    },
+    {
+     "id": "lindner-digital-first",
+     "text": "Digital first. Concerns second.",
+     "translated": true,
+     "original": "Digital first. Bedenken second.",
+     "year": "2017",
+     "occasion": "FDP election campaign poster",
+     "sourceUrl": "https://taz.de/Debatte-FDP-Digitalkampagne/!5449680/",
+     "fits": [
+      "new ai tool",
+      "legal raises concerns",
+      "just ship it",
+      "digitalisation project",
+      "data protection debate"
+     ]
+    }
+   ],
+   "enabled": true
+  },
+  {
+   "id": "angela-merkel",
+   "name": "Angela Merkel",
+   "role": "Former German Chancellor",
+   "portrait": "angela-merkel.jpg",
+   "credit": {
+    "author": "Raimond Spekking",
+    "license": "CC BY-SA 4.0, cropped",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Angela_Merkel_2019_cropped.jpg"
+   },
+   "aliases": [
+    "merkel",
+    "angela merkel",
+    "merkl",
+    "mercle",
+    "merckel",
+    "angela markel",
+    "mehrkel",
+    "angie merkel"
+   ],
+   "riskyAliases": [
+    "markle",
+    "miracle",
+    "michael angela",
+    "angela mercury"
+   ],
+   "quotes": [
+    {
+     "id": "merkel-we-can",
+     "text": "We can do this.",
+     "translated": true,
+     "original": "Wir schaffen das.",
+     "year": "2015",
+     "occasion": "Summer press conference, Berlin",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Wir_schaffen_das",
+     "fits": [
+      "tight deadline",
+      "team is doubting",
+      "big workload",
+      "motivation needed",
+      "ambitious target"
+     ]
+    },
+    {
+     "id": "merkel-neuland",
+     "text": "The internet is uncharted territory for all of us.",
+     "translated": true,
+     "original": "Das Internet ist für uns alle Neuland.",
+     "year": "2013",
+     "occasion": "Press conference with Obama",
+     "sourceUrl": "https://www.spiegel.de/netzwelt/netzpolitik/kanzlerin-merkel-nennt-bei-obama-besuch-das-internet-neuland-a-906673.html",
+     "fits": [
+      "new technology",
+      "someone cannot unmute",
+      "first ai project",
+      "tool problems",
+      "nobody knows how it works"
+     ]
+    }
+   ],
+   "enabled": true
+  },
+  {
+   "id": "olaf-scholz",
+   "name": "Olaf Scholz",
+   "role": "Former German Chancellor",
+   "portrait": "olaf-scholz.jpg",
+   "credit": {
+    "author": "Lula Oficial",
+    "license": "CC BY-SA 2.0, cropped",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Olaf_Scholz_September_2024.jpg"
+   },
+   "aliases": [
+    "scholz",
+    "olaf scholz",
+    "olaf scholtz",
+    "olaf schulz",
+    "sholtz",
+    "olof scholz",
+    "olaf sholes"
+   ],
+   "riskyAliases": [
+    "shorts",
+    "schultz",
+    "scholes",
+    "olaf shorts"
+   ],
+   "quotes": [
+    {
+     "id": "scholz-leadership",
+     "text": "If you order leadership from me, you should know that you will get it.",
+     "translated": true,
+     "original": "Wer bei mir Führung bestellt, muss wissen, dass er sie dann auch bekommt.",
+     "year": "2009",
+     "occasion": "Taz interview, Hamburg SPD",
+     "sourceUrl": "https://taz.de/Parteien/!5153179/",
+     "fits": [
+      "who takes the lead",
+      "team wants direction",
+      "new manager",
+      "nobody decides"
+     ]
+    },
+    {
+     "id": "scholz-bazooka",
+     "text": "This is the bazooka we are using to do what is needed now.",
+     "translated": true,
+     "original": "Das ist die Bazooka, mit der wir das Notwendige jetzt tun.",
+     "year": "2020",
+     "occasion": "Economic aid package",
+     "sourceUrl": "https://www.schwaebische.de/wirtschaft/die-bazooka-gegen-die-corona-krise-218055",
+     "fits": [
+      "big budget approved",
+      "throwing money at it",
+      "emergency fix",
+      "all resources on one problem"
+     ]
+    },
+    {
+     "id": "scholz-doppelwumms",
+     "text": "You could say: this is a double ka-boom.",
+     "translated": true,
+     "original": "Man kann sagen: Das ist hier ein Doppelwumms.",
+     "year": "2022",
+     "occasion": "Energy price package announcement",
+     "sourceUrl": "https://orf.at/stories/3287454/",
+     "fits": [
+      "big announcement",
+      "doubling the budget",
+      "huge funding round",
+      "two wins at once"
+     ]
+    }
+   ],
+   "enabled": true
+  },
+  {
+   "id": "friedrich-merz",
+   "name": "Friedrich Merz",
+   "role": "German Chancellor (CDU)",
+   "portrait": "friedrich-merz.jpg",
+   "credit": {
+    "author": "Steffen Prößdorf",
+    "license": "CC BY-SA 4.0, cropped",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2024-08-21_Friedrich_Merz_in_Erfurt_2024_STP_3041_by_Stepro_(3x4_cropped).jpg"
+   },
+   "aliases": [
+    "merz",
+    "friedrich merz",
+    "friedrich mertz",
+    "frederick merz",
+    "fredrick mertz",
+    "friedrich maerz",
+    "friedrich mers",
+    "mertz"
+   ],
+   "riskyAliases": [
+    "mirts",
+    "march",
+    "mercy"
+   ],
+   "quotes": [
+    {
+     "id": "merz-middle-class",
+     "text": "I would count myself as upper middle class.",
+     "translated": true,
+     "original": "Ich würde mich zur gehobenen Mittelschicht zählen.",
+     "year": "2018",
+     "occasion": "Asked if he is a millionaire",
+     "sourceUrl": "https://www.spiegel.de/wirtschaft/soziales/friedrich-merz-ich-wuerde-mich-zur-gehobenen-mittelschicht-zaehlen-a-1238474.html",
+     "fits": [
+      "salary talk",
+      "bonus discussion",
+      "someone humblebrags",
+      "expensive purchase"
+     ]
+    }
+   ],
+   "enabled": true
+  },
+  {
+   "id": "robert-habeck",
+   "name": "Robert Habeck",
+   "role": "Former German Economy Minister (Greens)",
+   "portrait": "robert-habeck.jpg",
+   "credit": {
+    "author": "Martin Kraft",
+    "license": "CC BY-SA 4.0, cropped",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:MKr364989_Robert_Habeck_(Gr%C3%BCne_BDK_2024).jpg"
+   },
+   "aliases": [
+    "habeck",
+    "robert habeck",
+    "robert habek",
+    "haback",
+    "hah beck",
+    "robert hubbeck",
+    "habbeck"
+   ],
+   "riskyAliases": [
+    "ha back",
+    "robert back",
+    "hay deck",
+    "robert hat back"
+   ],
+   "quotes": [
+    {
+     "id": "habeck-stop-selling",
+     "text": "Then they're not automatically insolvent, but maybe they stop selling.",
+     "translated": true,
+     "original": "dann sind die nicht insolvent automatisch, aber sie hören vielleicht auf zu verkaufen.",
+     "year": "2022",
+     "occasion": "ARD talk show Maischberger",
+     "sourceUrl": "https://www.t-online.de/nachrichten/deutschland/innenpolitik/id_100050052/isolvenz-aeusserung-diw-chef-marcel-fratzscher-verteidigt-robert-habeck-.html",
+     "fits": [
+      "no revenue",
+      "sales are down",
+      "runway discussion",
+      "startup stops selling",
+      "creative accounting"
+     ]
+    }
+   ],
+   "enabled": true
+  },
+  {
+   "id": "ursula-von-der-leyen",
+   "name": "Ursula von der Leyen",
+   "role": "President of the European Commission",
+   "portrait": "ursula-von-der-leyen.jpg",
+   "credit": {
+    "author": "European People's Party",
+    "license": "CC BY 2.0, cropped",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ursula_von_der_Leyen_2024.jpg"
+   },
+   "aliases": [
+    "von der leyen",
+    "ursula von der leyen",
+    "fonda leyen",
+    "von der lion",
+    "von der layen",
+    "ursula von der lane"
+   ],
+   "riskyAliases": [
+    "wonder lion",
+    "ursula",
+    "von der line",
+    "under lion"
+   ],
+   "quotes": [
+    {
+     "id": "vdl-moon",
+     "text": "This is Europe's man on the moon moment.",
+     "translated": false,
+     "year": "2019",
+     "occasion": "Green Deal launch, Brussels",
+     "sourceUrl": "https://www.weforum.org/stories/2019/12/eu-trumpets-green-deal-as-its-man-on-the-moon-moment/",
+     "fits": [
+      "ambitious project",
+      "big launch",
+      "moonshot goal",
+      "new strategy"
+     ]
+    }
+   ],
+   "enabled": true
+  },
+  {
+   "id": "helmut-schmidt",
+   "name": "Helmut Schmidt",
+   "role": "German Chancellor 1974 to 1982",
+   "portrait": "helmut-schmidt.jpg",
+   "credit": {
+    "author": "Hans Schafgans",
+    "license": "CC BY-SA 2.0, cropped",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bundeskanzler_Helmut_Schmidt_(1)_(cropped).jpg"
+   },
+   "aliases": [
+    "helmut schmidt",
+    "helmut schmitt",
+    "helmet schmidt",
+    "helmut smith",
+    "hellmut schmidt",
+    "helmut shmit"
+   ],
+   "riskyAliases": [
+    "helmet smith",
+    "helmut",
+    "helmet"
+   ],
+   "quotes": [
+    {
+     "id": "schmidt-doctor",
+     "text": "Anyone who has a vision should go see a doctor.",
+     "translated": true,
+     "original": "Wer eine Vision hat, der soll zum Arzt gehen.",
+     "year": "2010",
+     "occasion": "Recalling it in ZEITmagazin",
+     "sourceUrl": "https://de.wikiquote.org/wiki/Helmut_Schmidt",
+     "fits": [
+      "vision statement",
+      "strategy offsite",
+      "big-picture talk",
+      "someone says visionary",
+      "too abstract"
+     ]
+    }
+   ],
+   "enabled": true
+  },
+  {
+   "id": "christine-lagarde",
+   "name": "Christine Lagarde",
+   "role": "President of the European Central Bank",
+   "portrait": "christine-lagarde.jpg",
+   "credit": {
+    "author": "European Parliament from EU",
+    "license": "CC BY 2.0, cropped",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Christine_Lagarde_(cropped).jpg"
+   },
+   "aliases": [
+    "lagarde",
+    "christine lagarde",
+    "christine la garde",
+    "lagard",
+    "legarde",
+    "christine legarde"
+   ],
+   "riskyAliases": [
+    "the guard",
+    "la guard",
+    "christine the guard",
+    "lager",
+    "christine regard"
+   ],
+   "quotes": [
+    {
+     "id": "lagarde-owl",
+     "text": "I'm neither dove nor hawk and my ambition is to be this owl.",
+     "translated": false,
+     "year": "2019",
+     "occasion": "First ECB press conference",
+     "sourceUrl": "https://www.ecb.europa.eu/press/pressconf/2019/html/ecb.is191212~c9e1a6ab3e.en.html",
+     "fits": [
+      "asked to take a side",
+      "neutral position",
+      "two camps disagree",
+      "new in the role"
+     ]
+    },
+    {
+     "id": "lagarde-spreads",
+     "text": "We are not here to close spreads.",
+     "translated": false,
+     "year": "2020",
+     "occasion": "ECB press conference, Frankfurt",
+     "sourceUrl": "https://www.ecb.europa.eu/press/press_conference/monetary-policy-statement/2020/html/ecb.is200312~f857a21b6c.en.html",
+     "fits": [
+      "not our job",
+      "out of scope",
+      "another team's problem",
+      "refusing to fix it"
+     ]
+    }
+   ],
+   "enabled": true
+  },
+  {
+   "id": "mario-draghi",
+   "name": "Mario Draghi",
+   "role": "Former ECB President and Italian Prime Minister",
+   "portrait": "mario-draghi.jpg",
+   "credit": {
+    "author": "Fattili",
+    "license": "CC BY-SA 4.0, cropped",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mario_Draghi_in_2021_(cropped).jpg"
+   },
+   "aliases": [
+    "draghi",
+    "mario draghi",
+    "dragi",
+    "draghy",
+    "mario dragi"
+   ],
+   "riskyAliases": [
+    "draggy",
+    "drag he",
+    "dragon",
+    "mario dragon",
+    "dry"
+   ],
+   "quotes": [
+    {
+     "id": "draghi-whatever",
+     "text": "The ECB is ready to do whatever it takes to preserve the euro. And believe me, it will be enough.",
+     "translated": false,
+     "year": "2012",
+     "occasion": "Investment conference, London",
+     "sourceUrl": "https://www.ecb.europa.eu/press/key/date/2012/html/sp120726.en.html",
+     "fits": [
+      "save the project",
+      "full commitment",
+      "investor is nervous",
+      "deadline at all costs",
+      "reassure the client"
+     ]
+    }
+   ],
+   "enabled": true
+  },
+  {
+   "id": "giovanni-trapattoni",
+   "name": "Giovanni Trapattoni",
+   "role": "Football coach, then at Bayern Munich",
+   "portrait": "giovanni-trapattoni.jpg",
+   "credit": {
+    "author": "Michael Kranewitter",
+    "license": "CC BY-SA 3.0 at, cropped",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/at/deed.en",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:FIFA_WC-qualification_2014_-_Austria_vs_Ireland_2013-09-10_-_Giovanni_Trapattoni_03_(cropped).JPG"
+   },
+   "aliases": [
+    "trapattoni",
+    "giovanni trapattoni",
+    "trapatoni",
+    "trappatoni",
+    "trap a tony",
+    "trappa tony",
+    "giovanni trap"
+   ],
+   "riskyAliases": [
+    "trap",
+    "tony"
+   ],
+   "quotes": [
+    {
+     "id": "trapattoni-finished",
+     "text": "I have finish!",
+     "translated": true,
+     "original": "Ich habe fertig!",
+     "year": "1998",
+     "occasion": "Bayern press conference",
+     "sourceUrl": "https://www.abendzeitung-muenchen.de/sport/ein-trainer-ist-nicht-ein-idiot-art-73537",
+     "fits": [
+      "end of presentation",
+      "end of rant",
+      "meeting is over",
+      "i'm done",
+      "last slide"
+     ]
+    },
+    {
+     "id": "trapattoni-bottle",
+     "text": "They were weak like a bottle empty!",
+     "translated": true,
+     "original": "die waren schwach wie eine Flasche leer!",
+     "year": "1998",
+     "occasion": "Bayern press conference",
+     "sourceUrl": "https://www.abendzeitung-muenchen.de/sport/ein-trainer-ist-nicht-ein-idiot-art-73537",
+     "fits": [
+      "weak performance",
+      "bad sprint",
+      "low energy team",
+      "poor quarter"
+     ]
+    },
+    {
+     "id": "trapattoni-idiot",
+     "text": "A coach is not an idiot!",
+     "translated": true,
+     "original": "Ein Trainer ist nicht ein Idiot!",
+     "year": "1998",
+     "occasion": "Bayern press conference",
+     "sourceUrl": "https://www.abendzeitung-muenchen.de/sport/ein-trainer-ist-nicht-ein-idiot-art-73537",
+     "fits": [
+      "manager is doubted",
+      "micromanagement",
+      "someone explains the obvious",
+      "defending a decision"
+     ]
+    }
+   ],
+   "enabled": true
+  },
+  {
+   "id": "franz-beckenbauer",
+   "name": "Franz Beckenbauer",
+   "role": "German football captain and coach",
+   "portrait": "franz-beckenbauer.jpg",
+   "credit": {
+    "author": "Panini Group",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Franz_Beckenbauer_(1975).jpg"
+   },
+   "aliases": [
+    "beckenbauer",
+    "franz beckenbauer",
+    "becken bauer",
+    "franz beckenbower",
+    "beckonbauer",
+    "franz beckham bauer"
+   ],
+   "riskyAliases": [
+    "beckham bower",
+    "france beckenbauer",
+    "back in power",
+    "franz"
+   ],
+   "quotes": [
+    {
+     "id": "beckenbauer-play",
+     "text": "Go out and play football.",
+     "translated": true,
+     "original": "Geht's raus und spielt's Fußball.",
+     "year": "1990",
+     "occasion": "Team talk before the World Cup final",
+     "sourceUrl": "https://www.sport1.de/fussball/bundesliga/2015/09/70-jahre-franz-beckenbauer-ein-leben-in-zitaten",
+     "fits": [
+      "before a pitch",
+      "too much planning",
+      "keep it simple",
+      "start of a workshop"
+     ]
+    }
+   ],
+   "enabled": true
+  },
+  {
+   "id": "karl-lagerfeld",
+   "name": "Karl Lagerfeld",
+   "role": "Fashion designer",
+   "portrait": "karl-lagerfeld.jpg",
+   "credit": {
+    "author": "Christopher William Adach from Mexico",
+    "license": "CC BY-SA 2.0, cropped",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fendi_store_opening_-_Karl_Lagerfeld_(14091153382)_crop.jpg"
+   },
+   "aliases": [
+    "lagerfeld",
+    "karl lagerfeld",
+    "carl lagerfeld",
+    "lagerfelt",
+    "lager felt",
+    "logger feld",
+    "karl lagerfield"
+   ],
+   "riskyAliases": [
+    "lager field",
+    "lager fell",
+    "carl lager",
+    "karl"
+   ],
+   "quotes": [
+    {
+     "id": "lagerfeld-sweatpants",
+     "text": "Sweatpants are a sign of defeat. You lost control of your life so you bought some sweatpants.",
+     "translated": false,
+     "year": "2013",
+     "occasion": "Widely quoted style maxim",
+     "sourceUrl": "https://www.euronews.com/2019/02/20/karl-lagerfeld-his-wittiest-comebacks",
+     "fits": [
+      "someone in a hoodie",
+      "home office outfit",
+      "camera is off",
+      "dress code",
+      "friday call"
+     ]
+    },
+    {
+     "id": "lagerfeld-cheap",
+     "text": "I hate the word cheap. People are cheap; clothing is expensive or inexpensive.",
+     "translated": true,
+     "original": "Ich hasse das Wort billig. Menschen sind billig, Bekleidung ist dagegen teuer oder preiswert.",
+     "year": "2005",
+     "occasion": "Manager magazin, H&M collection",
+     "sourceUrl": "https://www.manager-magazin.de/magazin/artikel/0,2828,337509,00.html",
+     "fits": [
+      "cheapest supplier",
+      "pricing discussion",
+      "someone says cheap",
+      "discount debate"
+     ]
+    }
+   ],
+   "enabled": true
+  },
+  {
+   "id": "frank-thelen",
+   "name": "Frank Thelen",
+   "role": "German tech investor, ex Die Höhle der Löwen",
+   "portrait": "frank-thelen.jpg",
+   "credit": {
+    "author": "Sebwes89",
+    "license": "CC BY-SA 4.0, cropped",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Frank_Thelen_Portrait.jpg"
+   },
+   "aliases": [
+    "frank thelen",
+    "thelen",
+    "frank teelen",
+    "frank taylen",
+    "frank tailen",
+    "frank thalen",
+    "frank tehlen"
+   ],
+   "riskyAliases": [
+    "frank telling",
+    "frank talent",
+    "frank thailand",
+    "frank taylor"
+   ],
+   "quotes": [
+    {
+     "id": "thelen-slept",
+     "text": "Internet, smartphone and cloud. Europe slept through every single one.",
+     "translated": true,
+     "original": "Internet, Smartphone und Cloud. Europa hat alle ausnahmslos verpennt.",
+     "year": "2019",
+     "occasion": "T-online interview",
+     "sourceUrl": "https://www.t-online.de/finanzen/boerse/news/id_85771792/frank-thelen-internet-smartphone-cloud-europa-hat-alles-verpennt-.html",
+     "fits": [
+      "europe is behind",
+      "missed a trend",
+      "competitor is faster",
+      "ai strategy"
+     ]
+    },
+    {
+     "id": "thelen-big",
+     "text": "Can this get really big? Then I'm interested. If not, please don't.",
+     "translated": true,
+     "original": "Kann das richtig groß werden? Dann interessiert mich das, ansonsten bitte nicht.",
+     "year": "2019",
+     "occasion": "T-online interview",
+     "sourceUrl": "https://www.t-online.de/finanzen/boerse/news/id_85771792/frank-thelen-internet-smartphone-cloud-europa-hat-alles-verpennt-.html",
+     "fits": [
+      "small idea",
+      "market size",
+      "startup pitch",
+      "prioritising ideas"
+     ]
+    }
+   ],
+   "enabled": true
+  },
+  {
+   "id": "carsten-maschmeyer",
+   "name": "Carsten Maschmeyer",
+   "role": "Investor, Die Höhle der Löwen",
+   "portrait": "carsten-maschmeyer.jpg",
+   "credit": {
+    "author": "Superbass",
+    "license": "CC BY-SA 4.0, cropped",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2026-03-04-Carsten_Maschmeyer-Maischberger-063732.jpg"
+   },
+   "aliases": [
+    "maschmeyer",
+    "carsten maschmeyer",
+    "karsten maschmeyer",
+    "mashmeyer",
+    "maschmeier",
+    "carsten mash meyer"
+   ],
+   "riskyAliases": [
+    "mash mayor",
+    "carson mash meyer",
+    "mash mire",
+    "carsten"
+   ],
+   "quotes": [
+    {
+     "id": "maschmeyer-who",
+     "text": "Who before what. Person before product!",
+     "translated": true,
+     "original": "Wer vor Was. Person vor Produkt!",
+     "year": "2026",
+     "occasion": "StartupValley interview",
+     "sourceUrl": "https://startupvalley.news/de/hoehle-der-loewen-carsten-maschmeyer-gruender/",
+     "fits": [
+      "hiring",
+      "founder team",
+      "product versus team",
+      "investment decision"
+     ]
+    }
+   ],
+   "enabled": true
+  },
+  {
+   "id": "gordon-gekko",
+   "name": "Gordon Gekko",
+   "role": "Fictional trader in Wall Street (photo: actor Michael Douglas)",
+   "portrait": "gordon-gekko.jpg",
+   "credit": {
+    "author": "User:Janbery",
+    "license": "CC BY-SA 4.0, cropped",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:59th_Karlovy_Vary_International_Film_Festival,_Michael_Douglas_09(cropped).jpg"
+   },
+   "aliases": [
+    "gordon gekko",
+    "gordon gecko",
+    "gekko",
+    "gordon geco",
+    "gordon gecco"
+   ],
+   "riskyAliases": [
+    "gecko",
+    "gordon get go",
+    "gordon echo",
+    "gorgon gecko"
+   ],
+   "quotes": [
+    {
+     "id": "gekko-greed",
+     "text": "Greed, for lack of a better word, is good.",
+     "translated": false,
+     "year": "1987",
+     "occasion": "Film Wall Street",
+     "sourceUrl": "https://en.wikiquote.org/wiki/Wall_Street_(1987_film)",
+     "fits": [
+      "raising prices",
+      "fee discussion",
+      "profit margins",
+      "bonus round"
+     ]
+    },
+    {
+     "id": "gekko-lunch",
+     "text": "Lunch is for wimps.",
+     "translated": false,
+     "year": "1987",
+     "occasion": "Film Wall Street",
+     "sourceUrl": "https://en.wikiquote.org/wiki/Wall_Street_(1987_film)",
+     "fits": [
+      "meeting over lunch",
+      "someone wants a break",
+      "late night deadline",
+      "investment banking"
+     ]
+    }
+   ],
+   "enabled": true
+  },
+  {
+   "id": "warren-buffett",
+   "name": "Warren Buffett",
+   "role": "Investor, Berkshire Hathaway",
+   "portrait": "warren-buffett.jpg",
+   "credit": {
+    "author": "USA International Trade Administration",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Warren_Buffett_at_the_2015_SelectUSA_Investment_Summit_(cropped).jpg"
+   },
+   "aliases": [
+    "warren buffett",
+    "warren buffet",
+    "buffett",
+    "warren buffit",
+    "warren buffay",
+    "warren buffer",
+    "warren puffet"
+   ],
+   "riskyAliases": [
+    "buffet",
+    "warren buffalo",
+    "warren",
+    "buff it",
+    "baron buffet"
+   ],
+   "quotes": [
+    {
+     "id": "buffett-tide",
+     "text": "You only find out who is swimming naked when the tide goes out.",
+     "translated": false,
+     "year": "2002",
+     "occasion": "Berkshire letter for 2001",
+     "sourceUrl": "https://www.berkshirehathaway.com/2001ar/2001letter.html",
+     "fits": [
+      "market downturn",
+      "funding dries up",
+      "audit",
+      "weak numbers exposed",
+      "crisis"
+     ]
+    },
+    {
+     "id": "buffett-value",
+     "text": "Price is what you pay; value is what you get.",
+     "translated": false,
+     "year": "2009",
+     "occasion": "Berkshire letter, citing Ben Graham",
+     "sourceUrl": "https://www.berkshirehathaway.com/letters/2008ltr.pdf",
+     "fits": [
+      "valuation",
+      "pricing discussion",
+      "too expensive",
+      "procurement",
+      "client wants a discount"
+     ]
+    }
+   ],
+   "enabled": true
+  },
+  {
+   "id": "michael-oleary",
+   "name": "Michael O'Leary",
+   "role": "CEO of Ryanair",
+   "portrait": "michael-oleary.jpg",
+   "credit": {
+    "author": "Kyriakos Samartzidis / European Commission, 2025 / EC - Audiovisual Service",
+    "license": "CC BY 4.0, cropped",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Michael_O%27Leary_(2025)_(cropped)_01.jpg"
+   },
+   "aliases": [
+    "michael o'leary",
+    "michael oleary",
+    "o'leary",
+    "oleary",
+    "michael o leary",
+    "michael olearie",
+    "mike o'leary"
+   ],
+   "riskyAliases": [
+    "michael o'larry",
+    "o larry",
+    "michael leery",
+    "oh leery"
+   ],
+   "quotes": [
+    {
+     "id": "oleary-customer",
+     "text": "People say the customer is always right, but you know what? They're not.",
+     "translated": false,
+     "year": "2017",
+     "occasion": "Quoted by AFP",
+     "sourceUrl": "https://sg.finance.yahoo.com/news/quotes-ryanairs-outspoken-boss-michael-131057660.html",
+     "fits": [
+      "difficult client",
+      "client changes their mind",
+      "support complaint",
+      "unreasonable request"
+     ]
+    },
+    {
+     "id": "oleary-bags",
+     "text": "We charge for checked-in bags … we just don't want your bloody checked-in bag!",
+     "translated": false,
+     "year": "2011",
+     "occasion": "EU Innovation Convention",
+     "sourceUrl": "https://en.wikiquote.org/wiki/Ryanair",
+     "fits": [
+      "hidden fees",
+      "upselling",
+      "pricing add-ons",
+      "feature behind paywall"
+     ]
+    }
+   ],
+   "enabled": true
+  },
+  {
+   "id": "jeff-bezos",
+   "name": "Jeff Bezos",
+   "role": "Founder of Amazon",
+   "portrait": "jeff-bezos.jpg",
+   "credit": {
+    "author": "Seattle City Council from Seattle",
+    "license": "CC BY 2.0, cropped",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jeff_Bezos_at_Amazon_Spheres_Grand_Opening_in_Seattle_-_2018_(39074799225)_(cropped).jpg"
+   },
+   "aliases": [
+    "bezos",
+    "jeff bezos",
+    "jeff bazos",
+    "bayzos",
+    "jeff bezoes",
+    "jeff basos",
+    "jeff besos",
+    "geoff bezos"
+   ],
+   "riskyAliases": [
+    "besos",
+    "bases",
+    "jeff basics",
+    "jeff pesos"
+   ],
+   "quotes": [
+    {
+     "id": "bezos-70",
+     "text": "Most decisions should probably be made with somewhere around 70% of the information you wish you had.",
+     "translated": false,
+     "year": "2017",
+     "occasion": "Amazon shareholder letter",
+     "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1018724/000119312517120198/d373368dex991.htm",
+     "fits": [
+      "someone wants to delay",
+      "need more data",
+      "analysis paralysis",
+      "waiting for research"
+     ]
+    },
+    {
+     "id": "bezos-commit",
+     "text": "Use the phrase “disagree and commit.” This phrase will save a lot of time.",
+     "translated": false,
+     "year": "2017",
+     "occasion": "Amazon shareholder letter",
+     "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1018724/000119312517120198/d373368dex991.htm",
+     "fits": [
+      "no consensus",
+      "endless discussion",
+      "someone disagrees",
+      "need a decision"
+     ]
+    },
+    {
+     "id": "bezos-fail",
+     "text": "I believe we are the best place in the world to fail (we have plenty of practice!)",
+     "translated": false,
+     "year": "2016",
+     "occasion": "Amazon shareholder letter",
+     "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1018724/000119312516530910/d168744dex991.htm",
+     "fits": [
+      "experiment failed",
+      "post-mortem",
+      "project is failing",
+      "innovation talk"
+     ]
+    }
+   ],
+   "enabled": true
+  },
+  {
+   "id": "steve-jobs",
+   "name": "Steve Jobs",
+   "role": "Co-founder of Apple",
+   "portrait": "steve-jobs.jpg",
+   "credit": {
+    "author": "Matthew Yohe",
+    "license": "CC BY-SA 3.0, cropped",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Steve_Jobs_Headshot_2010_(cropped_4).jpg"
+   },
+   "aliases": [
+    "steve jobs",
+    "steven jobs",
+    "steve job",
+    "steve jobbs",
+    "steve jops",
+    "stevie jobs",
+    "steve chobs"
+   ],
+   "riskyAliases": [
+    "jobs",
+    "steve jab",
+    "steve job's",
+    "stave jobs"
+   ],
+   "quotes": [
+    {
+     "id": "jobs-love",
+     "text": "The only way to do great work is to love what you do.",
+     "translated": false,
+     "year": "2005",
+     "occasion": "Stanford commencement speech",
+     "sourceUrl": "https://www.americanrhetoric.com/speeches/stevejobsstanfordcommencement.htm",
+     "fits": [
+      "motivation is low",
+      "career talk",
+      "someone hates the task",
+      "hiring",
+      "monday kickoff"
+     ]
+    },
+    {
+     "id": "jobs-one-more",
+     "text": "And one more thing…",
+     "translated": false,
+     "year": "2006",
+     "occasion": "His keynote catchphrase",
+     "sourceUrl": "https://en.wikiquote.org/wiki/Steve_Jobs",
+     "fits": [
+      "meeting should be over",
+      "extra agenda item",
+      "last-minute request",
+      "feature reveal",
+      "scope creep"
+     ]
+    }
+   ],
+   "enabled": true
+  },
+  {
+   "id": "elon-musk",
+   "name": "Elon Musk",
+   "role": "CEO of Tesla and SpaceX",
+   "portrait": "elon-musk.jpg",
+   "credit": {
+    "author": "Debbie Rowe",
+    "license": "CC BY-SA 3.0, cropped",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Elon_Musk_Royal_Society_(crop2).jpg"
+   },
+   "aliases": [
+    "elon musk",
+    "elon",
+    "elan musk",
+    "ilon musk",
+    "eelon musk",
+    "elon mask",
+    "alon musk"
+   ],
+   "riskyAliases": [
+    "musk",
+    "mask",
+    "elon moss",
+    "ellen musk",
+    "alan musk",
+    "elon must"
+   ],
+   "quotes": [
+    {
+     "id": "musk-funding",
+     "text": "Am considering taking Tesla private at $420. Funding secured.",
+     "translated": false,
+     "year": "2018",
+     "occasion": "Tweet that led to an SEC case",
+     "sourceUrl": "https://techcrunch.com/2018/09/27/here-is-the-sec-complaint-against-elon-musk-and-tesla",
+     "fits": [
+      "fundraising claim",
+      "budget is not approved",
+      "overpromising",
+      "investor update",
+      "bold announcement"
+     ]
+    }
+   ],
+   "enabled": true
+  },
+  {
+   "id": "mark-zuckerberg",
+   "name": "Mark Zuckerberg",
+   "role": "CEO of Meta",
+   "portrait": "mark-zuckerberg.jpg",
+   "credit": {
+    "author": "Anthony Quintano from Honolulu, HI, United States",
+    "license": "CC BY 2.0, cropped",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mark_Zuckerberg_F8_2018_Keynote_(cropped).jpg"
+   },
+   "aliases": [
+    "zuckerberg",
+    "mark zuckerberg",
+    "mark zuckerburg",
+    "zuckerburg",
+    "mark zuckerbird",
+    "zuker berg"
+   ],
+   "riskyAliases": [
+    "sugar berg",
+    "mark sugarberg",
+    "mark",
+    "zucker"
+   ],
+   "quotes": [
+    {
+     "id": "zuck-done",
+     "text": "Done is better than perfect.",
+     "translated": false,
+     "year": "2012",
+     "occasion": "Facebook IPO founder letter",
+     "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1326801/000119312512034517/d287954ds1.htm",
+     "fits": [
+      "polishing slides",
+      "perfectionism",
+      "ship the mvp",
+      "someone wants to delay"
+     ]
+    },
+    {
+     "id": "zuck-break",
+     "text": "Move fast and break things.",
+     "translated": false,
+     "year": "2012",
+     "occasion": "Facebook IPO founder letter",
+     "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1326801/000119312512034517/d287954ds1.htm",
+     "fits": [
+      "risky release",
+      "something broke",
+      "speed over quality"
+     ]
+    }
+   ],
+   "enabled": true
+  },
+  {
+   "id": "richard-branson",
+   "name": "Richard Branson",
+   "role": "Founder of Virgin",
+   "portrait": "richard-branson.jpg",
+   "credit": {
+    "author": "U.S. Department of State from United States",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Richard_Branson_Addresses_the_Our_Ocean_Conference_2015_in_Valpara%C3%ADso_(21783214958)_(cropped).jpg"
+   },
+   "aliases": [
+    "branson",
+    "richard branson",
+    "richard bronson",
+    "richard brandson",
+    "rich branson",
+    "richard bransen"
+   ],
+   "riskyAliases": [
+    "brand son",
+    "richard brown son",
+    "bronson",
+    "branston"
+   ],
+   "quotes": [
+    {
+     "id": "branson-screw-it",
+     "text": "Screw it, let's do it.",
+     "translated": false,
+     "year": "2025",
+     "occasion": "Virgin blog, his motto",
+     "sourceUrl": "https://www.virgin.com/branson-family/richard-branson-blog/screw-it-lets-do-it-how-virgins-adventure-mindset-built-a-global-brand",
+     "fits": [
+      "hesitating team",
+      "go or no-go",
+      "risky idea",
+      "someone wants to delay"
+     ]
+    }
+   ],
+   "enabled": true
+  },
+  {
+   "id": "duncan-bannatyne",
+   "name": "Duncan Bannatyne",
+   "role": "Investor, former Dragons' Den judge",
+   "portrait": "duncan-bannatyne.jpg",
+   "credit": {
+    "author": "The Rambling Man & FelixstoweTV.co.uk",
+    "license": "CC BY-SA 3.0, cropped",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Duncan_Bannatyne_in_Felixstowe_2009.jpg"
+   },
+   "aliases": [
+    "bannatyne",
+    "duncan bannatyne",
+    "duncan bannatine",
+    "duncan banatyne",
+    "banner tyne",
+    "duncan banner time"
+   ],
+   "riskyAliases": [
+    "banana time",
+    "duncan banana",
+    "duncan",
+    "banner time"
+   ],
+   "quotes": [
+    {
+     "id": "bannatyne-out",
+     "text": "There are only so many times I can say \"I'm out\".",
+     "translated": false,
+     "year": "2014",
+     "occasion": "Announcing his Dragons' Den exit",
+     "sourceUrl": "https://www.rte.ie/entertainment/2014/0709/629496-dragons-dens-bannatyne-says-im-out",
+     "fits": [
+      "declining again",
+      "pass on a deal",
+      "yet another pitch",
+      "leaving a call"
+     ]
+    }
+   ],
+   "enabled": true
+  },
+  {
+   "id": "peter-drucker",
+   "name": "Peter Drucker",
+   "role": "Austrian-American management thinker",
+   "portrait": "peter-drucker.jpg",
+   "credit": {
+    "author": "Jeff McNeill",
+    "license": "CC BY-SA 2.0, cropped",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Drucker5789.jpg"
+   },
+   "aliases": [
+    "peter drucker",
+    "drucker",
+    "peter druker",
+    "peter drooker",
+    "peter drocker",
+    "peter druecker"
+   ],
+   "riskyAliases": [
+    "peter trucker",
+    "trucker",
+    "peter drugger",
+    "peter drunker"
+   ],
+   "quotes": [
+    {
+     "id": "drucker-useless",
+     "text": "There is surely nothing quite so useless as doing with great efficiency what should not be done at all.",
+     "translated": false,
+     "year": "1963",
+     "occasion": "Harvard Business Review article",
+     "sourceUrl": "https://en.wikiquote.org/wiki/Peter_Drucker",
+     "fits": [
+      "pointless task",
+      "optimising the wrong thing",
+      "useless report",
+      "too many meetings"
+     ]
+    }
+   ],
+   "enabled": true
+  },
+  {
+   "id": "john-maynard-keynes",
+   "name": "John Maynard Keynes",
+   "role": "British economist",
+   "portrait": "john-maynard-keynes.jpg",
+   "credit": {
+    "author": "Unknown, dedicated to Bettmann Archive",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:John_Maynard_Keynes_(1929).jpg"
+   },
+   "aliases": [
+    "keynes",
+    "john maynard keynes",
+    "maynard keynes",
+    "john maynard kanes",
+    "keines",
+    "kaynes",
+    "john maynard"
+   ],
+   "riskyAliases": [
+    "canes",
+    "kings",
+    "keen's",
+    "cains",
+    "john maynard cans"
+   ],
+   "quotes": [
+    {
+     "id": "keynes-long-run",
+     "text": "In the long run we are all dead.",
+     "translated": false,
+     "year": "1923",
+     "occasion": "A Tract on Monetary Reform",
+     "sourceUrl": "https://en.wikiquote.org/wiki/John_Maynard_Keynes",
+     "fits": [
+      "long-term plan",
+      "five-year forecast",
+      "payoff is far away",
+      "short-term focus",
+      "someone says eventually"
+     ]
+    }
+   ],
+   "enabled": true
+  },
+  {
+   "id": "joseph-schumpeter",
+   "name": "Joseph Schumpeter",
+   "role": "Austrian economist",
+   "portrait": "joseph-schumpeter.jpg",
+   "credit": {
+    "author": "Louis Fabian Bachrach",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Joseph_Schumpeter_1945_Bachrach_portrait.png"
+   },
+   "aliases": [
+    "schumpeter",
+    "joseph schumpeter",
+    "shumpeter",
+    "joseph shoom peter",
+    "schumpter",
+    "shum peter"
+   ],
+   "riskyAliases": [
+    "joseph jumper",
+    "shoe peter",
+    "joseph trumpeter",
+    "shun peter"
+   ],
+   "quotes": [
+    {
+     "id": "schumpeter-destruction",
+     "text": "This process of Creative Destruction is the essential fact about capitalism.",
+     "translated": false,
+     "year": "1942",
+     "occasion": "Capitalism, Socialism and Democracy",
+     "sourceUrl": "https://en.wikipedia.org/wiki/Creative_destruction",
+     "fits": [
+      "disruption",
+      "killing a product",
+      "old system replaced",
+      "ai replaces tasks"
+     ]
+    }
+   ],
+   "enabled": true
+  }
+ ]
+}
