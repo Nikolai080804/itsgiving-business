@@ -24,6 +24,10 @@ const RULES: Record<Exclude<GestureId, 'left_frame'>, Rule> = {
 /** The line every check has to reach: above its limit when calm, a little short of it when lively. */
 const LINE: Record<Sensitivity, number> = { calm: 0.1, normal: 0, lively: -0.12 };
 
+/** Shapes a talking hand passes through. While the mouth moves they have to be clearer. */
+const COMMON_IN_SPEECH: ReadonlySet<GestureId> = new Set(['stop_palm', 'thumb_up', 'thumb_down', 'finger_guns', 'point_up', 'victory', 'shrug', 'facepalm']);
+const SPEECH_SLACK = 0.15;
+
 export type Debug = Record<string, number | boolean | string>;
 
 export interface Reading {
@@ -49,17 +53,18 @@ export class GestureReader {
 
   read(frame: RawFrame): Reading {
     const scene = this.observer.look(frame, this.baseline);
-    const line = LINE[this.sensitivity];
+    const base = LINE[this.sensitivity];
+    const lineFor = (id: GestureId) => base + (scene.face?.talking && COMMON_IN_SPEECH.has(id) ? SPEECH_SLACK : 0);
     let gesture: GestureId | null = null;
     let nearest: GestureId | null = null;
     let nearestFit = -1;
     // Every rule runs on every frame: some keep time, and the debug view wants the runner-up.
     for (const { id } of GESTURES) {
       const fit = this.fit(id, scene);
-      if (fit >= line) gesture ??= id;
+      if (fit >= lineFor(id)) gesture ??= id;
       else if (fit > nearestFit) [nearest, nearestFit] = [id, fit];
     }
-    return { gesture, debug: debugOf(scene, nearest, line - nearestFit) };
+    return { gesture, debug: debugOf(scene, nearest, nearest ? lineFor(nearest) - nearestFit : 1) };
   }
 
   private fit(id: GestureId, scene: Scene): number {

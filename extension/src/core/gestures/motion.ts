@@ -39,7 +39,7 @@ export class Track {
     if (recent.length < 2) return 0;
     let path = 0;
     for (let i = 1; i < recent.length; i++) path += Math.max(0, dist(recent[i]![of], recent[i - 1]![of]) / faceWidth - NOISE);
-    return (path * 1000) / (recent.at(-1)!.ts - recent[0]!.ts);
+    return (path * 1000) / Math.max(1, recent.at(-1)!.ts - recent[0]!.ts);
   }
 }
 

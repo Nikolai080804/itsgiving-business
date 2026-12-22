@@ -72,7 +72,7 @@ export function templeTap(s: Scene, head: Head): number {
     return all(
       h.out.index, folded(h, 'middle', 'ring', 'pinky'), restful(h),
       atMost(distToSegment(tip, temple, forehead), 0.27, 0.25), atMost(tip.y, 0.14, 0.2),
-      atLeast(h.palmF.x * side, 0.62, 0.25), atLeast(-pointing(h, 'index').x * side, 0.15, 0.3),
+      atLeast(h.palmF.x * side, 0.62, 0.25), atLeast(-pointing(h, 'index').x * side, 0.22, 0.25),
     );
   }));
 }
@@ -102,7 +102,7 @@ export function shush(s: Scene, head: Head): number {
       h.out.index, folded(h, 'middle', 'ring', 'pinky'), restful(h),
       atLeast(upright, 0.86, 0.14), atMost(distToSegment(mouth, h.f[6]!, tip), 0.17, 0.17),
       // In real photos the tip ends anywhere from the lower lip to the nose.
-      atMost(tip.y, mouth.y + 0.12, 0.15), atLeast(tip.y, nose.y - 0.15, 0.2), atLeast(h.palmF.y, mouth.y + 0.15, 0.3),
+      atMost(tip.y, mouth.y + 0.12, 0.15), atLeast(tip.y, nose.y - 0.12, 0.2), atLeast(h.palmF.y, mouth.y + 0.15, 0.3),
     );
   }));
 }

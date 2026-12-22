@@ -18,8 +18,8 @@ export function fingerGuns(s: Scene, head: Head): number {
   return best(s, (h) => {
     const aim = pointing(h, 'index');
     return all(
-      h.out.index, folded(h, 'middle', 'ring', 'pinky'), h.thumbOut,
-      atLeast(Math.abs(aim.x), 0.75, 0.25), atLeast(up(h.thumbDir), 0.35, 0.4),
+      h.out.index, folded(h, 'middle', 'ring', 'pinky'), atLeast(h.thumbOut, 0.4, 0.5),
+      atLeast(Math.abs(aim.x), 0.85, 0.15), atLeast(up(h.thumbDir), 0.6, 0.4),
       awayFromFace(h, 0.85), atMost(h.palm.y, head.at.chin.y + 1.4, 0.5), still(h),
     );
   });
@@ -27,13 +27,13 @@ export function fingerGuns(s: Scene, head: Head): number {
 
 export function moneyRub(s: Scene, head: Head): number {
   return best(s, (h) => {
-    const recent = h.track.since(1300);
+    const recent = h.track.since(1500);
     const path = recent.map((x) => x.rub);
     const farthest = Math.max(...path.map((p) => Math.hypot(p.x, p.y)));
     return all(
-      atLeast(turnsOf(path, 0.12), 3, 1), atMost(farthest, 0.5, 0.3),
+      atLeast(turnsOf(path, 0.1), 3, 1), atMost(farthest, 0.5, 0.3),
       atLeast(up(h.dir), 0.5, 0.4), atLeast(up(pointing(h, 'middle')), 0.3, 0.5),
-      atMost(openHand(h, 3), 0.2, 0.5), atMost(fist(h), 0.2, 0.5),
+      atMost(openHand(h, 3), 0.2, 0.5), atMost(fist(h), 0.7, 0.5),
       awayFromFace(h, 0.75), atMost(h.palm.y, head.at.chin.y + 1.2, 0.5), still(h, 0.7),
     );
   });
@@ -48,11 +48,14 @@ function thumb(s: Scene, head: Head, way: 1 | -1): number {
     return all(
       // Tightly closed: an index finger that points at the camera looks half folded.
       atLeast(fist(h), 0.6, 0.6) + bonus, h.thumbOut + bonus, atLeast(up(h.thumbDir) * way, 0.75, 0.25),
-      // Clearly beyond the knuckles: a thumb resting on a mug is not.
-      atLeast(beyond / h.size, 0.1, 0.2) + bonus,
+      // Beyond the knuckles by most of its length: 0.68 palm lengths and more in 14 real thumbs up.
+      // A thumb resting on a mug is not. Thumbs down are made with a looser fist.
+      (way === 1 ? atLeast(beyond / h.size, 0.45, 0.3) : atLeast(beyond / h.size, 0.1, 0.2)) + bonus,
       awayFromFace(h, 0.85), atMost(h.palm.y, head.at.chin.y + 2.7, 0.6), still(h),
       // A thumb pointing down next to the head belongs to a flexed arm.
       way === 1 ? 1 : atLeast(h.palm.y, 0.2, 0.3),
+      // A thumb at the chin may belong to a hand that strokes it.
+      any(atLeast(dist(h.f[4]!, head.at.chin), 0.4, 0.3), atLeast(fist(h), 0.95, 0.3)),
     );
   });
 }
@@ -62,7 +65,7 @@ export const thumbDown = (s: Scene, head: Head): number => thumb(s, head, -1);
 export function pointUp(s: Scene, head: Head): number {
   const signs = s.hands.map((h) => all(
     h.out.index, folded(h, 'middle', 'ring', 'pinky'),
-    atLeast(up(pointing(h, 'index')), 0.85, 0.15), atMost(h.p[8]!.y, head.at.nose.y, 0.4),
+    atLeast(up(pointing(h, 'index')), 0.88, 0.12), atMost(h.p[8]!.y, 0.1, 0.4),
     // Beside the head or above it. An L on the forehead is above it too, but with the thumb out.
     any(atLeast(Math.abs(h.palmF.x), 0.72, 0.3), all(atMost(h.palm.y, head.at.top.y - 0.4, 0.3), atMost(h.thumbOut, 0, 0.5))), still(h),
   ));
@@ -73,7 +76,9 @@ export function stopPalm(s: Scene, head: Head): number {
   // One hand of a shrug can look like a raised palm.
   const shrugging = holds(shruggingHands(s, head) < -0.1);
   return all(shrugging, best(s, (h) => all(
-    openHand(h), atLeast(up(h.dir), 0.78, 0.22), atLeast(h.breadth, 0.45, 0.2), holds(h.shows !== 'back'),
+    openHand(h), atLeast(up(h.dir), 0.78, 0.22), atLeast(up(pointing(h, 'middle')), 0.6, 0.3), atLeast(h.breadth, 0.53, 0.15),
+    // In front of the body it is unclear whose hand it is, so palm or back stays open.
+    holds(h.shows === 'palm' || (h.shows === null && h.side === null)),
     // Raised: relaxed open hands of people who talk reach up to shoulder height.
     atMost(h.palm.y, head.at.chin.y + 0.5, 0.3), atLeast(h.palm.y, -1.1, 0.4),
     // Beside the face without touching it, or held out toward the camera.

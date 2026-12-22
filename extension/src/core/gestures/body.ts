@@ -10,7 +10,6 @@ export interface BodyView {
   /** Lower of the two visibilities. */
   elbowsSeen: number;
   wristsSeen: number;
-  shouldersSeen: number;
   shoulderY: number;
   /** Shoulders higher than usual, in face widths. Null until the usual height is known. */
   raised: number | null;
@@ -22,7 +21,7 @@ export function viewBody(raw: RawBody, head: Head): BodyView {
   const shoulders = two(11, 12);
   return {
     shoulders, elbows: two(13, 14), wrists: two(15, 16),
-    shouldersSeen: seen(11, 12), elbowsSeen: seen(13, 14), wristsSeen: seen(15, 16),
+    elbowsSeen: seen(13, 14), wristsSeen: seen(15, 16),
     shoulderY: mean(shoulders).y,
     raised: null,
   };
