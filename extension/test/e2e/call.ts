@@ -2,10 +2,11 @@
 import { chromium, test as base, type BrowserContext, type Page } from '@playwright/test';
 import { spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
+import type { EngineStatus } from '../../src/shared/protocol.ts';
 
 const ROOT = join(import.meta.dirname, '../..');
 const EXTENSION = join(ROOT, 'dist-e2e');
@@ -34,6 +35,27 @@ function makeClip(folder: string, photo: string): string {
   return file;
 }
 
+/** Half a second of silence, so every sound at the other side comes from us. */
+function makeSilence(folder: string): string {
+  const file = join(folder, 'mic.wav');
+  const rate = 48_000;
+  const wav = Buffer.alloc(44 + rate);
+  wav.write('RIFF', 0);
+  wav.writeUInt32LE(36 + rate, 4);
+  wav.write('WAVEfmt ', 8);
+  wav.writeUInt32LE(16, 16);
+  wav.writeUInt16LE(1, 20);
+  wav.writeUInt16LE(1, 22);
+  wav.writeUInt32LE(rate, 24);
+  wav.writeUInt32LE(rate * 2, 28);
+  wav.writeUInt16LE(2, 32);
+  wav.writeUInt16LE(16, 34);
+  wav.write('data', 36);
+  wav.writeUInt32LE(rate, 40);
+  writeFileSync(file, wav);
+  return file;
+}
+
 export interface Hook {
   engine: string;
   frames: number;
@@ -53,6 +75,14 @@ export class Call {
   /** Runs a function of the stand-in page. */
   do = <T = unknown>(name: string, ...args: unknown[]) =>
     this.page.evaluate(([fn, list]) => (window as unknown as { fake: Record<string, (...a: unknown[]) => unknown> }).fake[fn as string]!(...(list as unknown[])), [name, args] as const) as Promise<T>;
+  /** Says something, as the recogniser would report it. */
+  hear = (text: string, final = true) => this.page.evaluate((m) => window.postMessage(m, '*'), { igb: 'e2e-heard', text, final });
+  active = async () => (await this.hook()).active;
+  /** Camera on and models loaded. */
+  async join(fn = 'camOn', ...args: unknown[]): Promise<void> {
+    await this.do(fn, ...args);
+    await test.expect.poll(async () => (await this.tell<EngineStatus | undefined>({ m: 'status?' }))?.detector, { timeout: 60_000 }).toBe('ready');
+  }
   thumb = (which: 'remote' | 'local' | 'other') => this.do<number[]>('thumb', which);
 
   /** Settings are saved the way popup and studio save them. */
@@ -119,6 +149,7 @@ export const test = base.extend<{ call: Call } & Options, { server: string }>({
         '--use-fake-device-for-media-stream',
         '--use-fake-ui-for-media-stream',
         `--use-file-for-fake-video-capture=${makeClip(folder, photo)}`,
+        `--use-file-for-fake-audio-capture=${makeSilence(folder)}`,
         '--autoplay-policy=no-user-gesture-required',
       ],
     });

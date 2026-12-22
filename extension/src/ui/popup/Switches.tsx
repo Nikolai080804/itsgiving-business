@@ -1,18 +1,12 @@
-import { useState } from 'preact/hooks';
 import type { EngineStatus } from '../../shared/protocol.ts';
 import type { Settings } from '../../shared/settings.ts';
 import { Slider, SwitchRow } from '../components/controls.tsx';
 import { percent } from '../lib/describe.ts';
 import type { ChangeSettings } from '../lib/settings.ts';
-import { tell } from '../lib/messages.ts';
 import { soundsNeedRejoin, speechNote } from '../lib/status.ts';
 
-/** The answer to a click on download takes a moment. Only after that can we say that nothing has started. */
-const DOWNLOAD_ANSWER_MS = 2500;
-
 export function Switches({ settings, change, status }: { settings: Settings; change: ChangeSettings; status: EngineStatus | null }) {
-  const [asked, setAsked] = useState(false);
-  const speech = speechNote(settings, status?.voice ?? null, asked);
+  const speech = speechNote(settings, status?.voice ?? null);
   return (
     <section class="switches" aria-label="What is on">
       <SwitchRow title="Gestures and faces" hint="Hold a pose, the meme appears" checked={settings.gestures} onChange={(gestures) => change({ gestures })} />
@@ -20,18 +14,6 @@ export function Switches({ settings, change, status }: { settings: Settings; cha
         {speech && (
           <div class="note" data-tone={speech.tone} aria-live="polite">
             <p>{speech.text}</p>
-            {speech.action === 'download' && (
-              <button
-                type="button"
-                class="link"
-                onClick={() => {
-                  setTimeout(() => setAsked(true), DOWNLOAD_ANSWER_MS);
-                  void tell({ m: 'install-language' });
-                }}
-              >
-                Download speech pack
-              </button>
-            )}
           </div>
         )}
       </SwitchRow>

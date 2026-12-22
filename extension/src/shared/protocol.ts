@@ -81,8 +81,7 @@ export type BridgeMessage =
 /** Engine to bridge, over the private port. */
 export type BridgeCommand =
   | { b: 'listen'; lang: string; engine: 'device' | 'cloud'; hints: string[] }
-  | { b: 'quiet' }
-  | { b: 'install-language'; lang: string };
+  | { b: 'quiet' };
 
 export type VoiceStatus =
   | { state: 'off' }
@@ -120,10 +119,11 @@ export interface EngineStatus {
 export type RuntimeMessage =
   /** Answered with an EngineStatus. */
   | { m: 'status?' }
+  /** To one tab. The bridge answers with true when it is connected to this version of the extension. */
+  | { m: 'here?' }
   | { m: 'fire'; reactionId: string }
   | { m: 'fire-quote'; personId: string; quoteId?: string }
   | { m: 'random' }
   | { m: 'clear' }
-  | { m: 'install-language' }
   /** Uploads or overrides changed: reload the library. */
   | { m: 'library-changed' };

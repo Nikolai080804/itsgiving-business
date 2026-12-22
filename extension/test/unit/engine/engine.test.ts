@@ -133,15 +133,6 @@ describe('speech', () => {
     expect(rig.commands).toHaveLength(4);
   });
 
-  it('listens again once the language pack is installed', async () => {
-    rig = await new Rig({ voice: true }, shipped).start();
-    rig.frame();
-    rig.engine.installLanguage();
-    rig.engine.receiveVoice({ b: 'voice-status', status: { state: 'installing' } });
-    rig.engine.receiveVoice({ b: 'voice-status', status: { state: 'off' } });
-    expect(rig.commands.slice(-2)).toMatchObject([{ b: 'install-language', lang: 'en-US' }, { b: 'listen' }]);
-  });
-
   it('shows the bingo card after a buzzword', async () => {
     rig = await new Rig({ voice: true, bingo: true }, pack()).start();
     rig.frame();

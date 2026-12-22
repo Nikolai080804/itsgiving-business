@@ -26,12 +26,13 @@ export function pickStatus(answers: (EngineStatus | null | undefined)[]): Engine
   return real.find((a) => a.video === 'live') ?? real[0] ?? null;
 }
 
-export function statusLine(o: { enabled: boolean; status: EngineStatus | null; activeSite: string | null }): Line {
+export function statusLine(o: { enabled: boolean; status: EngineStatus | null; activeSite: string | null; connected: boolean }): Line {
   if (!o.enabled) return { text: 'Switched off. Your camera is untouched.', tone: 'quiet' };
   const { status } = o;
   if (!status) {
-    // The engine starts with the camera. Whether the tab is older than the extension cannot be told from here.
-    if (o.activeSite) return { text: 'Turn on your camera. If it is on, reload the call tab to start.', tone: 'quiet' };
+    if (o.activeSite && !o.connected) return { text: `Reload this tab once, then it works in ${o.activeSite}.`, tone: 'problem' };
+    // The engine starts with the camera.
+    if (o.activeSite) return { text: `Turn on your camera in ${o.activeSite}.`, tone: 'quiet' };
     return { text: 'Open a call and turn on your camera.', tone: 'quiet' };
   }
   const where = siteName(status.host) ?? status.host;
@@ -44,16 +45,14 @@ export function statusLine(o: { enabled: boolean; status: EngineStatus | null; a
 export interface SpeechNote {
   text: string;
   tone: 'quiet' | 'problem';
-  action?: 'download';
 }
 
-/** `asked`: the user has pressed the download button. Chrome only accepts it shortly after a click into the call. */
-export function speechNote(settings: Pick<Settings, 'enabled' | 'voice'>, voice: EngineStatus['voice'] | null, asked = false): SpeechNote | null {
+/** The bridge fetches a missing pack at the next click into the call, because Chrome accepts it only then. */
+export function speechNote(settings: Pick<Settings, 'enabled' | 'voice'>, voice: EngineStatus['voice'] | null): SpeechNote | null {
   if (!settings.voice || !settings.enabled) return null;
   switch (voice?.state) {
     case 'needs-language-pack':
-      if (asked) return { text: 'The download has not started. Click into the call once, then try again.', tone: 'problem', action: 'download' };
-      return { text: 'Chrome needs a speech pack once. After that, speech runs on this computer.', tone: 'quiet', action: 'download' };
+      return { text: 'Click once anywhere in the call. Chrome then loads its speech pack for this site.', tone: 'problem' };
     case 'installing':
       return { text: 'Downloading the speech pack. This can take a minute.', tone: 'quiet' };
     case 'listening':

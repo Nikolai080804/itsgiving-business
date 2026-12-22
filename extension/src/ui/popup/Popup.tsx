@@ -11,7 +11,7 @@ const ASK_EVERY_MS = 300;
 
 /** Asks again as soon as the last answer is in, so a slow tab is not flooded. */
 function useCall(): CallView {
-  const [view, setView] = useState<CallView>({ status: null, activeSite: null });
+  const [view, setView] = useState<CallView>({ status: null, activeSite: null, connected: true });
   useEffect(() => {
     let timer = 0;
     let gone = false;

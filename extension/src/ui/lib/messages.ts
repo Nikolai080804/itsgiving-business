@@ -23,16 +23,19 @@ export interface CallView {
   status: EngineStatus | null;
   /** Meeting service in the tab in front, null when it is something else. */
   activeSite: string | null;
+  /** The tab in front was loaded after the extension, so a camera there comes through us. */
+  connected: boolean;
 }
 
 /** Only the first answer to a broadcast arrives, so the tab in front is asked by itself as well. */
 export async function lookAtCall(): Promise<CallView> {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  const [front, any] = await Promise.all([
+  const [front, any, here] = await Promise.all([
     tab?.id === undefined ? null : tellTab<EngineStatus>(tab.id, { m: 'status?' }),
     tell<EngineStatus>({ m: 'status?' }),
+    tab?.id === undefined ? null : tellTab<boolean>(tab.id, { m: 'here?' }),
   ]);
-  // The address is only readable on sites we may run on.
+  // Readable because a click on our button grants a look at this tab.
   const host = tab?.url ? new URL(tab.url).hostname : '';
-  return { status: pickStatus([front, any]), activeSite: siteName(host) };
+  return { status: pickStatus([front, any]), activeSite: siteName(host), connected: here === true };
 }

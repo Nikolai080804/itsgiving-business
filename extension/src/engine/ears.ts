@@ -74,16 +74,8 @@ export class Ears {
     this.#sync();
   }
 
-  installLanguage(): void {
-    this.#send?.({ b: 'install-language', lang: this.#settings.voiceLang });
-  }
-
   setStatus(status: VoiceStatus): void {
-    const installed = this.status.state === 'installing' && status.state === 'off';
     this.status = status;
-    if (!installed) return;
-    this.#lastCommand = '';
-    this.#sync();
   }
 
   /** Returns the card when a word on it was said. */

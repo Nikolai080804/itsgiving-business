@@ -16,7 +16,7 @@ const status = (change: Partial<EngineStatus> = {}): EngineStatus => ({
   error: null,
   ...change,
 });
-const line = (s: EngineStatus | null, activeSite: string | null = null) => statusLine({ enabled: true, status: s, activeSite });
+const line = (s: EngineStatus | null, activeSite: string | null = null, connected = true) => statusLine({ enabled: true, status: s, activeSite, connected });
 
 describe('status line', () => {
   it('names the place while live', () => {
@@ -26,13 +26,14 @@ describe('status line', () => {
 
   it('says what to do next when nothing runs', () => {
     expect(line(null).text).toBe('Open a call and turn on your camera.');
-    expect(line(null, 'Google Meet').text).toMatch(/reload the call tab to start/);
+    expect(line(null, 'Google Meet').text).toBe('Turn on your camera in Google Meet.');
+    expect(line(null, 'Google Meet', false).text).toBe('Reload this tab once, then it works in Google Meet.');
     expect(line(status({ video: 'waiting' })).text).toBe('Turn on your camera in Google Meet.');
   });
 
   it('reports failed detection, but not over the master switch', () => {
     expect(line(status({ detector: 'failed' }))).toMatchObject({ tone: 'problem' });
-    expect(statusLine({ enabled: false, status: status({ detector: 'failed' }), activeSite: null }).tone).toBe('quiet');
+    expect(statusLine({ enabled: false, status: status({ detector: 'failed' }), activeSite: null, connected: true }).tone).toBe('quiet');
   });
 
   it('prefers the tab with a running camera', () => {
@@ -61,11 +62,10 @@ describe('meeting services', () => {
 describe('speech and sound notes', () => {
   const on = { enabled: true, voice: true };
 
-  it('offers the download only when a pack is missing', () => {
-    expect(speechNote(on, { state: 'needs-language-pack' })).toMatchObject({ action: 'download' });
+  it('says what to do when the speech pack is missing', () => {
+    expect(speechNote(on, { state: 'needs-language-pack' })?.text).toMatch(/^Click once anywhere in the call/);
     expect(speechNote(on, { state: 'listening', where: 'device' })?.text).toBe('Listening on this computer.');
     expect(speechNote(on, { state: 'listening', where: 'cloud' })?.text).toBe('Listening through Google.');
-    expect(speechNote(on, { state: 'needs-language-pack' }, true)?.text).toMatch(/Click into the call once/);
     expect(speechNote({ ...on, voice: false }, { state: 'needs-language-pack' })).toBeNull();
   });
 

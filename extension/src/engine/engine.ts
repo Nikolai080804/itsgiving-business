@@ -145,10 +145,6 @@ export class Engine {
     this.#ears.connect(send);
   }
 
-  installLanguage(): void {
-    this.#ears.installLanguage();
-  }
-
   // ---- what popup, studio and shortcuts can do ----
 
   /** Shows a reaction now, also one that is switched off. */

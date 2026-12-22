@@ -63,9 +63,6 @@ chrome.runtime.onMessage.addListener((message: RuntimeMessage, _sender, respond)
     case 'clear':
       engine.clear();
       break;
-    case 'install-language':
-      engine.installLanguage();
-      break;
     case 'library-changed':
       void engine.refresh('library');
       break;
