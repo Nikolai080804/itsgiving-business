@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { Button, IconButton, Switch } from '../../components/controls.tsx';
 import { PageHead, type PageProps } from '../page.tsx';
 import { CameraView } from './CameraView.tsx';
+import { CheckOverlay, useGestureCheck } from './CheckGestures.tsx';
 import type { Format } from './crop.ts';
 import { GestureList } from './GestureList.tsx';
 import { LearnOverlay, useLearnFace } from './LearnFace.tsx';
@@ -21,6 +22,8 @@ export function StagePage({ settings, library }: PageProps) {
   const [recording, setRecording] = useState(false);
   const [tried, setTried] = useState(triedBefore);
   const learning = useLearnFace(stage);
+  const checking = useGestureCheck(stage, library, settings);
+  const busy = learning.step.name !== 'idle' || checking.check !== null;
   const { stop, engine, status } = stage;
   const held = status?.gesture ?? null;
   const done = held && held.progress >= 1 ? held.id : null;
@@ -51,6 +54,7 @@ export function StagePage({ settings, library }: PageProps) {
             text="The picture stays on this computer. The camera goes off when you leave this page."
           >
             <LearnOverlay learning={learning} />
+            <CheckOverlay checking={checking} />
           </CameraView>
           <div class="stage-bar">
             <RecordBar stage={stage} format={format} onFormat={setFormat} onRecording={setRecording} />
@@ -67,13 +71,19 @@ export function StagePage({ settings, library }: PageProps) {
             </span>
           </div>
           <div class="learn-row">
-            <Button icon="face" disabled={!learning.ready || learning.step.name !== 'idle'} onClick={learning.start}>
+            <Button icon="check" disabled={!checking.ready || busy} onClick={() => checking.start()}>
+              Check my gestures
+            </Button>
+            <p class="os-notiz">Asks for {checking.count} gestures, one by one, and shows which ones your camera catches.</p>
+          </div>
+          <div class="learn-row">
+            <Button icon="face" disabled={!learning.ready || busy} onClick={learning.start}>
               Learn my face
             </Button>
             <p class="os-notiz">
               {learning.made
                 ? `Learned on ${new Date(learning.made).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}. Do it again when faces fire by mistake.`
-                : 'Takes 7 seconds. Side eye and fake smile are read against your resting face.'}
+                : 'Takes 7 seconds. Side eye and laughing are read against your resting face.'}
             </p>
           </div>
           <ShowMeme library={library} onShow={engine && engine.fire} />

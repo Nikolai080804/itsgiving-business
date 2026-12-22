@@ -4,13 +4,15 @@ import type { FireAnswer, RuntimeMessage } from '../../shared/protocol.ts';
 import { Icon } from '../components/Icon.tsx';
 import { IconButton } from '../components/controls.tsx';
 import { MemeThumb } from '../components/MemeThumb.tsx';
-import { howToFire, matches } from '../lib/describe.ts';
+import { cue, howToFire, matches } from '../lib/describe.ts';
 import { useLibrary } from '../lib/library.ts';
 import { tell } from '../lib/messages.ts';
 
 const HINT = 'Click a meme to show it now';
 const NOT_LIVE = 'Memes show up once your camera is on in a call';
 const OFF = 'Turn the extension on to show memes';
+/** With fewer memes than this nobody has to search. */
+const SEARCH_FROM = 19;
 const OTHER_TAB = 'Switch to the call tab, then click again.';
 
 /**
@@ -44,11 +46,15 @@ export function Board({ on, live }: { on: boolean; live: boolean }) {
   return (
     <section class="board" aria-label="Memes">
       <div class="board-bar">
-        <label class="search">
-          <span class="unseen">Search memes</span>
-          <Icon name="search" size={16} />
-          <input type="search" class="os-feld" placeholder="Search memes" value={search} onInput={(e) => setSearch(e.currentTarget.value)} />
-        </label>
+        {all.length < SEARCH_FROM ? (
+          <h2 class="board-title">Memes</h2>
+        ) : (
+          <label class="search">
+            <span class="unseen">Search memes</span>
+            <Icon name="search" size={16} />
+            <input type="search" class="os-feld" placeholder="Search memes" value={search} onInput={(e) => setSearch(e.currentTarget.value)} />
+          </label>
+        )}
         <IconButton icon="shuffle" label="Random meme" disabled={!live} onClick={() => void show({ m: 'random' }, 'A random meme is on screen')} />
         <IconButton
           icon="clear"
@@ -73,6 +79,7 @@ export function Board({ on, live }: { on: boolean; live: boolean }) {
               onBlur={() => setLooking(null)}
             >
               <MemeThumb reaction={reaction} />
+              <span class="board-cue">{cue(reaction)}</span>
             </button>
           </li>
         ))}

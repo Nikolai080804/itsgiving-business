@@ -2,13 +2,13 @@ import { difference, expect, test } from './call.ts';
 
 /** Memes come only on request here, so the pose in the photo does not get in the way. */
 const QUIET = { gestures: false };
-const FIRE = { m: 'fire', reactionId: 'merkel-rhombus' };
+const FIRE = { m: 'fire', reactionId: 'michael-scott' };
 
 test('a pose in front of the camera puts its meme into the call, once', async ({ call }) => {
   await call.do('camOn');
   await expect.poll(async () => (await call.hook()).engine).toBe('ready');
   const plain = await call.thumb('remote');
-  await expect.poll(call.active, { timeout: 60_000 }).toBe('merkel-rhombus');
+  await expect.poll(call.active, { timeout: 60_000 }).toBe('michael-scott');
   await call.page.waitForTimeout(700);
   await call.page.screenshot({ path: 'test-results/gesture.png' });
   expect(difference(plain, await call.thumb('remote'))).toBeGreaterThan(5);
@@ -30,7 +30,7 @@ test.describe('on request', () => {
     await call.join();
     for (let round = 0; round < 2; round++) {
       await call.tell(FIRE);
-      await expect.poll(call.active).toBe('merkel-rhombus');
+      await expect.poll(call.active).toBe('michael-scott');
       await call.do('camOff');
       await expect.poll(async () => (await call.hook()).liveCameras).toBe(0);
       await call.do('camOn');
@@ -63,7 +63,7 @@ test.describe('on request', () => {
     await call.join();
     const plain = await call.thumb('remote');
     await call.tell(FIRE);
-    await expect.poll(call.active).toBe('merkel-rhombus');
+    await expect.poll(call.active).toBe('michael-scott');
     await call.page.evaluate(() => document.getElementById('igb-engine')!.remove());
     await expect.poll(call.active).toBeNull();
     await call.page.waitForTimeout(800);
@@ -84,7 +84,7 @@ test.describe('on request', () => {
       await call.page.waitForTimeout(1500);
       const before = { remote: await call.thumb('remote'), local: await call.thumb('local'), other: await call.thumb('other') };
       await call.tell(FIRE);
-      await expect.poll(call.active).toBe('merkel-rhombus');
+      await expect.poll(call.active).toBe('michael-scott');
       await call.page.waitForTimeout(900);
       await call.page.screenshot({ path: `test-results/meet-${effect}-${direct}.png` });
       expect(difference(before.remote, await call.thumb('remote'))).toBeGreaterThan(5);

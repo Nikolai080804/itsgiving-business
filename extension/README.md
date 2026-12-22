@@ -1,7 +1,7 @@
-# it's giving business
+# This could've been a meme
 
 A Chrome extension that puts business memes into your own picture in a video call. You trigger them with a
-gesture, a face, or a sentence like "What would Christian Lindner say right now?". Built on the idea and the
+gesture, a look to the side, or a sentence like "What would Gordon Gekko say?". Built on the idea and the
 gesture logic of [gazijarin/itsgiving](https://github.com/gazijarin/itsgiving).
 
 Everything runs on your computer. The extension makes no network requests of its own. Its content security
@@ -22,7 +22,7 @@ npm run build        # writes dist/
 Open `chrome://extensions`, switch on developer mode, choose "Load unpacked" and pick `extension/dist`.
 Chrome 139 is the oldest version that works. Tabs that were already open need one reload.
 
-Most famous memes belong to somebody, so their pictures are not in this repository. `pack/reactions.json`
+The famous memes belong to somebody, so their pictures are not in this repository. `pack/reactions.json`
 lists them with owner and source. A picture you put into `local/memes/` under the name given there is
 included the next time you build. Everything else works without them. `npm run zip` always leaves them out.
 
@@ -57,16 +57,20 @@ npm run typecheck
 npm test                                # rules, engine, interface
 npm run e2e                             # Chromium, fake camera, a page with Meet's security headers, WebRTC loopback
 node test/speech/record.mjs Daniel Rishi # macOS: Chrome's recogniser listens to computer voices, writes test data
-node test/bench/extract.mjs talking     # what the detector sees in your own videos in local/bench/talking
-node test/bench/judge.mjs               # false alarms per minute in them, and which photos of poses are recognised
+node test/bench/extract.mjs talking     # what the detector sees in your own videos in local/bench/talking (also: films, poses)
+node test/bench/judge.mjs               # false alarms per minute in them, and which photos and clips of poses are recognised
 ```
 
 `npm test` plays back what Chrome really heard, so changes to the speech rules are measured against that.
 
+The studio has a "Check my gestures" button that asks for every gesture once and can save a report: positions of
+hands, body and 17 points of the face as numbers. Put it into `local/bench/checks` and `judge.mjs` runs today's
+rules on it, so a missed gesture can be fixed without asking the person to hold it again.
+
 ## Adding to the pack
 
 - A meme: entry in `pack/reactions.json`, picture in `pack/media/` if its licence allows sharing it, otherwise in `local/memes/`.
-- A person: entry in `pack/people.json`. Every quote needs a page somebody has opened (`sourceUrl`). Translations carry the original.
+- A film character: entry in `pack/characters.json`. Every quote needs a page somebody has opened (`sourceUrl`).
 - A sound: file in `pack/sounds/`, entry in `pack/sounds.json`.
 - Then `npm run credits` and `npm test`.
 

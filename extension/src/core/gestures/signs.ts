@@ -51,11 +51,25 @@ export const thumbUpRoughly = (h: HandView): number => all(
   atLeast(up(h.thumbDir), 0.7, 0.3), atLeast(h.thumbOut, 0.2, 0.5), atLeast(thumbBeyond(h, 1), 0.2, 0.3), atMost(openHand(h, 1), 0.2, 0.5),
 );
 
+const othersFolded = ({ folded: f }: NonNullable<HandView['space']>): number => Math.min(f.middle, f.ring, f.pinky);
+
+/**
+ * A pistol that aims at the camera. Its barrel is foreshortened so much that it is hardly longer than the
+ * folded fingers, but it is not folded, and the thumb stands up. In a thumbs up the index finger is folded too.
+ * Only good enough when both hands do it.
+ */
+export function pistolRoughly(h: HandView): number {
+  if (!h.space) return -1;
+  return all(
+    atMost(h.space.folded.index, 0.35, 0.3), atLeast(othersFolded(h.space), 0.6, 0.3), atMost(h.space.aim.z, 0.55, 0.2),
+    atLeast(up(h.thumbDir), 0.65, 0.2), h.thumbOut,
+  );
+}
+
 /** One stretched index finger, wherever it points. */
 export function indexAlone(h: HandView): number {
   // In an OK sign the index finger bends toward the camera while the other three stand up.
-  const othersDown = atMost(Math.min(h.out.middle, h.out.ring, h.out.pinky), 0.2, 0.6);
-  if (h.space) return all(atLeast(h.space.lead, 0.38, 0.25), atLeast(h.space.reach, 0.28, 0.2), othersDown);
+  if (h.space) return all(atLeast(h.space.lead, 0.38, 0.25), atLeast(h.space.reach, 0.28, 0.2), atLeast(othersFolded(h.space), 0.2, 0.4));
   return all(h.out.index, folded(h, 'middle', 'ring', 'pinky'));
 }
 

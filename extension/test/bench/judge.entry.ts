@@ -1,11 +1,13 @@
 /** Reads what extract.mjs wrote and says which gestures fire. Runs in Node, in seconds. */
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Arming } from '../../src/core/arming.ts';
 import { Baseline, BaselineCollector } from '../../src/core/baseline.ts';
 import { GestureReader } from '../../src/core/gestures/classify.ts';
 import { usedGestures } from './pack-gestures.ts';
 import { headFromBody, headFromFace } from '../../src/core/gestures/head.ts';
+import { fromSmall } from '../../src/core/recording.ts';
+import type { Report } from '../../src/ui/studio/stage/check.ts';
 import type { Pt, RawFace, RawFrame, Sensitivity } from '../../src/core/types.ts';
 
 const FRAMES = join(process.argv[2]!, 'frames');
@@ -109,6 +111,43 @@ for (const file of list('poses')) {
   line(folder, right, photos.length, others);
 }
 
+/**
+ * Nobody puts up photos of people who laugh next to a raised glass. So the real hands of people who drink are
+ * moved beside a real laughing face. Real open hands in the same place show what else would fire.
+ */
+const laughing = list('poses').flatMap((file) => Object.values(read<Record<string, RawFrame[]>>('poses', file))).flatMap((frames) => frames.at(-1)!)
+  .find((one) => one.face && Math.min(one.face.shapes.mouthSmileLeft ?? 0, one.face.shapes.mouthSmileRight ?? 0) > 0.7 && (one.face.shapes.jawOpen ?? 0) > 0.1);
+if (laughing) {
+  console.log('\nGLASS: real hands moved beside a laughing face, normal');
+  const head = headFromFace(laughing.face!, Baseline.from(null));
+  for (const [title, folders, wanted] of [['around a glass', ['drinking', 'cheers'], 'cheers'], ['doing something else', ['stop_palm', 'arms_up', 'jaw_drop', 'shrug', 'none', 'thumb_up', 'two_thumbs_up', 'thumb_down', 'prayer'], null]] as const) {
+    const others: string[] = [];
+    let [right, count] = [0, 0];
+    for (const folder of folders) {
+      if (!list('poses').includes(`${folder}.json`)) continue;
+      for (const [photo, frames] of Object.entries(read<Record<string, RawFrame[]>>('poses', `${folder}.json`))) {
+        const source = frames.at(-1)!;
+        const from = source.face && headFromFace(source.face, Baseline.from(null));
+        if (!from) continue;
+        for (const hand of source.hands) {
+          const palm = { x: (hand.pts[0]!.x + hand.pts[9]!.x) / 2, y: (hand.pts[0]!.y + hand.pts[9]!.y) / 2 };
+          // The fingertips just beside the cheek, so that the glass does not cover the face.
+          const side = palm.x < from.eyes.x ? -1 : 1;
+          const inward = Math.max(0, ...[4, 8, 12, 16, 20].map((tip) => ((palm.x - hand.pts[tip]!.x) * side) / from.w));
+          const to = { x: head.eyes.x + side * (0.65 + inward) * head.w, y: head.eyes.y + 0.65 * head.w };
+          const pts = hand.pts.map((p) => ({ x: to.x + ((p.x - palm.x) * head.w) / from.w, y: to.y + ((p.y - palm.y) * head.w) / from.w }));
+          const { hits } = run(Array.from({ length: 28 }, (_, i) => ({ ...laughing, ts: i * 71, body: null, hands: [{ ...hand, pts }] })), 'normal');
+          const got = hits[0]?.id ?? null;
+          count += 1;
+          if (wanted ? got === wanted : got !== 'cheers') right += 1;
+          else others.push(`${folder}/${photo.replace('.jpg', '')}:${got ?? '-'}`);
+        }
+      }
+    }
+    console.log(`  ${title.padEnd(22)} ${right}/${count}  ${others.join('  ')}`);
+  }
+}
+
 console.log('\nFILMS: seconds at which something fires, normal');
 for (const file of list('films')) {
   const folder = file.replace('.json', '');
@@ -116,5 +155,20 @@ for (const file of list('films')) {
     const { hits } = run(frames, 'normal');
     const seconds = (frames.at(-1)!.ts - frames[0]!.ts) / 1000;
     console.log(`  ${(expected(folder) ? '' : 'not ') + folder} `.padEnd(24), `${film.slice(0, 24)} ${seconds.toFixed(0)} s:  ${hits.map((one) => `${one.id}@${one.at.toFixed(1)}`).join(' ') || '-'}`);
+  }
+}
+
+// Reports of the gesture check in the studio, put into local/bench/checks by hand.
+const CHECKS = join(process.argv[2]!, 'checks');
+const checks = existsSync(CHECKS) ? readdirSync(CHECKS).filter((one) => one.endsWith('.json')) : [];
+if (checks.length) console.log('\nCHECKS: what the studio said then, and what these rules say to the same looks');
+for (const file of checks) {
+  const report = JSON.parse(readFileSync(join(CHECKS, file), 'utf8')) as Report;
+  console.log(`  ${file}, version ${report.version}`);
+  for (const { gesture, outcome, instead, frames } of report.results) {
+    if (!frames.length) continue;
+    const { hits, near } = run(frames.map(fromSmall), 'normal');
+    const today = hits.map((one) => `${one.id}@${one.at.toFixed(1)}`).join(' ') || `- (${near})`;
+    console.log(`    ${gesture.padEnd(16)} then ${outcome}${instead.length ? `, read ${instead.join(' ')}` : ''}  now ${today}`);
   }
 }

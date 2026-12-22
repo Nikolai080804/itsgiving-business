@@ -1,6 +1,6 @@
 /** Camera plus engine for as long as a page needs them. The camera goes off with the page. */
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
-import type { RawFace } from '../../../core/types.ts';
+import type { RawFrame } from '../../../core/types.ts';
 import type { EngineStatus } from '../../../shared/protocol.ts';
 import { StageAudio } from './audio.ts';
 import type { Format } from './crop.ts';
@@ -46,8 +46,8 @@ export interface Stage {
   numbers: Numbers;
   start: () => Promise<void>;
   stop: () => void;
-  /** Gets every face the detector sees. One listener at a time. */
-  watchFace: (listener: ((face: RawFace | null) => void) | null) => void;
+  /** Gets everything the detector sees. One listener at a time. */
+  watch: (listener: ((frame: RawFrame) => void) | null) => void;
 }
 
 export function useStage(format: Format = '16:9'): Stage {
@@ -57,7 +57,7 @@ export function useStage(format: Format = '16:9'): Stage {
   const [numbers, setNumbers] = useState<Numbers>({});
   const audio = useRef<StageAudio>();
   audio.current ??= new StageAudio();
-  const faceListener = useRef<((face: RawFace | null) => void) | null>(null);
+  const listening = useRef<((frame: RawFrame) => void) | null>(null);
   const latest = useRef<Numbers>({});
   const now = useRef<Running | null>(null);
   /** Goes up with every start and stop, so a camera that opens too late is closed again. */
@@ -87,9 +87,9 @@ export function useStage(format: Format = '16:9'): Stage {
       const engine = new LocalEngine({
         onSound: (sound) => audio.current!.play(sound),
         onSilence: () => audio.current!.silence(),
-        onLook: (face, seen) => {
+        onLook: (frame, seen) => {
           latest.current = seen;
-          faceListener.current?.(face);
+          listening.current?.(frame);
         },
       });
       const video = engine.run(cutCamera(device, () => wanted.current));
@@ -125,8 +125,8 @@ export function useStage(format: Format = '16:9'): Stage {
     };
   }, [stop]);
 
-  const watchFace = useCallback((listener: ((face: RawFace | null) => void) | null) => {
-    faceListener.current = listener;
+  const watch = useCallback((listener: ((frame: RawFrame) => void) | null) => {
+    listening.current = listener;
   }, []);
 
   return {
@@ -138,6 +138,6 @@ export function useStage(format: Format = '16:9'): Stage {
     numbers,
     start,
     stop,
-    watchFace,
+    watch,
   };
 }

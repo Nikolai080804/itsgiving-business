@@ -9,7 +9,7 @@ import '../../../engine/quiet.ts'; // must stay first
 import { Baseline } from '../../../core/baseline.ts';
 import { anchorsOf } from '../../../core/geometry.ts';
 import { GestureReader } from '../../../core/gestures/classify.ts';
-import type { RawFace, RawFrame } from '../../../core/types.ts';
+import type { RawFrame } from '../../../core/types.ts';
 import { browserCodec } from '../../../engine/decode.ts';
 import { MediaPipeDetector } from '../../../engine/detector.ts';
 import { createRenderer } from '../../../engine/draw/renderer.ts';
@@ -32,8 +32,8 @@ export type Numbers = Record<string, number | boolean | string>;
 export interface LocalEngineEvents {
   onSound(sound: StageSound): void;
   onSilence(): void;
-  /** Every look at the camera: the face for learning it, the numbers for tuning. */
-  onLook(face: RawFace | null, numbers: Numbers): void;
+  /** Every look at the camera: what was seen, for learning the face and checking gestures, and the numbers for tuning. */
+  onLook(frame: RawFrame, numbers: Numbers): void;
 }
 
 class WatchedReader extends GestureReader {
@@ -43,7 +43,7 @@ class WatchedReader extends GestureReader {
 
   override read(frame: RawFrame) {
     const reading = super.read(frame);
-    this.onLook(frame.face, reading.debug);
+    this.onLook(frame, reading.debug);
     return reading;
   }
 }

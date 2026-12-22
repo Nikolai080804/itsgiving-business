@@ -58,6 +58,8 @@ export interface SpaceView {
   reach: number;
   /** Per finger: folded into the palm. */
   folded: Record<Finger, number>;
+  /** How far the fingertips and the thumb tip stand in front of the palm, in palm lengths. Around a glass both do. */
+  cup: { fingers: number; thumb: number };
 }
 
 /** In pixels, sturdy against a hand tipped toward the camera. */
@@ -108,12 +110,18 @@ function inSpace(p: Pt3[] | undefined): SpaceView | null {
     const [, joint, , tip] = JOINTS[name];
     return atMost(apart(at(0), at(tip)) / (apart(at(0), at(joint)) || 1e-6), 1.04, 0.15);
   };
+  const [a, b] = [5, 17].map((i) => ({ x: at(i).x - at(0).x, y: at(i).y - at(0).y, z: at(i).z - at(0).z })) as [Pt3, Pt3];
+  const normal = { x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x };
+  const size = Math.hypot(normal.x, normal.y, normal.z) || 1e-6;
+  const front = (i: number) => ((at(i).x - at(0).x) * normal.x + (at(i).y - at(0).y) * normal.y + (at(i).z - at(0).z) * normal.z) / size / palm;
+  const fingers = (front(8) + front(12) + front(16) + front(20)) / 4;
   return {
     aim,
     lead: (along(8) - Math.max(along(12), along(16), along(20))) / palm,
     leadPair: (Math.min(along(8), along(12)) - Math.max(along(16), along(20))) / palm,
     reach: reach / palm,
     folded: Object.fromEntries(FINGERS.map((name) => [name, foldedIn(name)])) as Record<Finger, number>,
+    cup: { fingers: Math.abs(fingers), thumb: front(4) * Math.sign(fingers) },
   };
 }
 

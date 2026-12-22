@@ -7,7 +7,7 @@ import { all, any, atLeast, atMost, holds } from './fit.ts';
 import { openHand, out, pointing, still, up, type HandView } from './hand.ts';
 import type { Head } from './head.ts';
 import type { Scene } from './measure.ts';
-import { atCamera, barrelOfTwo, indexAlone, palmOut, thumbSign, thumbUpRoughly } from './signs.ts';
+import { atCamera, barrelOfTwo, indexAlone, palmOut, pistolRoughly, thumbSign, thumbUpRoughly } from './signs.ts';
 
 const NO = -1;
 const pairOf = (s: Scene): [HandView, HandView] | null => (s.hands.length >= 2 ? [s.hands[0]!, s.hands[1]!] : null);
@@ -132,7 +132,11 @@ export function armsUp(s: Scene, head: Head): number {
   const pair = pairOf(s);
   if (pair) {
     const [left, right] = leftToRight(pair);
-    return all(raised(left.palm, -1, head), raised(right.palm, 1, head), both(pair, (h) => atLeast(up(h.dir), 0.1, 0.5)));
+    const upright = both(pair, (h) => atLeast(up(h.dir), 0.1, 0.5));
+    // "Yes!": fists or open hands next to a face that cheers do not have to be that high.
+    const cheering = s.face ? all(atLeast(s.face.smile, 0.45, 0.25), atLeast(s.face.jaw, 0.22, 0.15)) : NO;
+    const beside = (at: Pt, sign: number) => all(atMost(at.y, head.at.chin.y + 0.1, 0.35), atLeast(at.x * sign, 1.1, 0.3));
+    return all(upright, any(all(raised(left.palm, -1, head), raised(right.palm, 1, head)), all(cheering, beside(left.palm, -1), beside(right.palm, 1))));
   }
   // High hands leave the picture. The arms below them are still there.
   if (!s.body) return NO;
@@ -165,18 +169,21 @@ export function fingerGuns(s: Scene, head: Head): number {
   // One finger that goes straight up makes a point, two of them count something.
   const gun = (h: HandView) => any(all(indexAlone(h), any(atMost(up(pointing(h, 'index')), 0.8, 0.12), atLeast(atCamera(h), 0.55, 0.3))), barrelOfTwo(h));
   const pair = pairOf(s);
-  let two = NO;
+  let [two, rough] = [NO, NO];
   if (pair) {
     const [clear, weak] = [gun(pair[0]), gun(pair[1])].sort((a, b) => b - a) as [number, number];
     // Pointing at the camera, a hand hides its own finger. Then one clear barrel is enough.
     const [left, right] = leftToRight(pair);
     // Two fingers that point at each other point at the person: "me?"
-    const notAtSelf = any(atLeast(right.p[8]!.x - left.p[8]!.x, 0.5 * (right.palm.x - left.palm.x), 0.5), atLeast(Math.min(atCamera(left), atCamera(right)), 0.6, 0.3));
+    const notAtSelf = any(atLeast(right.p[8]!.x - left.p[8]!.x, 0.5 * (right.palm.x - left.palm.x), 0.5), atLeast(Math.max(atCamera(left), atCamera(right)), 0.6, 0.3));
     const bothAtCamera = atLeast(Math.min(atCamera(pair[0]), atCamera(pair[1])), 0.55, 0.3);
-    two = all(clear, any(weak + 0.1, all(bothAtCamera, both(pair, (h) => -openHand(h, 4)))), both(pair, high), any(bothAtCamera, atLeast(Math.min(left.thumbOut, right.thumbOut), -0.1, 0.5)), atLeast(dist(pair[0].palm, pair[1].palm), 0.8, 0.4), notAtSelf);
+    const place = all(both(pair, high), atLeast(dist(pair[0].palm, pair[1].palm), 0.8, 0.4), notAtSelf);
+    const thumbs = any(bothAtCamera, atLeast(Math.min(left.thumbOut, right.thumbOut), -0.1, 0.5));
+    two = all(clear, any(weak + 0.1, all(bothAtCamera, both(pair, (h) => -openHand(h, 4)))), thumbs, place);
+    rough = all(both(pair, pistolRoughly), place, atMost(Math.abs(left.palm.y - right.palm.y), 1.1, 0.4));
   }
   // One pistol with two fingers and the thumb out. With one finger it is somebody who points.
-  return any(two, ...s.hands.map((h) => all(barrelOfTwo(h), atLeast(h.thumbOut, 0.2, 0.5), high(h),
+  return any(two, rough, ...s.hands.map((h) => all(barrelOfTwo(h), atLeast(h.thumbOut, 0.2, 0.5), high(h),
     // Next to the head the hand holds headphones, glasses or hair.
     atLeast(dist(h.palmF, { x: 0, y: 0.2 }), 1.25, 0.4))));
 }

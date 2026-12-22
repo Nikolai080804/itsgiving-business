@@ -31,8 +31,8 @@ test('an engine frame that the site clears away comes back', async ({ call }) =>
   await call.join();
   await call.page.evaluate(() => document.getElementById('igb-engine')!.remove());
   await expect.poll(async () => (await call.tell<EngineStatus | undefined>({ m: 'status?' }))?.detector, { timeout: 60_000 }).toBe('ready');
-  await call.tell({ m: 'fire', reactionId: 'money-rain' });
-  await expect.poll(call.active).toBe('money-rain');
+  await call.tell({ m: 'fire', reactionId: 'party' });
+  await expect.poll(call.active).toBe('party');
 });
 
 test('an engine frame that has crashed is replaced, and the call goes on meanwhile', async ({ call }) => {
@@ -50,6 +50,6 @@ test('an engine frame that has crashed is replaced, and the call goes on meanwhi
   expect((await hook()).frames - frames).toBeGreaterThan(10);
   // Until the new frame is up nobody is there to answer, which is an error for the sender.
   await expect.poll(async () => (await call.tell<EngineStatus | undefined>({ m: 'status?' }).catch(() => undefined))?.detector, { timeout: 80_000 }).toBe('ready');
-  await call.tell({ m: 'fire', reactionId: 'money-rain' });
-  await expect.poll(async () => (await hook()).active).toBe('money-rain');
+  await call.tell({ m: 'fire', reactionId: 'party' });
+  await expect.poll(async () => (await hook()).active).toBe('party');
 });

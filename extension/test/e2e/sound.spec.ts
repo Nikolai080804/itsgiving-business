@@ -2,7 +2,7 @@ import { expect, test, type Call } from './call.ts';
 
 /** Loudest moment at the other side within the time. */
 const loudest = (call: Call, ms: number) => call.do<number>('loudest', ms);
-const FIRE = { m: 'fire', reactionId: 'money-rain' };
+const FIRE = { m: 'fire', reactionId: 'party' };
 
 test.describe('sounds on', () => {
   test.use({ start: { gestures: false, sounds: true, monitor: false } });

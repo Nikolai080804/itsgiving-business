@@ -1,7 +1,7 @@
 /** What a site or the computer may do to camera and mic in the middle of a call. */
 import { expect, test, type Call } from './call.ts';
 
-const FIRE = { m: 'fire', reactionId: 'money-rain' };
+const FIRE = { m: 'fire', reactionId: 'party' };
 
 interface Info {
   label: string;

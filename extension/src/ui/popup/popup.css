@@ -26,10 +26,12 @@ html, body { width: 360px; height: 600px; overflow: hidden; }
 .search { position: relative; flex: 1; }
 .search .icon { position: absolute; left: 10px; top: 10px; color: var(--os-tinte-3); }
 .search .os-feld { height: 36px; padding-left: 32px; font-size: 14px; }
-.board-grid { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-content: start; gap: 6px; padding: 6px var(--os-4); }
+.board-grid { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: start; gap: 8px; padding: 6px var(--os-4); }
 .board-grid button { display: block; width: 100%; padding: 0; border: 1px solid var(--os-linie); border-radius: var(--os-radius-marke); background: none; cursor: pointer; overflow: hidden; transition: border-color var(--os-dauer-aus) var(--ease-standard); }
 .board-grid button:hover, .board-grid button:focus-visible { border-color: var(--os-akzent); transition-duration: var(--os-dauer-an); }
 .board-grid button[data-off='true'] { opacity: 0.4; }
+.board-title { flex: 1; align-self: center; font-size: 14px; font-weight: 600; }
+.board-cue { display: block; padding: 3px 6px 4px; font-size: 12px; line-height: 16px; letter-spacing: 0; color: var(--os-tinte-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .board-empty { grid-column: 1 / -1; padding: var(--os-5) 0; text-align: center; font-size: 14px; color: var(--os-tinte-3); }
 .board-line { flex: none; margin: var(--os-1) var(--os-4); height: 34px; line-height: 17px; font-size: 13px; letter-spacing: 0; color: var(--os-tinte-3); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .board-line strong { font-weight: 600; color: var(--os-tinte); }

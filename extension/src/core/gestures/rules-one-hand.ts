@@ -45,10 +45,10 @@ export function point(s: Scene, head: Head): number {
     const fit = all(
       indexAlone(h),
       // A finger that goes up is a remark, one that goes down points at the desk.
-      any(atLeast(atCamera(h), 0.62, 0.25), all(atLeast(aside(h), 0.8, 0.2), atMost(Math.abs(up(pointing(h, 'index'))), 0.55, 0.2))),
+      any(atLeast(atCamera(h), 0.5, 0.25), all(atLeast(aside(h), 0.8, 0.2), atMost(Math.abs(up(pointing(h, 'index'))), 0.55, 0.2))),
       atMost(h.palm.y, head.at.chin.y + 1.5, 0.4), awayFromFace(h, 0.75), still(h, 0.8),
-      // A finger on the lips asks for silence.
-      atLeast(dist(h.f[8]!, head.at.mouth), 0.5, 0.3),
+      // A finger on the lips asks for silence. It goes up, not toward the camera.
+      any(atLeast(dist(h.f[8]!, head.at.mouth), 0.5, 0.3), all(atLeast(dist(h.f[8]!, head.at.mouth), 0.32, 0.12), atLeast(atCamera(h), 0.5, 0.2))),
       // Two fingers are pistols, or they point at the person.
       ...s.hands.map((other) => (other === h ? 1 : -indexAlone(other))),
     );
@@ -77,11 +77,26 @@ export function fistOnChest(s: Scene, head: Head): number {
   ));
 }
 
+/** Fingers and thumb around a glass or a mug. */
+function grip(h: HandView): number {
+  // Without depth: neither stretched nor closed.
+  if (!h.space) return all(atMost(openHand(h, 2), 0.35, 0.5), atMost(fist(h), 0.6, 0.5));
+  // In the picture a hand around a glass often looks open. In space all tips stand in front of the palm: the
+  // fingers by 0.45 palm lengths and more in 10 of 11 real hands, by 0.4 at most in open ones.
+  const { cup, folded: f } = h.space;
+  return all(atLeast(cup.fingers, 0.44, 0.1), atLeast(cup.thumb, 0.27, 0.12), atMost(Math.min(...Object.values(f)), 0.7, 0.3));
+}
+
 /** Leo with the glass: something is held up next to the face, and the face laughs. */
 export function cheers(s: Scene, head: Head): number {
   const { face } = s;
   if (!face) return -1;
-  const laughs = any(atLeast(face.smile, 0.5, 0.25), all(atLeast(face.smile, 0.35, 0.2), atLeast(face.jaw, 0.2, 0.2)));
+  // Laughing opens the mouth. People who smile and touch their headset keep it nearly closed.
+  const laughs = all(atLeast(face.jaw, 0.18, 0.1), any(
+    atLeast(face.smile, 0.35, 0.2),
+    // The way Leo does it: eyes narrow, hardly a smile.
+    atLeast(face.squint, 0.5, 0.15),
+  ));
   // Both hands at the head put on headphones.
   const free = (h: HandView) => all(
     ...s.hands.map((other) => (other === h ? 1 : atLeast(dist(other.palmF, FACE), 1.5, 0.3))),
@@ -89,11 +104,10 @@ export function cheers(s: Scene, head: Head): number {
   );
   return all(laughs, best(s, (h) => all(
     free(h),
-    // Fingers around something: neither stretched nor closed, the thumb on the other side of it.
-    atMost(openHand(h, 2), 0.35, 0.5), atMost(fist(h), 0.6, 0.5), atMost(indexAlone(h), 0, 0.4), atMost(thumbBeyond(h, 1), 0.3, 0.3), atLeast(up(h.dir), -0.35, 0.4),
+    grip(h), atMost(indexAlone(h), 0, 0.4), atMost(thumbBeyond(h, 1), 0.3, 0.3), atLeast(up(h.dir), 0.2, 0.4),
     atMost(h.palm.y, head.at.chin.y + 0.75, 0.4), atLeast(h.palm.y, -0.6, 0.4), atLeast(Math.abs(h.palm.x), 0.6, 0.3), atMost(Math.abs(h.palm.x), 2.2, 0.5),
     // At the mouth it is only a drink, at the temple somebody adjusts their glasses.
-    atLeast(dist(h.palmF, head.at.mouth), 0.62, 0.3), atLeast(Math.min(...[4, 8, 12].map((i) => dist(h.f[i]!, FACE))), 0.56, 0.2), still(h, 0.6),
+    atLeast(dist(h.palmF, head.at.mouth), 0.62, 0.3), atLeast(Math.min(...[4, 8, 12].map((i) => dist(h.f[i]!, FACE))), 0.54, 0.15), still(h, 0.6),
   )));
 }
 

@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { difference, expect, test } from './call.ts';
 
@@ -17,7 +18,7 @@ test('an own picture with an own sound comes up in the running call', async ({ c
   await expect(studio.getByText('My horn').first()).toBeVisible();
 
   await studio.goto(`chrome-extension://${call.id}/studio.html#memes`);
-  await studio.locator('input[type=file]').setInputFiles(join(ROOT, 'pack/portraits/elon-musk.jpg'));
+  await studio.locator('input[type=file]').setInputFiles(join(ROOT, 'test/fixtures/finger-guns.jpg'));
   await studio.getByLabel('Name').fill('My first meme');
   await studio.getByLabel('Captions').fill('QUARTERLY UNICORN');
   await studio.getByLabel('Phrases').fill('quarterly unicorn');
@@ -51,7 +52,7 @@ test('the popup shows the call, fires a meme and has a switch for everything', a
   await popup.setViewportSize({ width: 380, height: 600 });
   await popup.goto(`chrome-extension://${call.id}/popup.html`);
   await expect(popup.getByText(/^Live in/)).toBeVisible();
-  for (const name of ['Extension on', 'Gestures and faces', 'Speech', 'Sounds', 'Buzzword bingo']) await expect(popup.getByRole('switch', { name: new RegExp(`^${name}`) })).toBeVisible();
+  for (const name of ['Extension on', 'Gestures and faces', 'Speech', 'Sounds']) await expect(popup.getByRole('switch', { name: new RegExp(`^${name}`) })).toBeVisible();
 
   await popup.getByRole('switch', { name: /^Sounds/ }).click();
   await popup.getByRole('switch', { name: /^Speech/ }).click();
@@ -71,4 +72,34 @@ test('Escape never closes an editor with unsaved changes', async ({ call }) => {
   }
   await expect(studio.getByLabel('Phrases')).toBeVisible();
   await expect(studio.getByLabel('Phrases')).toHaveValue('an unsaved change');
+});
+
+test('the gesture check asks for every gesture and saves what the camera saw as numbers', async ({ call }) => {
+  const studio = await call.context.newPage();
+  await studio.goto(`chrome-extension://${call.id}/studio.html#stage`);
+  await studio.getByRole('button', { name: /camera/i }).first().click();
+  const start = studio.getByRole('button', { name: 'Check my gestures' });
+  await expect(start).toBeEnabled({ timeout: 60_000 });
+  await start.click();
+  const box = studio.locator('.check');
+  await expect(box).toContainText('1 of 12');
+  // The person in front of the camera holds two finger guns all the time.
+  for (let i = 2; !(await box.textContent())!.includes('index fingers at the camera') && i < 12; i++) {
+    await box.getByRole('button', { name: 'Skip' }).click();
+    await expect(box).toContainText(`${i} of 12`);
+  }
+  await expect(box).toContainText('Got it.', { timeout: 8000 });
+  await studio.screenshot({ path: 'test-results/gesture-check.png' });
+  await expect(async () => {
+    if (await box.count()) await box.getByRole('button', { name: 'Skip' }).click({ timeout: 500 });
+    await expect(studio.getByText('1 of 12 seen.')).toBeVisible({ timeout: 100 });
+  }).toPass({ timeout: 30_000 });
+  await studio.screenshot({ path: 'test-results/gesture-check-done.png' });
+  const [file] = await Promise.all([studio.waitForEvent('download'), studio.getByRole('button', { name: 'Save report' }).click()]);
+  const report = JSON.parse(await readFile((await file.path())!, 'utf8'));
+  expect(report).toMatchObject({ format: 'business-meme-gesture-check' });
+  const guns = report.results.find((one: { gesture: string }) => one.gesture === 'finger_guns');
+  expect(guns.outcome).toBe('seen');
+  expect(guns.frames.length).toBeGreaterThan(3);
+  expect(guns.frames[0].face.points.length).toBeLessThanOrEqual(17);
 });

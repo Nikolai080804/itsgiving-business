@@ -11,8 +11,11 @@ import type { EngineStatus } from '../../src/shared/protocol.ts';
 const ROOT = join(import.meta.dirname, '../..');
 const EXTENSION = join(ROOT, 'dist-e2e');
 const PAGE = readFileSync(join(import.meta.dirname, 'meet/index.html'), 'utf8');
-/** Shows Angela Merkel making the hand rhombus, which is a gesture of ours. */
-const PERSON = join(ROOT, 'pack/media/merkel-rhombus.jpg');
+/**
+ * A pilot with two finger guns. Public domain, Staff Sgt. Madeline Herzog, U.S. Air Force:
+ * https://commons.wikimedia.org/wiki/File:230313-F-ZB805-0703_-_Shaw_performs_as_core_wing_during_Red_Flag-Nellis_23-2.jpg
+ */
+const PERSON = join(ROOT, 'test/fixtures/finger-guns.jpg');
 
 /** What meet.google.com sent with a call page in December 2026. */
 const headers = (nonce: string): Record<string, string | string[]> => ({

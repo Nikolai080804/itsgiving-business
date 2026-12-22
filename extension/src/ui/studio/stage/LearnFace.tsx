@@ -20,7 +20,7 @@ export function useLearnFace(stage: Stage, onDone?: () => void) {
   /** The button that started it, to get the focus back. */
   const opener = useRef<Element | null>(null);
   const running = step.name === 'running';
-  const { watchFace } = stage;
+  const { watch } = stage;
 
   useEffect(() => {
     void loadBaseline().then((b) => setMade(b?.made ?? null));
@@ -38,7 +38,7 @@ export function useLearnFace(stage: Stage, onDone?: () => void) {
     if (!running) return;
     const collector = new BaselineCollector();
     const end = performance.now() + LEARN_MS;
-    watchFace((face) => face && collector.add(face));
+    watch(({ face }) => face && collector.add(face));
     const timer = setInterval(() => {
       const left = end - performance.now();
       if (left > 0) return setStep({ name: 'running', left });
@@ -51,9 +51,9 @@ export function useLearnFace(stage: Stage, onDone?: () => void) {
     }, 100);
     return () => {
       clearInterval(timer);
-      watchFace(null);
+      watch(null);
     };
-  }, [running, watchFace]);
+  }, [running, watch]);
 
   // The camera went off in the middle.
   useEffect(() => {

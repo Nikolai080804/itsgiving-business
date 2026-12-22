@@ -4,7 +4,11 @@ import { GESTURES, type GestureInfo } from '../../core/gestures/catalog.ts';
 
 export const gestureOf = (id: string | null): GestureInfo | null => GESTURES.find((g) => g.id === id) ?? null;
 
-/** 'Thumbs up or say "stonks"' */
+/** 'Thumb up', or what to say when no gesture belongs to it. Short enough for a small picture. */
+export const cue = ({ gesture, phrases }: Pick<Reaction, 'gesture' | 'phrases'>): string =>
+  gestureOf(gesture)?.label ?? (phrases[0] ? `"${phrases[0]}"` : 'Click only');
+
+/** 'Thumb up or say "stonks"' */
 export function howToFire(reaction: Pick<Reaction, 'gesture' | 'phrases'>): string {
   const gesture = gestureOf(reaction.gesture)?.label;
   const phrase = reaction.phrases[0] && `say "${reaction.phrases[0]}"`;

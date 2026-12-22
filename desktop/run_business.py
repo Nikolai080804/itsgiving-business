@@ -19,22 +19,22 @@ sys.path.insert(0, ROOT)
 
 import its_giving_v2 as original  # noqa: E402  (needs the path above)
 
-# Her pose -> our meme. A pose without a picture here keeps hers.
+# Her pose -> one of our ten memes. A pose whose picture is missing here keeps hers.
 MEMES = {
-    "time_out": "this-is-fine",
-    "heart": "merkel-rhombus",
-    "cover_nose": "michael-scott-no",
-    "crashing_out": "panik",
-    "dance": "lumbergh",
+    "time_out": "wolf-rookie-numbers",
+    "heart": "mr-bean-thumbs-up",
+    "cover_nose": "monkey-puppet",
+    "crashing_out": "this-is-fine",
+    "dance": "wolf-applause",
     "nose_closed": "not-stonks",
-    "flirty": "math-lady",
+    "flirty": "michael-scott-finger-guns",
     "hand_up": "stonks",
-    "tongue_out": "take-my-money",
-    "open_mouth": "surprised-pikachu",
-    "disgusted": "picard-facepalm",
-    "talking_to_wall": "confused-travolta",
-    "suspicious": "futurama-fry",
-    "spin": "homer-bushes",
+    "tongue_out": "django-laugh",
+    "open_mouth": "leo-pointing",
+    "disgusted": "not-stonks",
+    "talking_to_wall": "monkey-puppet",
+    "suspicious": "monkey-puppet",
+    "spin": "wolf-applause",
 }
 FOLDERS = [os.path.join(ROOT, "local", "memes"), os.path.join(ROOT, "extension", "pack", "media")]
 EXTENSIONS = (".gif", ".png", ".jpg", ".jpeg")

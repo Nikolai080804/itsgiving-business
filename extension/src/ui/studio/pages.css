@@ -14,6 +14,8 @@
 .learn { position: absolute; inset: auto var(--os-3) var(--os-3); display: grid; justify-items: center; gap: var(--os-3); padding: var(--os-4) var(--os-5); border-radius: var(--os-radius-karte); background: var(--os-flaeche); box-shadow: var(--os-schatten-2); text-align: center; }
 .learn .progress { width: 100%; }
 .learn .actions { margin-top: 0; }
+.check[data-outcome='seen'] { background: var(--os-wahl-flaeche); }
+.gestures-free { padding: var(--os-3) var(--os-4) var(--os-4); }
 .stage-bar, .record, .record fieldset { display: flex; align-items: center; flex-wrap: wrap; gap: var(--os-4); }
 .record fieldset { border: 0; margin: 0; padding: 0; }
 .record fieldset:disabled { opacity: 0.45; }

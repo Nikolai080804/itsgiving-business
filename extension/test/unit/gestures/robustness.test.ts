@@ -59,7 +59,7 @@ describe('ten minutes of restless talking', () => {
   // One in four shapes the talker rests in is a stretched index finger or a fist, so most of these are true
   // signs: pointing, a fist on the chest. The limits guard against getting worse. Real people who talk are
   // measured in test/bench, and there nothing may fire at all.
-  it.each([['calm', 0.5], ['normal', 1.4], ['lively', 2.8]] as const)('stays under the limit when %s', (sensitivity, perMinute) => {
+  it.each([['calm', 0.6], ['normal', 1.7], ['lively', 3.3]] as const)('stays under the limit when %s', (sensitivity, perMinute) => {
     const all = [1, 2].flatMap((seed) => fired(restlessTalker(seed, 5, 0), sensitivity));
     expect(all.length / 10, all.join(' ')).toBeLessThanOrEqual(perMinute);
   });

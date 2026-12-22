@@ -38,7 +38,7 @@ const clapping = (ms: number): PoseSpec => {
 
 /** A pistol: index finger out, thumb up. pitch 80 aims at the camera. */
 const gun = (at: [number, number], change: Partial<HandSpec> = {}): HandSpec => ({ side: 'Right', at, curl: POINT, thumb: 'side', ...change });
-const LAUGH = { shapes: { ...both('mouthSmile', 0.75), ...both('eyeSquint', 0.4), jawOpen: 0.15 } };
+const LAUGH = { shapes: { ...both('mouthSmile', 0.75), ...both('eyeSquint', 0.4), jawOpen: 0.3 } };
 const glass: HandSpec = { side: 'Right', at: [-1.15, 0.75], curl: { index: 0.42, middle: 0.46, ring: 0.5, pinky: 0.55 }, thumb: 'opposed', roll: 10, yaw: 60 };
 
 export const POSES: Record<GestureId, Motion> = {

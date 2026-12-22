@@ -16,7 +16,7 @@ const NAV: { route: Route; label: string; icon: IconName }[] = [
   { route: 'stage', label: 'Stage', icon: 'stage' },
   { route: 'memes', label: 'Memes', icon: 'memes' },
   { route: 'sounds', label: 'Sounds', icon: 'sounds' },
-  { route: 'quotes', label: 'Movie quotes', icon: 'quotes' },
+  { route: 'quotes', label: 'Quotes', icon: 'quotes' },
   { route: 'settings', label: 'Settings', icon: 'settings' },
 ];
 

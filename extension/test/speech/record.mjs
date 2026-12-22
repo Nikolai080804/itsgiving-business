@@ -37,11 +37,11 @@ const TALK = [
   'What did Mark say about the invoice yesterday?',
   'What does Linda think? And what would Karl say?',
 ];
-const lastName = (name) => /von .*$/.exec(name)?.[0] ?? name.split(' ').at(-1);
+const lastName = (name) => name.split(' ').at(-1);
 const items = [
-  ...pack.people.map((one) => ({ want: `quote:${one.id}`, say: `So, what would ${one.name} say right now?` })),
-  ...pack.people.map((one) => ({ want: `quote:${one.id}`, say: `What would ${lastName(one.name)} say?` })),
-  ...pack.reactions.flatMap((one) => one.phrases.map((say) => ({ want: one.effect === 'breaking-news' ? 'headline' : `reaction:${one.id}`, say: one.effect === 'breaking-news' ? 'Breaking news: the coffee machine is broken again' : say }))),
+  ...pack.characters.map((one) => ({ want: `quote:${one.id}`, say: `So, what would ${one.name} say right now?` })),
+  ...pack.characters.map((one) => ({ want: `quote:${one.id}`, say: `What would ${lastName(one.name)} say?` })),
+  ...pack.reactions.flatMap((one) => one.phrases.map((say) => ({ want: `reaction:${one.id}`, say }))),
   ...TALK.map((say) => ({ want: null, say })),
 ];
 
@@ -69,7 +69,7 @@ try {
     await page.click('#get');
     await page.waitForFunction(() => window.installed, null, { timeout: 180_000 });
   }
-  const hints = [...pack.people.map((one) => one.name), ...pack.reactions.flatMap((one) => one.phrases)];
+  const hints = [...pack.characters.map((one) => one.name), ...pack.reactions.flatMap((one) => one.phrases)];
   await page.addScriptTag({ content: recogniser.outputFiles[0].text });
   for (const one of voices) {
     const [voice, quiet] = one.split(':');
