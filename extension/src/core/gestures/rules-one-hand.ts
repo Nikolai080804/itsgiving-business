@@ -5,7 +5,7 @@ import { all, any, atLeast, atMost, holds } from './fit.ts';
 import { fist, folded, openHand, out, pointing, still, up, type HandView } from './hand.ts';
 import type { Head } from './head.ts';
 import type { Scene } from './measure.ts';
-import { shruggingHands } from './rules-two-hands.ts';
+import { otherArmUp, shruggingHands } from './rules-two-hands.ts';
 import { agrees, aside, atCamera, indexAlone, thumbBeyond, thumbSign } from './signs.ts';
 
 const FACE = { x: 0, y: 0.2 };
@@ -13,13 +13,6 @@ const EYES = { x: 0, y: 0 };
 const FOREHEAD = { x: 0, y: -0.18 };
 const best = (s: Scene, rule: (h: HandView) => number): number => any(...s.hands.map(rule));
 const awayFromFace = (h: HandView, limit: number): number => atLeast(dist(h.palmF, FACE), limit, 0.35);
-
-/** The other arm is up as well. Then it may be a sign with two hands of which one is not seen yet. */
-function otherArmUp(s: Scene, h: HandView, head: Head): boolean {
-  if (s.hands.length > 1) return s.hands.some((other) => other !== h && other.palm.y < head.at.chin.y + 1.3);
-  if (!s.body || !h.side || s.body.wristsSeen < 0.5) return false;
-  return s.body.wrists[h.side === 'Left' ? 1 : 0].y < head.at.chin.y + 1.3;
-}
 
 /** The hand that fits best. If the other arm is up as well, the second hand gets a moment to make the same sign. */
 function alone(s: Scene, head: Head, sign: string, rule: (h: HandView) => number): number {
@@ -69,12 +62,12 @@ export function pointUp(s: Scene, head: Head): number {
   return signs.filter((fit) => fit > 0).length > 1 ? -1 : any(...signs);
 }
 
-/** A fist on the breastbone, still or beating. The forearm comes in from the side. */
+/** A fist on the breastbone, still or beating. The forearm comes in from the side. Lower down people just hold something. */
 export function fistOnChest(s: Scene, head: Head): number {
   return best(s, (h) => all(
     // Around a mug the fingers stay half open.
     atLeast(fist(h), 0.6, 0.4),
-    atMost(Math.abs(h.palm.x), 0.8, 0.3), atLeast(h.palm.y, head.at.chin.y + 0.62, 0.3), holds(h.shows !== 'palm'), atMost(h.palm.y, head.at.chin.y + 1.9, 0.4),
+    atMost(Math.abs(h.palm.x), 0.8, 0.3), atLeast(h.palm.y, head.at.chin.y + 0.62, 0.3), holds(h.shows !== 'palm'), atMost(h.palm.y, head.at.chin.y + 1.45, 0.4),
     // A fist that beats time while talking stands upright.
     atLeast(Math.abs(h.dir.x), 0.55, 0.3), atMost(up(h.thumbDir), 0.85, 0.2), still(h, 3),
   ));

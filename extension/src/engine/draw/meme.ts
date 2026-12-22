@@ -9,41 +9,11 @@ import { clamp, frameAt, lerp, outCubic, pop, rand, tiltOf } from './motion.ts';
 import { idOf, sprite, stamp } from './sprites.ts';
 import { captionParts } from './text.ts';
 
-/** Smallest letters that can still be read in a 400 px tile, share of the base length. */
-const READABLE = 0.044;
-
-interface CaptionJob {
-  scene: MemeScene;
-  /** The picture, and the part of it that is seen, in the space being painted. */
-  image: Rect;
-  seen: Rect;
-  u: number;
-}
-
-/** Writes the caption into its boxes, or along the edges when there are none or they are too small to read. */
-function paintCaption(g: OffscreenCanvasRenderingContext2D, { scene, image, seen, u }: CaptionJob): void {
-  const caption = scene.caption.trim();
-  if (!caption) return;
-  const boxes = scene.captionBoxes;
-  if (boxes.length) {
-    const parts = captionParts(caption, boxes.length);
-    const jobs = parts.map((text, i) => {
-      const b = boxes[i] ?? { x: 0, y: 0, w: 1, h: 0.2 };
-      const box = { x: image.x + b.x * image.w, y: image.y + b.y * image.h, w: b.w * image.w, h: b.h * image.h };
-      const pad = Math.min(box.w, box.h) * 0.05;
-      const fit = fitMeme(text, box.w - 2 * pad, box.h - 2 * pad, 4, Math.min(box.h * 0.6, u * 0.13), false);
-      return { box, fit, colour: b.color ?? C.night };
-    });
-    if (jobs.every((j) => j.fit.size >= u * READABLE)) {
-      for (const { box, fit, colour } of jobs) {
-        memeText(g, fit, box.x + box.w / 2, box.y + (box.h - fit.height) / 2, colour);
-      }
-      return;
-    }
-  }
-  const parts = captionParts(caption, 2);
+/** Along the bottom, or along the top and the bottom. */
+function paintCaption(g: OffscreenCanvasRenderingContext2D, scene: MemeScene, seen: Rect, u: number): void {
+  const parts = captionParts(scene.caption, 2);
   const pad = Math.min(seen.w, seen.h) * 0.035;
-  const share = parts.length > 1 ? 0.27 : 0.36;
+  const share = parts.length > 1 ? Math.min(0.27, scene.captionRoom) : scene.captionRoom;
   parts.forEach((text, i) => {
     const fit = fitMeme(text, seen.w - 2 * pad, seen.h * share, 3, Math.min(seen.h * 0.2, u * 0.14), true);
     const top = parts.length > 1 && i === 0 ? seen.y + pad : seen.y + seen.h - pad - fit.height;
@@ -51,8 +21,6 @@ function paintCaption(g: OffscreenCanvasRenderingContext2D, { scene, image, seen
   });
 }
 
-const captionKey = (scene: MemeScene): string =>
-  `${scene.caption}/${scene.captionBoxes.map((b) => [b.x, b.y, b.w, b.h, b.color].join()).join(';')}`;
 
 /** The framed picture: border, shadow, image and caption, as one sprite for stills and as layers for animations. */
 function drawFramed(c: Pass, scene: MemeScene, elapsed: number, r: Rect, baked: Rect): void {
@@ -65,7 +33,7 @@ function drawFramed(c: Pass, scene: MemeScene, elapsed: number, r: Rect, baked: 
   const border = Math.max(2, u * 0.0085);
   const radius = u * 0.012;
   const whole = { x: 0, y: 0, w, h };
-  const id = `${idOf(first)}:${captionKey(scene)}`;
+  const id = `${idOf(first)}:${scene.caption}`;
 
   const base = sprite(`framed:${id}`, w, h, shadowPad(u) + border, (g) => {
     shadow(g, u, 1.1);
@@ -75,14 +43,14 @@ function drawFramed(c: Pass, scene: MemeScene, elapsed: number, r: Rect, baked: 
     noShadow(g);
     if (!still) return;
     g.drawImage(first, 0, 0, w, h);
-    paintCaption(g, { scene, image: whole, seen: whole, u });
+    paintCaption(g, scene, whole, u);
   });
   stamp(ctx, base, r.x, r.y, r.w, r.h);
   if (still) return;
   ctx.imageSmoothingQuality = 'medium';
   ctx.drawImage(frame, r.x, r.y, r.w, r.h);
   if (!scene.caption.trim()) return;
-  const text = sprite(`caption:${id}`, w, h, 0, (g) => paintCaption(g, { scene, image: whole, seen: whole, u }));
+  const text = sprite(`caption:${id}`, w, h, 0, (g) => paintCaption(g, scene, whole, u));
   stamp(ctx, text, r.x, r.y, r.w, r.h);
 }
 
@@ -92,9 +60,9 @@ function drawFull(c: Pass, scene: MemeScene, { elapsed, remaining }: ActiveScene
   const frame = scene.frames[frameAt(scene.delays, elapsed)] ?? first;
   if (!first || !frame) return;
   const still = scene.frames.length === 1;
-  const plan: Fill = fillFrame(first.width / first.height, w, h, scene.captionBoxes.length === 0);
+  const plan: Fill = fillFrame(first.width / first.height, w, h);
   const { image, seen, bars } = plan;
-  const id = `${idOf(first)}:${captionKey(scene)}`;
+  const id = `${idOf(first)}:${scene.caption}`;
 
   const base = sprite(`full:${id}`, w, h, 0, (g) => {
     if (bars) {
@@ -115,7 +83,7 @@ function drawFull(c: Pass, scene: MemeScene, { elapsed, remaining }: ActiveScene
     }
     if (!still) return;
     g.drawImage(first, image.x, image.y, image.w, image.h);
-    paintCaption(g, { scene, image, seen, u });
+    paintCaption(g, scene, seen, u);
   });
 
   const leave = clamp(remaining / 160);
@@ -126,7 +94,7 @@ function drawFull(c: Pass, scene: MemeScene, { elapsed, remaining }: ActiveScene
     ctx.imageSmoothingQuality = 'medium';
     ctx.drawImage(frame, image.x, image.y, image.w, image.h);
     if (scene.caption.trim()) {
-      stamp(ctx, sprite(`full-caption:${id}`, w, h, 0, (g) => paintCaption(g, { scene, image, seen, u })), 0, 0);
+      stamp(ctx, sprite(`full-caption:${id}`, w, h, 0, (g) => paintCaption(g, scene, seen, u)), 0, 0);
     }
   });
 }

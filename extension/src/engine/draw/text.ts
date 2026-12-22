@@ -77,11 +77,11 @@ export function fitText(text: string, o: FitOptions): Fitted {
   return best;
 }
 
-/** "a|b" for two boxes. Leftover parts join the last box. */
-export function captionParts(caption: string, boxes: number): string[] {
+/** "a|b" for two places. Leftover parts join the last one. */
+export function captionParts(caption: string, places: number): string[] {
   const parts = caption.split('|').map((p) => p.trim()).filter(Boolean);
-  if (parts.length <= boxes) return parts;
-  return [...parts.slice(0, boxes - 1), parts.slice(boxes - 1).join(' ')];
+  if (parts.length <= places) return parts;
+  return [...parts.slice(0, places - 1), parts.slice(places - 1).join(' ')];
 }
 
 

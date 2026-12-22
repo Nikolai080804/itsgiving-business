@@ -43,14 +43,7 @@
    "REVENUE UP 4 EUROS",
    "ONE LIKE ON LINKEDIN"
   ],
-  "captionBoxes": [
-   {
-    "x": 0.5697,
-    "y": 0.5654,
-    "w": 0.3576,
-    "h": 0.1486
-   }
-  ],
+  "captionRoom": 0.25,
   "credit": {
    "author": "Meme Man head: Special Meme Fresh (Facebook page, 2017). Stock board and suit photo: agency unknown.",
    "license": "copyrighted",
@@ -76,14 +69,6 @@
    "BOUGHT AT THE TOP. AGAIN.",
    "PASSED WITH 50.1 %",
    "CHURN: ALL OF THEM"
-  ],
-  "captionBoxes": [
-   {
-    "x": 0.4747,
-    "y": 0.3394,
-    "w": 0.4482,
-    "h": 0.1566
-   }
   ],
   "credit": {
    "author": "Meme Man: Special Meme Fresh. Chart and suit photos: stock, agency unknown.",
@@ -258,14 +243,6 @@
    "EXAM IN 8 HOURS, 12 CHAPTERS LEFT",
    "THE MODEL DOESN'T BALANCE",
    "DEMO DAY, SERVER DOWN"
-  ],
-  "captionBoxes": [
-   {
-    "x": 0.6307,
-    "y": 0.0214,
-    "w": 0.2892,
-    "h": 0.2786
-   }
   ],
   "credit": {
    "author": "KC Green, comic \"On Fire\" (Gunshow, 2013).",

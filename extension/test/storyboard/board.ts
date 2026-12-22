@@ -4,7 +4,7 @@
  */
 import type { Anchors, Box } from '../../src/shared/protocol.ts';
 import type { ActiveScene, DrawnEffect, EffectScene, FilmScene, MemeScene, Scene } from '../../src/engine/draw/types.ts';
-import type { CaptionBox, Layout } from '../../src/core/types.ts';
+import type { Layout } from '../../src/core/types.ts';
 import { createRenderer } from '../../src/engine/draw/renderer.ts';
 
 interface Person {
@@ -91,23 +91,22 @@ class Studio {
 const effect = (id: DrawnEffect, params: Record<string, string | number> = {}): EffectScene => ({ type: 'effect', effect: id, params, memory: {} });
 
 async function tiles(set: string): Promise<Tile[]> {
-  const meme = async (file: string, layout: Layout, caption: string, captionBoxes: CaptionBox[] = []): Promise<MemeScene> => ({
+  const meme = async (file: string, layout: Layout, caption: string, captionRoom = 0.36): Promise<MemeScene> => ({
     type: 'meme',
     layout,
     frames: [await load(`/memes/${file}`)],
     delays: [0],
     caption,
-    captionBoxes,
+    captionRoom,
   });
   const line = (text: string, name: string, film: string): FilmScene => ({ type: 'film', text, name, film });
   const gekko = line('Greed, for lack of a better word, is good.', 'Gordon Gekko', 'Wall Street, 1987');
   const parker = line("A million dollars isn't cool. You know what's cool? A billion dollars.", 'Sean Parker', 'The Social Network, 2010');
   const cost = effect('meeting-cost', { people: 9, hourly: 85, currency: 'EUR', startedAt: 47 * 60_000 });
 
-  const stonksBox = [{ x: 0.57, y: 0.565, w: 0.357, h: 0.149 }];
   const main: Tile[] = [
     { name: 'bean', scene: await meme('mr-bean-thumbs-up.jpg', 'side', 'Did not read. Approved.'), at: 900 },
-    { name: 'stonks', scene: await meme('stonks.png', 'side', 'ADDED AI TO THE PITCH DECK', stonksBox), at: 900, seat: LEFT },
+    { name: 'stonks', scene: await meme('stonks.png', 'side', 'ADDED AI TO THE PITCH DECK', 0.25), at: 900, seat: LEFT },
     { name: 'michael', scene: await meme('michael-scott-finger-guns.jpg', 'side', 'Nailed it'), at: 900 },
     { name: 'applause', scene: await meme('wolf-applause.jpg', 'side', 'One slide. Respect.'), at: 900, seat: RIGHT },
     { name: 'laugh', scene: await meme('django-laugh.jpg', 'side', '"Quick call"'), at: 900 },

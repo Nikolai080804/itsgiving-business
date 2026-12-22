@@ -101,7 +101,10 @@ export const VARIANTS: [GestureId, string, Motion][] = [
   }],
   ['finger_guns', 'to the sides', { hands: pair(gun([-1.3, 1.3], { roll: -90 })) }],
   ['finger_guns', 'with two fingers each, up in the air', { hands: pair(gun([-1.6, 0.7], { curl: { ring: 1, pinky: 1 }, spread: 1, roll: 25, pitch: 30 })) }],
-  ['finger_guns', 'one pistol with two fingers', { hands: [gun([-1.4, 1.2], { curl: { ring: 1, pinky: 1 }, spread: 1, roll: 15, pitch: 30, thumb: 'out' })] }],
+  ['finger_guns', 'with only one of the two pistols found', {
+    hands: [gun([-1.4, 1.2], { curl: { ring: 1, pinky: 1 }, spread: 1, roll: 15, pitch: 30, thumb: 'out' })],
+    body: { elbows: [[1.7, 2.6], [-1.7, 2.6]], wrists: [[1.4, 1.6], [-1.4, 1.6]] },
+  }],
   ['point', 'to the side', { hands: [gun([-1.3, 1.1], { roll: -88 })] }],
   ['point', 'with the other hand', { hands: [{ ...gun([1.1, 0.9], { pitch: 80, thumb: 'tucked' }), side: 'Left' }] }],
   ['fist_on_chest', 'beating', (ms) => ({ hands: [handOnChest(ms)] })],
@@ -126,6 +129,8 @@ const openTalk = (x: number, y: number, roll: number): HandSpec => ({ side: 'Rig
 /** Still poses of a normal working day. */
 export const STILLS: Record<string, PoseSpec> = {
   'sitting quietly': {},
+  'one raised pistol hand while talking': { hands: [gun([-1.4, 1.2], { curl: { ring: 1, pinky: 1 }, spread: 1, roll: 15, pitch: 30, thumb: 'out' })] },
+  'a fist in front of the belly': { hands: [{ side: 'Right', at: [0.02, 2.55], curl: 1, thumb: 'tucked', yaw: 180, roll: 75 }] },
   'steepled fingers': { hands: pair({ side: 'Right', anchor: 12, at: [-0.03, 1.1], roll: 25, yaw: 100, thumb: 'along', spread: 3 }) },
   'fingers interlaced at the chin': { hands: pair({ side: 'Right', at: [-0.22, 0.95], roll: 25, yaw: 150, curl: 0.8, thumb: 'tucked' }) },
   'cheek on an open hand': { hands: [{ side: 'Left', at: [0.56, 0.5], roll: 8, yaw: 110, curl: 0.2, thumb: 'along' }], face: { roll: 8 } },

@@ -80,6 +80,13 @@ function note(value: number, u: number): Sprite {
   });
 }
 
+/** 0 in front of the face, 1 where a note no longer touches it. */
+function offFace({ face, u }: Pass, x: number, y: number): number {
+  const dx = (x - face.x - face.w / 2) / (face.w * 0.6 + u * 0.09);
+  const dy = (y - face.y - face.h / 2) / (face.h * 0.6 + u * 0.07);
+  return smooth(1, 1.3, Math.hypot(dx, dy));
+}
+
 /** One note in the air. `turn` flips it over its long edge, seen from the side it gets thin. */
 function drawNote(c: Pass, value: number, x: number, y: number, size: number, tilt: number, turn: number, alpha = 1): void {
   const s = note(value, c.u);
@@ -103,6 +110,8 @@ export interface Fall {
   size: [number, number];
   fallMs: [number, number];
   offset: number;
+  /** Falls in front of the person. */
+  front: boolean;
 }
 
 /** Endless rain, computed from the time alone: a note that has left the picture starts again elsewhere. */
@@ -133,6 +142,7 @@ export function noteRain(c: Pass, seed: number, t: number, o: Fall): void {
       size,
       sway * 0.35 + (rand(seed, turnId + 9) - 0.5) * 1.1,
       rand(seed, id + 10) * TAU + spin * p * TAU * lerp(0.7, 1.4, rand(seed, id + 11)),
+      o.front || !c.hasPerson ? offFace(c, x, y) : 1,
     );
   }
 }
@@ -152,7 +162,7 @@ export function noteCannons(c: Pass, seed: number, t: number, from: { x: number;
       const y = cannon.y * h + (Math.sin(angle) * speed * s + (gravity * s * s) / 2) * u;
       if (y > h * 1.2) continue;
       const size = lerp(0.35, 0.8, smooth(0, 0.25, s)) * lerp(0.85, 1.1, rand(seed, id + 2));
-      drawNote(c, valueOf(seed, id + 3), x, y, size, (rand(seed, id + 4) - 0.5) * 2 + s * (rand(seed, id + 5) - 0.5) * 5, rand(seed, id + 6) * TAU + s * 7, clamp(s * 12));
+      drawNote(c, valueOf(seed, id + 3), x, y, size, (rand(seed, id + 4) - 0.5) * 2 + s * (rand(seed, id + 5) - 0.5) * 5, rand(seed, id + 6) * TAU + s * 7, clamp(s * 12) * offFace(c, x, y));
     }
   });
 }

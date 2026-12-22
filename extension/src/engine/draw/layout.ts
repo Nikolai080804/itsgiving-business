@@ -170,10 +170,10 @@ export interface Fill {
 }
 
 /** Fills the frame. Crops a little; pictures of a very different shape are shown whole on a backdrop. */
-export function fillFrame(aspect: number, w: number, h: number, mayCrop = true): Fill {
+export function fillFrame(aspect: number, w: number, h: number): Fill {
   const frame = w / h;
   const lost = 1 - Math.min(frame / aspect, aspect / frame);
-  const crop = lost < 0.02 || (mayCrop && lost < 0.2);
+  const crop = lost < 0.2;
   const height = crop === aspect > frame ? h : w / aspect;
   const image = { x: (w - height * aspect) / 2, y: (h - height) / 2, w: height * aspect, h: height };
   const x = Math.max(0, image.x);

@@ -59,7 +59,7 @@ const frame = bitmap(1280, 720);
 const anchors = { ts: 0, face: { x: 0.4, y: 0.2, w: 0.15, h: 0.35 } };
 const show = (scene: Scene, elapsed = 700, seed = 5, remaining = 2000): ActiveScene => ({ scene, elapsed, remaining, seed });
 const effect = (id: DrawnEffect): EffectScene => ({ type: 'effect', effect: id, params: {}, memory: {} });
-const meme = (): MemeScene => ({ type: 'meme', layout: 'side', frames: [bitmap()], delays: [0], caption: 'SOLD', captionBoxes: [] });
+const meme = (): MemeScene => ({ type: 'meme', layout: 'side', frames: [bitmap()], delays: [0], caption: 'SOLD', captionRoom: 0.36 });
 const film = (): FilmScene => ({ type: 'film', text: 'Lunch is for wimps.', name: 'Gordon Gekko', film: 'Wall Street, 1987' });
 /** Every text written on any canvas, sprites included. */
 const written = (): string => canvases.flatMap((one) => one.ctx?.texts ?? []).join(' ');
@@ -69,7 +69,7 @@ const ALL: Scene[] = [
   { ...meme(), layout: 'face' },
   { ...meme(), layout: 'lower' },
   { ...meme(), layout: 'full', frames: [bitmap(), bitmap()], delays: [100, 100] },
-  { ...meme(), captionBoxes: [{ x: 0.5, y: 0, w: 0.5, h: 0.5 }] },
+  { ...meme(), caption: 'SOLD|OUT', captionRoom: 0.25 },
   film(),
   ...(['meeting-cost', 'party', 'rainbow'] as const).map(effect),
 ];

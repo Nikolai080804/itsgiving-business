@@ -1,4 +1,4 @@
-import type { CaptionBox, EffectId, Layout } from '../../core/types.ts';
+import type { EffectId, Layout } from '../../core/types.ts';
 import type { Anchors } from '../../shared/protocol.ts';
 
 /** What can be on screen. Built by the director, drawn by the renderer. */
@@ -11,9 +11,10 @@ export interface MemeScene {
   frames: ImageBitmap[];
   /** Milliseconds per frame, same length as frames. */
   delays: number[];
-  /** Already chosen. "a|b" fills two boxes. */
+  /** Already chosen. "a|b" goes along the top and the bottom. */
   caption: string;
-  captionBoxes: CaptionBox[];
+  /** Share of the picture's height that one caption may take. */
+  captionRoom: number;
 }
 
 /** The camera picture as a scene from a film, with a line as the subtitle. */

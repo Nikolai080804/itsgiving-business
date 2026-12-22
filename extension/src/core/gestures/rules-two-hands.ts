@@ -160,6 +160,13 @@ export function twoThumbsUp(s: Scene, head: Head): number {
   return all(any(all(thumbSign(a, head, 1), thumbUpRoughly(b)), all(thumbSign(b, head, 1), thumbUpRoughly(a))), both(pair, (h) => still(h, 1.4)));
 }
 
+/** The other arm is up as well. Then it may be a sign with two hands of which one is not seen yet. */
+export function otherArmUp(s: Scene, h: HandView, head: Head): boolean {
+  if (s.hands.length > 1) return s.hands.some((other) => other !== h && other.palm.y < head.at.chin.y + 1.3);
+  if (!s.body || !h.side || s.body.wristsSeen < 0.5) return false;
+  return s.body.wrists[h.side === 'Left' ? 1 : 0].y < head.at.chin.y + 1.3;
+}
+
 export function fingerGuns(s: Scene, head: Head): number {
   const high = (h: HandView) => all(
     atMost(h.palm.y, head.at.chin.y + 2.3, 0.5), still(h, 1.4),
@@ -184,10 +191,12 @@ export function fingerGuns(s: Scene, head: Head): number {
     two = all(clear, any(weak + 0.1, all(bothAtCamera, both(pair, (h) => -openHand(h, 4)))), thumbs, place);
     rough = all(both(pair, pistolRoughly), place, atMost(Math.abs(left.palm.y - right.palm.y), 1.1, 0.4));
   }
-  // One pistol with two fingers and the thumb out. With one finger it is somebody who points.
-  return any(two, rough, ...s.hands.map((h) => all(barrelOfTwo(h), atLeast(h.thumbOut, 0.2, 0.5), high(h),
+  // Only one pistol was found, but the other arm is up too. One alone is somebody who makes a point.
+  const [one] = s.hands;
+  const single = one && s.hands.length === 1 && otherArmUp(s, one, head) ? all(barrelOfTwo(one), atLeast(one.thumbOut, 0.2, 0.5), high(one),
     // Next to the head the hand holds headphones, glasses or hair.
-    atLeast(dist(h.palmF, { x: 0, y: 0.2 }), 1.25, 0.4))));
+    atLeast(dist(one.palmF, { x: 0, y: 0.2 }), 1.25, 0.4)) : NO;
+  return any(two, rough, single);
 }
 
 /** Hands that meet, part and meet again in front of the chest. */
@@ -195,7 +204,8 @@ export function clap(s: Scene, head: Head): number {
   const { beats, blurs, together, at } = s.claps;
   return all(
     atLeast(beats, 2.5, 2), atLeast(blurs, 2.5, 2), atLeast(together, 0.85, 0.2),
-    atLeast(at.y, head.at.chin.y + 0.65, 0.4), atMost(Math.abs(at.x), 0.8, 0.4),
+    // Not in the lap, and not on the way from there to the face.
+    atLeast(at.y, head.at.chin.y + 0.65, 0.4), atMost(at.y, head.at.chin.y + 2.3, 0.5), atMost(Math.abs(at.x), 0.8, 0.4),
     // A hand that holds a microphone at the mouth does not clap, however much the other one moves.
     ...s.hands.map((h) => atLeast(h.palm.y, head.at.chin.y + 0.25, 0.3)),
   );

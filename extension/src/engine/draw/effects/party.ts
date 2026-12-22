@@ -202,11 +202,11 @@ export function party(c: Pass, _scene: EffectScene, { elapsed, remaining, seed }
   shapes(c, elapsed, leave);
   dancers(c, elapsed, leave);
   ctx.globalAlpha = leave;
-  noteRain(c, seed, elapsed, { count: 9, from: 500, size: [0.36, 0.52], fallMs: [2300, 3300], offset: 0 });
+  noteRain(c, seed, elapsed, { count: 9, from: 500, size: [0.36, 0.52], fallMs: [2300, 3300], offset: 0, front: false });
   c.drawPerson();
   ctx.globalAlpha = leave;
   confetti(c, seed, elapsed);
-  noteRain(c, seed, elapsed, { count: 4, from: 900, size: [0.6, 0.85], fallMs: [1600, 2200], offset: 40000 });
+  noteRain(c, seed, elapsed, { count: 4, from: 900, size: [0.6, 0.85], fallMs: [1600, 2200], offset: 40000, front: true });
   if (elapsed < 2400) {
     noteCannons(c, seed, elapsed, [
       { x: 0.04, y: 1.02, lean: 0.3 },

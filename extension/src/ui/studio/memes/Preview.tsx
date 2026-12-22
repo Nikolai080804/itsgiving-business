@@ -1,6 +1,6 @@
 /** Roughly what the call will see: a person, the picture where it lands, and a caption on it. */
 import { useEffect, useState } from 'preact/hooks';
-import type { CaptionBox, Reaction } from '../../../core/types.ts';
+import type { Reaction } from '../../../core/types.ts';
 import { useMediaUrl } from '../../lib/library.ts';
 import { LIMITS, linesOf, type Draft } from './draft.ts';
 
@@ -15,45 +15,12 @@ function useBlobUrl(blob: Blob | undefined): string | null {
   return url;
 }
 
-/** Letters that fit: the area of the box shared by all characters, in percent of the picture's width. */
-const boxedSize = (box: CaptionBox, text: string): number => Math.min(9, 78 * Math.sqrt((box.w * box.h) / Math.max(text.length, 6)));
-
-function Caption({ text, boxes }: { text: string; boxes: CaptionBox[] }) {
-  if (!text) return null;
-  if (!boxes.length) return <p class="caption-top">{text.replaceAll('|', ' ')}</p>;
-  const parts = text.split('|');
-  return (
-    <>
-      {boxes.map((box, i) => {
-        const part = parts[i]?.trim();
-        return (
-          part && (
-            <p
-              key={i}
-              class="caption-box"
-              style={{
-                left: `${box.x * 100}%`,
-                top: `${box.y * 100}%`,
-                width: `${box.w * 100}%`,
-                height: `${box.h * 100}%`,
-                color: box.color,
-                fontSize: `${boxedSize(box, part)}cqw`,
-              }}
-            >
-              {part}
-            </p>
-          )
-        );
-      })}
-    </>
-  );
-}
-
 export function Preview({ reaction, draft, file }: { reaction: Reaction; draft: Draft; file: Blob | undefined }) {
   const stored = useMediaUrl(reaction.kind === 'meme' && !file ? reaction.media : null, 'media');
   const url = useBlobUrl(file) ?? stored;
   const captions = linesOf(draft.captions, LIMITS.caption);
   const [turn, setTurn] = useState(0);
+  const [shape, setShape] = useState(4 / 3);
   const caption = captions[turn % Math.max(captions.length, 1)] ?? '';
   return (
     <figure class="preview">
@@ -65,8 +32,10 @@ export function Preview({ reaction, draft, file }: { reaction: Reaction; draft: 
         {reaction.kind === 'meme' ? (
           url && (
             <div class="preview-meme">
-              <img src={url} alt={draft.title} />
-              <Caption text={caption} boxes={reaction.captionBoxes ?? []} />
+              <div class="preview-picture" style={{ '--shape': shape }}>
+                <img src={url} alt={draft.title} onLoad={({ currentTarget: { naturalWidth, naturalHeight } }) => setShape(naturalWidth / naturalHeight || 1)} />
+                {caption && <p class="meme-caption">{caption.replaceAll('|', ' ')}</p>}
+              </div>
             </div>
           )
         ) : (

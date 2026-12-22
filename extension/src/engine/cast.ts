@@ -5,6 +5,9 @@ import type { Settings } from '../shared/settings.ts';
 import { quoteDuration, type Cause, type Showing } from './director.ts';
 import type { MediaStore } from './media.ts';
 
+/** Room for a caption when the picture says nothing else, share of its height. */
+const CAPTION_ROOM = 0.36;
+
 export interface CastParts {
   media: MediaStore;
   picker: Picker;
@@ -49,7 +52,7 @@ export class Cast {
         delays: picture.delays,
         // The card that stands in for a broken file already carries the title.
         caption: picture.broken ? '' : this.#o.picker.caption(reaction.id, reaction.captions),
-        captionBoxes: picture.broken ? [] : (reaction.captionBoxes ?? []),
+        captionRoom: reaction.captionRoom ?? CAPTION_ROOM,
       },
       release: () => picture.release(),
     };

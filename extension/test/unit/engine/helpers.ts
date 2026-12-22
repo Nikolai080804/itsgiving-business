@@ -82,7 +82,7 @@ export function showing(id: string, change: Partial<Showing> = {}): Showing & { 
     id,
     title: id,
     cause: 'gesture' as const,
-    scene: { type: 'meme' as const, layout: 'side' as const, frames: [], delays: [], caption: '', captionBoxes: [] },
+    scene: { type: 'meme' as const, layout: 'side' as const, frames: [], delays: [], caption: '', captionRoom: 0.36 },
     durationMs: 3500,
     gesture: 'thumbs_up' as string | null,
     sound: null,

@@ -142,7 +142,7 @@ export function MemeEditor({ reaction, upload, library, volume, onSave, onDelete
         <Field
           label="Captions"
           error={tooMuch(draft.captions, LIMITS.caption)}
-          hint={(reaction.captionBoxes?.length ?? 0) > 1 ? 'One per line. The | separates the two boxes.' : 'One per line. Each time another one is picked. Leave empty for none.'}
+          hint="One per line. Each time another one is picked. Leave empty for none."
         >
           {(id, note) => (
             <textarea id={id} class="os-feld" rows={Math.min(6, Math.max(3, draft.captions.split('\n').length))} value={draft.captions} aria-describedby={note} onInput={(e) => set({ captions: e.currentTarget.value })} />

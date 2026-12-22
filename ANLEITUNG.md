@@ -22,11 +22,11 @@ Halte die Geste etwa eine halbe Sekunde. Bevor dieselbe noch einmal zündet, mus
 | Daumen hoch | Mr. Bean | Faust schließen, Daumen klar nach oben |
 | Beide Daumen hoch | Stonks | |
 | Daumen runter | Not Stonks | |
-| Fingerpistolen mit beiden Händen | Michael Scott | Daumen abspreizen. Mit einer Hand geht es auch, dann mit Zeige- und Mittelfinger |
+| Fingerpistolen mit beiden Händen | Michael Scott | Daumen abspreizen, in die Kamera oder zur Seite zielen. Eine Hand allein zählt nicht |
 | Klatschen | Leo klatscht | Vor der Brust, drei- bis viermal |
 | Glas oder Tasse neben dem Gesicht, dabei lachen | Leo lacht | Das Glas neben die Wange, nicht an den Mund |
-| Mit einem Finger auf den Bildschirm oder zur Seite zeigen | Leo zeigt auf den Fernseher | Hand auf Brusthöhe oder höher |
-| Faust auf die Brust | Wolf of Wall Street, „rookie numbers“ | Halten reicht, trommeln geht auch |
+| Mit einem Finger auf den Bildschirm oder zur Seite zeigen | Leo zeigt auf den Fernseher | Hand auf Brusthöhe oder höher, vom Körper weg |
+| Faust auf die Brust | Wolf of Wall Street, „rookie numbers“ | Aufs Brustbein, nicht vor den Bauch. Halten reicht, trommeln geht auch |
 | Zur Seite schielen | Monkey Puppet | Kopf stillhalten, nur die Augen bewegen, eine Sekunde |
 | Beide Hände auf den Kopf | This Is Fine | |
 | T aus zwei Händen | Was dieses Meeting kostet | |
@@ -82,7 +82,27 @@ Im Studio unter **Memes** oder **Sounds** die Datei ins Fenster ziehen. Bilder u
 
 ## Was getestet ist und was nicht
 
-@@TESTED@@
+Einen echten Call habe ich nicht geführt. Geprüft ist die Erweiterung in einem nachgebauten Meet mit zwei Teilnehmern: Meme beim Gegenüber, Spiegelbild, Stummschalten, Sounds, Kamera aus und an, Hintergrund-Effekt.
+
+Die Gesten habe ich mit fremden Fotos und Videos gemessen, bei normaler Empfindlichkeit:
+
+| Geste | Erkannt |
+|---|---|
+| Daumen hoch | 9 von 9 |
+| Beide Daumen hoch | 5 von 6 |
+| Daumen runter | 7 von 8 |
+| Fingerpistolen | 4 von 6 |
+| Beide Arme hoch | 5 von 5 Fotos, 3 von 3 Videos |
+| Hände auf den Kopf | 6 von 9 |
+| Klatschen | 2 von 3 Videos |
+| Lachen mit Glas | 8 von 10, die Hand mit dem Glas dafür am Rechner neben ein lachendes Gesicht gesetzt |
+| Zeigen, Faust auf die Brust, T-Zeichen, Schielen | keine oder kaum passende Aufnahmen, nur mit berechneten Händen und Gesichtern geprüft |
+
+Deine vier Bilder (Michael Scott, Mr. Bean, zweimal Leo) habe ich auch als Testpose genommen: Fingerpistolen, Daumen und Glas zünden schon als Standbild. Klatschen braucht Bewegung.
+
+Fehlauslöser: keiner in rund 6 Minuten aus deinen eigenen Reels. In 13,5 Minuten Webcam-Aufnahmen von fremden Leuten kam ein Meme, und da zeigte der Mann wirklich zur Seite. Drei falsche Auslöser aus dem ersten Durchgang sind behoben, gemessen an denselben Aufnahmen. Mit der Empfindlichkeit **lively** kommt eher mal eins zu viel.
+
+Sprache: drei Computerstimmen, 210 Bitten und Sätze, 209 verstanden. Nicht verstanden wurde „What would Tuld say?“. 30 normale Meeting-Sätze lösten nichts aus. Mit deiner eigenen Stimme ist es ungetestet.
 
 Der erste echte Call sollte deshalb mit jemandem sein, dem ein Fehler nichts ausmacht. Frag dabei nach:
 

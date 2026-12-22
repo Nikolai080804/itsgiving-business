@@ -129,8 +129,8 @@ describe('other places', () => {
         expect(image.h).toBeGreaterThanOrEqual(c.h - 0.01);
       }
     }
-    expect(fillFrame(16 / 9 + 0.1, 1280, 720, false).bars).toBe(true);
-    expect(fillFrame(16 / 9, 1280, 720, false).bars).toBe(false);
+    expect(fillFrame(1, 1280, 720).bars).toBe(true);
+    expect(fillFrame(16 / 9 + 0.1, 1280, 720).bars).toBe(false);
   });
 });
 

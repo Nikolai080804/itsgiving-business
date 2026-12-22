@@ -69,15 +69,6 @@ export type Layout = 'face' | 'side' | 'lower' | 'full';
 
 export type EffectId = 'meeting-cost' | 'party' | 'rainbow' | 'film';
 
-export interface CaptionBox {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  /** Text colour, default black on a blank area. */
-  color?: string;
-}
-
 export interface MediaRef {
   /** 'pack' = file shipped in the extension under pack/, 'user' = blob in IndexedDB. */
   store: 'pack' | 'user';
@@ -112,10 +103,10 @@ interface ReactionBase {
 export interface MemeReaction extends ReactionBase {
   kind: 'meme';
   media: MediaRef;
-  /** One is picked at random, never the same twice in a row. Empty = no caption. "a|b" fills two boxes. */
+  /** One is picked at random, never the same twice in a row. Empty = no caption. "a|b" goes along the top and the bottom. */
   captions: string[];
-  /** Blank areas of the picture that take the caption, 0..1 of the image. Without them it goes on top. */
-  captionBoxes?: CaptionBox[];
+  /** Share of the height the caption may take. For pictures with words of their own in the lower half. */
+  captionRoom?: number;
 }
 
 export interface EffectReaction extends ReactionBase {
