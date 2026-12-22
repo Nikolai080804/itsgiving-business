@@ -288,6 +288,7 @@ export class Engine {
       this.clear();
       return;
     }
+    if (!before.enabled) this.#error = null; // off and on again is a fresh start
     const cause = this.#director.current?.cause;
     if ((!next.gestures && cause === 'gesture') || (!next.voice && cause === 'speech')) this.clear();
     if (!next.voice || !next.bingo) this.#director.hideBingo();
