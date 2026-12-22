@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#0d1636"/>
+  <!-- picture frame of a video tile -->
+  <path d="M112 188v-36a40 40 0 0 1 40-40h36M324 112h36a40 40 0 0 1 40 40v36M400 324v36a40 40 0 0 1-40 40h-36M188 400h-36a40 40 0 0 1-40-40v-36" fill="none" stroke="#8db9ff" stroke-width="30" stroke-linecap="round"/>
+  <g transform="translate(256 256) scale(.84) translate(-262 -254)">
+    <!-- the line that only goes up -->
+    <path d="M156 326l72-74 50 44 82-102" fill="none" stroke="#ffffff" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M300 180h72v72" fill="none" stroke="#ffffff" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
