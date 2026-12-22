@@ -83,10 +83,11 @@ describe('person and mirror', () => {
     expect(out[3]).toBe(0);
   });
 
-  it('mirrors every anchor', () => {
-    const a = mirrorAnchors({ ts: 1, face: { x: 0.1, y: 0.2, w: 0.3, h: 0.4 }, index: { x: 0.25, y: 0.5 }, palms: [{ x: 0.9, y: 0.6 }] });
+  it('mirrors the face and keeps the time', () => {
+    const a = mirrorAnchors({ ts: 1, face: { x: 0.1, y: 0.2, w: 0.3, h: 0.4 } });
     expect(a.face?.x).toBeCloseTo(0.6, 9);
-    expect(a.index?.x).toBeCloseTo(0.75, 9);
-    expect(a.palms[0]?.x).toBeCloseTo(0.1, 9);
+    expect(a.face).toMatchObject({ y: 0.2, w: 0.3, h: 0.4 });
+    expect(a.ts).toBe(1);
+    expect(mirrorAnchors({ ts: 2, face: null })).toEqual({ ts: 2, face: null });
   });
 });

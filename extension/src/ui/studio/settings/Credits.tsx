@@ -26,7 +26,6 @@ export function creditsOf(pack: Pack): { title: string; entries: Entry[] }[] {
     items.flatMap(({ title, credit }) => (credit ? [{ title, credit }] : []));
   return [
     { title: 'Memes', entries: withCredit(pack.reactions) },
-    { title: 'Portraits', entries: pack.people.map((p) => ({ title: p.name, credit: p.credit })) },
     { title: 'Sounds', entries: withCredit(pack.sounds) },
     { title: 'Software and fonts', entries: PARTS },
   ].filter((group) => group.entries.length > 0);

@@ -1,9 +1,8 @@
-/** Speech: tells the bridge when to listen, turns what was heard into requests and bingo ticks. Nothing is stored. */
+/** Speech: tells the bridge when to listen, turns what was heard into requests. Nothing is stored. */
 import type { Library } from '../core/merge.ts';
 import type { Pack } from '../core/types.ts';
-import type { BingoState, BridgeCommand, BridgeMessage, VoiceStatus } from '../shared/protocol.ts';
+import type { BridgeCommand, BridgeMessage, VoiceStatus } from '../shared/protocol.ts';
 import type { Settings } from '../shared/settings.ts';
-import { Bingo } from '../voice/bingo.ts';
 import { IntentReader, type Intent } from '../voice/intents.ts';
 
 const MAX_HINTS = 200;
@@ -11,17 +10,9 @@ const LAST_HEARD_CHARS = 160;
 /** Requests made while no camera ran are stale. More than this many cannot be waiting. */
 const MAX_WAITING = 8;
 
-export interface BingoTick {
-  state: BingoState;
-  latest: number | null;
-}
-
 export class Ears {
   #settings: Settings;
-  #random: () => number;
   #reader: IntentReader;
-  #bingo: Bingo | null = null;
-  #buzzwords = '';
   #hints: string[] = [];
   #send: ((command: BridgeCommand) => void) | null = null;
   #lastCommand = '';
@@ -31,10 +22,9 @@ export class Ears {
   /** Last words, for the popup. In memory only, never logged or stored. */
   lastHeard = '';
 
-  constructor(settings: Settings, random: () => number) {
+  constructor(settings: Settings) {
     this.#settings = settings;
-    this.#random = random;
-    this.#reader = new IntentReader({ people: [], reactions: [], requestPhrases: [], delayMs: settings.voiceDelayMs });
+    this.#reader = new IntentReader({ characters: [], reactions: [], requestPhrases: [], delayMs: settings.voiceDelayMs });
   }
 
   get on(): boolean {
@@ -43,18 +33,11 @@ export class Ears {
 
   configure(settings: Settings, library: Library, pack: Pack): void {
     this.#settings = settings;
-    const { people, reactions } = library;
-    const { requestPhrases, buzzwords } = pack;
-    this.#reader.update({ people, reactions, requestPhrases, delayMs: settings.voiceDelayMs });
-    // A new card only when the words change: settings come in while a card is running.
-    if (!this.#bingo || this.#buzzwords !== buzzwords.join('\n')) {
-      this.#buzzwords = buzzwords.join('\n');
-      this.#bingo = new Bingo(buzzwords, this.#random);
-    }
+    const { characters, reactions } = library;
+    this.#reader.update({ characters, reactions, requestPhrases: pack.requestPhrases, delayMs: settings.voiceDelayMs });
     this.#hints = [
-      ...people.filter((person) => person.enabled).map((person) => person.name),
+      ...characters.filter((one) => one.enabled).map((one) => one.name),
       ...reactions.filter((reaction) => reaction.enabled).flatMap((reaction) => reaction.phrases),
-      ...(settings.bingo ? buzzwords : []),
     ].slice(0, MAX_HINTS);
     if (!this.on) this.lastHeard = '';
     this.#sync();
@@ -78,22 +61,10 @@ export class Ears {
     this.status = status;
   }
 
-  /** Returns the card when a word on it was said. */
-  hear(message: Extract<BridgeMessage, { b: 'heard' }>, now: number): BingoTick | null {
-    if (!this.on) return null; // said before the recogniser had stopped
+  hear(message: Extract<BridgeMessage, { b: 'heard' }>, now: number): void {
+    if (!this.on) return; // said before the recogniser had stopped
     this.lastHeard = message.text.slice(-LAST_HEARD_CHARS);
     this.#reader.hear(message.text, message.final, now);
-    const bingo = this.#bingo;
-    if (!message.final || !this.#settings.bingo || !bingo) return null;
-    const before = bingo.state().hit;
-    if (!bingo.hear(message.text).changed) return null;
-    const state = bingo.state();
-    const latest = state.hit.findLastIndex((hit, i) => hit && !before[i]);
-    return { state, latest: latest < 0 ? null : latest };
-  }
-
-  newCard(): void {
-    this.#bingo?.reset();
   }
 
   /** What the speaker asked for, once they have paused. */

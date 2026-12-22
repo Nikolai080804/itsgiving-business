@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { Pack } from '../../src/core/types.ts';
@@ -9,12 +9,20 @@ import { loadPack } from '../../scripts/pack.mjs';
 // @ts-expect-error a build script without types
 import { credits } from '../../scripts/credits.mjs';
 
-const { pack } = (await loadPack({ free: true })) as { pack: Pack };
-const all = ((await loadPack()) as { pack: Pack }).pack;
+const free = (await loadPack({ free: true })) as { pack: Pack; missing: string[] };
+const full = (await loadPack()) as { pack: Pack; missing: string[] };
+const { pack } = free;
+const all = full.pack;
+const shelf = (name: string) => JSON.parse(readFileSync(join(import.meta.dirname, '../../pack', name), 'utf8'));
+/** As written, so that the checks also cover memes whose picture is not on this computer. */
+const written = shelf('reactions.json') as { id: string; kind: string; gesture: string | null; media?: string; sound: string | null }[];
+const soundFiles = new Map((shelf('sounds.json') as { id: string; media: string }[]).map((one) => [one.id, one.media]));
+/** Famous pictures stay out of the repository, so only some computers have this folder. */
+const PICTURES = join(import.meta.dirname, '../../../local/memes');
 const known = new Set(GESTURES.map((one) => one.id as string));
 const twice = (list: string[]) => list.filter((one, i) => list.indexOf(one) !== i);
 
-const reader = () => new IntentReader({ people: all.people, reactions: all.reactions, requestPhrases: all.requestPhrases, delayMs: 700 });
+const reader = () => new IntentReader({ characters: all.characters, reactions: all.reactions, requestPhrases: all.requestPhrases, delayMs: 700 });
 /** What comes up when somebody says this sentence and stops. */
 const says = (text: string) => {
   const one = reader();
@@ -24,12 +32,30 @@ const says = (text: string) => {
 
 describe('the business pack', () => {
   it('has no id twice', () => {
-    for (const list of [all.reactions, all.people, all.sounds, all.people.flatMap((p) => p.quotes)]) expect(twice(list.map((one) => one.id))).toEqual([]);
+    for (const list of [written, all.characters, all.sounds, all.characters.flatMap((one) => one.quotes)]) expect(twice(list.map((one) => one.id))).toEqual([]);
   });
 
   it('uses only gestures that exist, and each for one meme', () => {
-    const used = all.reactions.flatMap((one) => one.gesture ?? []);
+    const used = written.flatMap((one) => one.gesture ?? []);
     expect(used.filter((id) => !known.has(id))).toEqual([]);
+    expect(twice(used)).toEqual([]);
+  });
+
+  it('has the sound file of every reaction', () => {
+    for (const one of written) {
+      if (!one.sound) continue;
+      const file = soundFiles.get(one.sound);
+      expect(file, one.id).toBeTruthy();
+      expect(existsSync(join(import.meta.dirname, '../../pack/sounds', file!)), `${one.id}: ${file}`).toBe(true);
+    }
+    for (const one of written) if (one.kind === 'meme') expect(one.media, one.id).toBeTruthy();
+    // Without local/ only pictures may be left out, never a sound.
+    expect(free.missing.filter((name) => !/\.(jpe?g|png|gif|webp)$/i.test(name))).toEqual([]);
+  });
+
+  it.skipIf(!existsSync(PICTURES))('has the picture of every meme on a computer with local/', () => {
+    expect(full.missing).toEqual([]);
+    expect(all.reactions).toHaveLength(written.length);
   });
 
   it('has captions that fit their boxes', () => {
@@ -43,18 +69,21 @@ describe('the business pack', () => {
     }
   });
 
-  it('names a source for every quote and marks translations', () => {
-    for (const person of all.people) {
-      for (const quote of person.quotes) {
-        expect(quote.sourceUrl, quote.id).toMatch(/^https:\/\//);
-        expect(quote.text.length, quote.id).toBeLessThanOrEqual(110);
-        expect(Boolean(quote.original), quote.id).toBe(quote.translated);
+  it('gives every character a film and at least one short quote with a source', () => {
+    expect(all.characters.length).toBeGreaterThan(0);
+    for (const one of all.characters) {
+      expect(one.film, one.id).toBeTruthy();
+      expect(one.year, one.id).toMatch(/^\d{4}$/);
+      expect(one.quotes.length, one.id).toBeGreaterThan(0);
+      for (const quote of one.quotes) {
+        expect(quote.sourceUrl, `${one.id}: ${quote.id}`).toMatch(/^https:\/\//);
+        expect(quote.text.length, `${one.id}: ${quote.id}`).toBeLessThanOrEqual(90);
       }
     }
   });
 
   it('credits every picture and sound that is shared', () => {
-    for (const one of [...pack.people, ...pack.sounds]) expect(one.credit?.license, one.id).toBeTruthy();
+    for (const one of pack.sounds) expect(one.credit?.license, one.id).toBeTruthy();
     for (const one of pack.reactions) if (one.kind === 'meme') expect(one.credit?.license, one.id).not.toBe('copyrighted');
   });
 
@@ -62,29 +91,27 @@ describe('the business pack', () => {
     expect(readFileSync(join(import.meta.dirname, '../../pack/CREDITS.md'), 'utf8')).toBe(await credits());
   });
 
-  it('gives no alias to two people', () => {
-    expect(twice(all.people.flatMap((p) => [...p.aliases, ...p.riskyAliases]))).toEqual([]);
+  it('gives no alias to two characters', () => {
+    expect(twice(all.characters.flatMap((one) => [...one.aliases, ...one.riskyAliases]))).toEqual([]);
   });
 });
 
 describe('speech with the business pack', () => {
-  for (const person of all.people) {
-    const names = [person.name, ...person.aliases, ...person.riskyAliases];
-    it(`${person.name}: ${names.length} spellings`, () => {
+  for (const character of all.characters) {
+    const names = [character.name, ...character.aliases, ...character.riskyAliases];
+    it(`${character.name}: ${names.length} spellings`, () => {
       const wrong = names.filter((name) => {
         const got = says(`so what would ${name} say right now`);
-        return !(got?.kind === 'quote' && got.personId === person.id);
+        return !(got?.kind === 'quote' && got.characterId === character.id);
       });
       expect(wrong).toEqual([]);
     });
   }
 
-  it('fires every phrase for its own meme', () => {
+  it('fires every phrase for its own reaction', () => {
     const wrong = all.reactions.flatMap((one) =>
       one.phrases.filter((phrase) => {
         const got = says(phrase);
-        // "breaking news" only announces a headline
-        if (one.kind === 'effect' && one.effect === 'breaking-news') return got !== null;
         return !(got?.kind === 'reaction' && got.reactionId === one.id);
       }),
     );

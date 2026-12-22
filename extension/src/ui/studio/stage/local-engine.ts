@@ -20,7 +20,7 @@ import { installOwnership } from '../../../page/owners.ts';
 import { VideoPipe } from '../../../page/video.ts';
 import { getFile, listUserMemes, listUserSounds } from '../../../shared/library.ts';
 import type { EngineMessage, EngineStatus } from '../../../shared/protocol.ts';
-import { loadBaseline, loadMutedPeople, loadOverrides, loadSettings, onStoreChange } from '../../../shared/store.ts';
+import { loadBaseline, loadMutedCharacters, loadOverrides, loadSettings, onStoreChange } from '../../../shared/store.ts';
 import { loadPack } from '../../lib/library.ts';
 import { LocalLink } from './local-link.ts';
 
@@ -61,7 +61,7 @@ function assemble(link: LocalLink, events: LocalEngineEvents): Engine {
       settings: async () => ({ ...(await loadSettings()), enabled: true, gestures: true, voice: true }),
       overrides: loadOverrides,
       baseline: loadBaseline,
-      mutedPeople: loadMutedPeople,
+      mutedCharacters: loadMutedCharacters,
       userMemes: listUserMemes,
       userSounds: listUserSounds,
       pack: loadPack,
@@ -94,7 +94,7 @@ export class LocalEngine {
     this.#beat = window.setInterval(() => this.#engine.beat(), BEAT_MS);
     this.#stopFollowing = onStoreChange((key) => {
       if (key === 'settings' || key === 'baseline') void this.#engine.refresh(key);
-      else if (key === 'overrides' || key === 'mutedPeople') void this.#engine.refresh('library');
+      else if (key === 'overrides' || key === 'mutedCharacters') void this.#engine.refresh('library');
     });
   }
 

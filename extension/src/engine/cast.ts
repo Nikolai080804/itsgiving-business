@@ -1,6 +1,6 @@
 /** Turns a reaction or a quote into something the director can put on screen: pictures loaded, text chosen. */
 import type { Picker } from '../core/picker.ts';
-import type { EffectReaction, Layout, Person, Quote, Reaction } from '../core/types.ts';
+import type { Character, EffectReaction, Layout, Quote, Reaction } from '../core/types.ts';
 import type { Settings } from '../shared/settings.ts';
 import { quoteDuration, type Cause, type Showing } from './director.ts';
 import type { MediaStore } from './media.ts';
@@ -13,15 +13,6 @@ export interface CastParts {
   callMs(): number;
 }
 
-/** For the news banner when nobody said a headline, for example when it was started from the popup. */
-const HEADLINES = [
-  'Meeting could have been an email, sources confirm',
-  'Area man says "let\'s take this offline", never does',
-  'Q4 numbers strong if you squint, says CFO',
-  'Synergies found, nobody knows where',
-  'Consultant borrows watch, charges to tell time',
-] as const;
-
 export class Cast {
   #o: CastParts;
 
@@ -29,8 +20,8 @@ export class Cast {
     this.#o = parts;
   }
 
-  /** `headline` is what the speaker said for the news banner. */
-  async reaction(reaction: Reaction, cause: Cause, headline = ''): Promise<Showing> {
+  /** Everything except 'film', which needs somebody to quote. */
+  async reaction(reaction: Reaction, cause: Cause): Promise<Showing> {
     const base = {
       id: reaction.id,
       title: reaction.title,
@@ -39,10 +30,11 @@ export class Cast {
       sound: reaction.sound,
     };
     if (reaction.kind === 'effect') {
+      if (reaction.effect === 'film') throw new Error('a film scene needs a line');
       return {
         ...base,
         gesture: null, // an effect plays to its end, whatever the hands do
-        scene: { type: 'effect', effect: reaction.effect, params: this.#params(reaction, headline), memory: {} },
+        scene: { type: 'effect', effect: reaction.effect, params: this.#params(reaction), memory: {} },
         release: () => {},
       };
     }
@@ -63,24 +55,17 @@ export class Cast {
     };
   }
 
-  async quote(person: Person, quote: Quote, cause: Cause): Promise<Showing> {
-    const picture = await this.#o.media.picture(person.portrait, person.name, 'portraits');
-    const source = [quote.occasion, quote.occasion.includes(quote.year) ? '' : quote.year, quote.translated ? 'translated' : ''];
+  /** `reaction` is the film effect: it gives the sound. */
+  film(reaction: Reaction, { name, film, year }: Character, quote: Quote, cause: Cause): Showing {
     return {
-      id: `quote:${person.id}`,
-      title: person.name,
+      id: reaction.id,
+      title: name,
       cause,
       durationMs: quoteDuration(quote.text),
       gesture: null,
-      sound: null,
-      scene: {
-        type: 'quote',
-        portrait: picture.frames[0]!,
-        text: quote.text,
-        name: person.name,
-        source: source.filter(Boolean).join(', '),
-      },
-      release: () => picture.release(),
+      sound: reaction.sound,
+      scene: { type: 'film', text: quote.text, name, film: `${film}, ${year}` },
+      release: () => {},
     };
   }
 
@@ -90,16 +75,9 @@ export class Cast {
     return placement !== 'auto' && (own === 'face' || own === 'side') ? placement : own;
   }
 
-  #params(reaction: EffectReaction, headline: string): Record<string, string | number> {
-    switch (reaction.effect) {
-      case 'breaking-news':
-        return { headline: headline || this.#o.picker.line('headline', HEADLINES) };
-      case 'meeting-cost': {
-        const { people, hourly, currency } = this.#o.settings().meeting;
-        return { people, hourly, currency, startedAt: this.#o.callMs() };
-      }
-      default:
-        return {};
-    }
+  #params(reaction: EffectReaction): Record<string, string | number> {
+    if (reaction.effect !== 'meeting-cost') return {};
+    const { people, hourly, currency } = this.#o.settings().meeting;
+    return { people, hourly, currency, startedAt: this.#o.callMs() };
   }
 }

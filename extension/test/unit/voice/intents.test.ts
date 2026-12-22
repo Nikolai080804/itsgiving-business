@@ -1,14 +1,13 @@
 import { describe, expect, test } from 'vitest';
 import type { Reaction } from '../../../src/core/types.ts';
 import { IntentReader, type Intent } from '../../../src/voice/intents.ts';
-import { PEOPLE, breakingNews, meme, person } from './fixture.ts';
+import { CHARACTERS, character, meme } from './fixture.ts';
 
 const REQUESTS = ['what would x say', 'in the words of x', 'as x once said', 'how would x put it'];
 const REACTIONS: Reaction[] = [
   meme('email', ['this could have been an email']),
   meme('pivot', ['pivot', 'time to pivot']),
   meme('off', ['synergy'], false),
-  breakingNews(),
 ];
 const DELAY = 700;
 
@@ -16,7 +15,7 @@ type Event = [ts: number, text: string, kind: 'final' | 'interim'];
 type Fired = { ts: number; intent: Intent };
 
 function reader(over: Partial<ConstructorParameters<typeof IntentReader>[0]> = {}): IntentReader {
-  return new IntentReader({ people: PEOPLE, reactions: REACTIONS, requestPhrases: REQUESTS, delayMs: DELAY, ...over });
+  return new IntentReader({ characters: CHARACTERS, reactions: REACTIONS, requestPhrases: REQUESTS, delayMs: DELAY, ...over });
 }
 
 /** Plays speech events with a tick every 100 ms, as the engine does. */
@@ -34,9 +33,9 @@ function play(events: Event[], r = reader(), until = (events.at(-1)?.[0] ?? 0) +
   return fired;
 }
 
-/** Short form: "quote:lindner", "reaction:pivot", "headline:We are ..." */
+/** Short form: "quote:lindner", "reaction:pivot" */
 function names(fired: Fired[]): string[] {
-  return fired.map(({ intent: i }) => `${i.kind}:${i.kind === 'quote' ? i.personId : i.kind === 'reaction' ? i.reactionId : i.text}`);
+  return fired.map(({ intent: i }) => `${i.kind}:${i.kind === 'quote' ? i.characterId : i.reactionId}`);
 }
 const said = (...texts: string[]) => names(play(texts.map((t, i) => [i * 300, t, 'final'] as Event)));
 
@@ -64,9 +63,9 @@ describe('quote requests', () => {
     expect(said(text)).toEqual([]);
   });
 
-  test('a person switched off or without quotes fires nothing', () => {
-    const people = [{ ...PEOPLE[0]!, enabled: false }, person('merkel', 'Angela Merkel', ['merkel'], [], [])];
-    const r = reader({ people });
+  test('a character switched off or without quotes fires nothing', () => {
+    const characters = [{ ...CHARACTERS[0]!, enabled: false }, character('merkel', 'Angela Merkel', ['merkel'], [], [])];
+    const r = reader({ characters });
     expect(names(play([[0, 'what would lindner say', 'final'], [3000, 'what would merkel say', 'final']], r))).toEqual([]);
   });
 
@@ -100,7 +99,7 @@ describe('quote requests', () => {
       [15000, 'the budget is a mess', 'final'],
       [24000, 'What would Merkel say?', 'final'],
     ]);
-    expect(fired.map((f) => f.intent)).toEqual([{ kind: 'quote', personId: 'merkel', context: 'the budget is a mess What would Merkel say?' }]);
+    expect(fired.map((f) => f.intent)).toEqual([{ kind: 'quote', characterId: 'merkel', context: 'the budget is a mess What would Merkel say?' }]);
   });
 });
 
@@ -248,49 +247,6 @@ describe('a word that the recogniser writes twice', () => {
   test('still counts where the phrase has it twice', () => {
     expect(hear('a win-win situation')).toEqual(['reaction:win']);
     expect(hear('win situation')).toEqual([]);
-  });
-});
-
-describe('breaking news', () => {
-  test('the rest of the sentence becomes the headline', () => {
-    expect(said('Breaking news, we are pivoting to AI.')).toEqual(['headline:We are pivoting to AI']);
-  });
-
-  test('so does the next sentence', () => {
-    const fired = play([[0, 'breaking news', 'final'], [3000, 'we are out of', 'interim'], [3600, 'we are out of coffee', 'final']]);
-    expect(names(fired)).toEqual(['headline:We are out of coffee']);
-    expect(fired[0]!.ts).toBe(3600 + DELAY);
-  });
-
-  test('the sentence may finish after the six seconds if it started in time', () => {
-    const fired = play([[0, 'breaking news', 'final'], [5000, 'the', 'interim'], [6500, 'the merger is', 'interim'], [7500, 'the merger is off', 'final']]);
-    expect(names(fired)).toEqual(['headline:The merger is off']);
-  });
-
-  test('waits while the headline is still being spoken', () => {
-    const fired = play([[0, 'breaking news we are', 'final'], [600, 'hiring', 'interim'], [1500, 'hiring again', 'final']]);
-    expect(names(fired)).toEqual(['headline:We are hiring again']);
-  });
-
-  test('silence for six seconds ends it without anything', () => {
-    expect(names(play([[0, 'breaking news', 'final'], [7000, 'next slide please', 'final']]))).toEqual([]);
-  });
-
-  test('works only once per announcement', () => {
-    expect(names(play([[0, 'breaking news', 'final'], [2000, 'we are hiring', 'final'], [4000, 'next slide please', 'final']]))).toEqual(['headline:We are hiring']);
-  });
-
-  test('phrases inside a headline do not fire, quote requests do', () => {
-    expect(said('breaking news', 'we have to pivot')).toEqual(['headline:We have to pivot']);
-    expect(said('breaking news', 'what would merkel say')).toEqual(['quote:merkel']);
-  });
-
-  test('fillers are no headline', () => {
-    expect(names(play([[0, 'breaking news um', 'final'], [2000, 'uh', 'final'], [3000, 'we are hiring', 'final']]))).toEqual(['headline:We are hiring']);
-  });
-
-  test('does nothing when the effect is switched off', () => {
-    expect(names(play([[0, 'breaking news we are hiring', 'final']], reader({ reactions: [breakingNews(['breaking news'], false)] })))).toEqual([]);
   });
 });
 

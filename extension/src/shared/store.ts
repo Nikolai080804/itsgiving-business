@@ -5,14 +5,14 @@ interface Stored {
   settings: Partial<Settings>;
   overrides: Overrides;
   baseline: StoredBaseline | null;
-  /** People the user switched off. */
-  mutedPeople: string[];
+  /** Film characters the user switched off. */
+  mutedCharacters: string[];
   onboarded: boolean;
 }
 
 type Key = keyof Stored;
 
-const FALLBACK: Stored = { settings: {}, overrides: {}, baseline: null, mutedPeople: [], onboarded: false };
+const FALLBACK: Stored = { settings: {}, overrides: {}, baseline: null, mutedCharacters: [], onboarded: false };
 
 async function read<K extends Key>(key: K): Promise<Stored[K]> {
   const found = await chrome.storage.local.get(key);
@@ -33,7 +33,7 @@ export function withDefaults(stored: Partial<Settings>): Settings {
 export const loadSettings = async (): Promise<Settings> => withDefaults(await read('settings'));
 export const loadOverrides = (): Promise<Overrides> => read('overrides');
 export const loadBaseline = (): Promise<StoredBaseline | null> => read('baseline');
-export const loadMutedPeople = (): Promise<string[]> => read('mutedPeople');
+export const loadMutedCharacters = (): Promise<string[]> => read('mutedCharacters');
 export const loadOnboarded = (): Promise<boolean> => read('onboarded');
 
 export async function saveSettings(change: Partial<Settings>): Promise<Settings> {
@@ -43,7 +43,7 @@ export async function saveSettings(change: Partial<Settings>): Promise<Settings>
 }
 export const saveOverrides = (overrides: Overrides): Promise<void> => chrome.storage.local.set({ overrides });
 export const saveBaseline = (baseline: StoredBaseline | null): Promise<void> => chrome.storage.local.set({ baseline });
-export const saveMutedPeople = (mutedPeople: string[]): Promise<void> => chrome.storage.local.set({ mutedPeople });
+export const saveMutedCharacters = (mutedCharacters: string[]): Promise<void> => chrome.storage.local.set({ mutedCharacters });
 export const saveOnboarded = (): Promise<void> => chrome.storage.local.set({ onboarded: true });
 
 /** Calls back with the key that changed. Returns a function that stops listening. */

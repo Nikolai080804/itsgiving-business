@@ -40,7 +40,7 @@ export function Welcome({ settings, change }: PageProps) {
   return (
     <div class="welcome">
       <header class="studio-head">
-        <span class="os-wortmarke">it's giving business</span>
+        <span class="os-wortmarke">This could've been a meme</span>
         <button type="button" class="link" onClick={() => void finish()}>
           Skip the setup
         </button>
@@ -63,12 +63,12 @@ export function Welcome({ settings, change }: PageProps) {
             <SwitchRow title="Gestures and faces" hint="Hold a pose for half a second and its meme appears." checked={settings.gestures} onChange={(gestures) => change({ gestures })} />
             <SwitchRow
               title="Speech"
-              hint='Ask "What would Christian Lindner say?" and a real quote appears. Uses your microphone. Chrome loads a speech pack once.'
+              hint='Say "buy high, sell low" or "What would Gordon Gekko say?". Uses your microphone. Chrome loads a speech pack once.'
               checked={settings.voice}
               onChange={(voice) => change({ voice })}
             />
             <SwitchRow title="Sounds" hint="Memes make noise, and everyone in the call hears it." checked={settings.sounds} onChange={(sounds) => change({ sounds })} />
-            <p class="os-notiz">Pin our icon first: puzzle icon in Chrome's toolbar, then the pin next to "it's giving business".</p>
+            <p class="os-notiz">Pin our icon first: puzzle icon in Chrome's toolbar, then the pin next to "This could've been a meme".</p>
           </div>
         )}
 

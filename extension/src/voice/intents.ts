@@ -1,17 +1,15 @@
-import type { Person, Reaction } from '../core/types.ts';
-import { toHeadline } from './headline.ts';
-import { matchPerson } from './names.ts';
+import type { Character, Reaction } from '../core/types.ts';
+import { matchCharacter } from './names.ts';
 import { tokenize } from './normalize.ts';
 import { compilePhrase, compileRequest, findPhrase, findRequests } from './phrases.ts';
 import { type Heard, Transcript } from './transcript.ts';
 
 export type Intent =
-  | { kind: 'quote'; personId: string; context: string }
-  | { kind: 'reaction'; reactionId: string; context: string }
-  | { kind: 'headline'; text: string };
+  | { kind: 'quote'; characterId: string; context: string }
+  | { kind: 'reaction'; reactionId: string; context: string };
 
 export interface IntentOptions {
-  people: Person[];
+  characters: Character[];
   reactions: Reaction[];
   requestPhrases: string[];
   /** Pause after the last word before anything fires. */
@@ -19,7 +17,7 @@ export interface IntentOptions {
 }
 
 /** What the words mean, before it is clear that the speaker is done. */
-type Reading = { kind: 'quote'; id: string } | { kind: 'reaction'; id: string } | { kind: 'headline'; text: string } | { kind: 'announcement' };
+type Reading = { kind: 'quote' | 'reaction'; id: string };
 
 interface SpokenPhrase {
   reaction: Reaction;
@@ -37,9 +35,6 @@ const STOP = /[,.;:!?]$/;
 const BEFORE = 3;
 const AFTER = 1;
 
-/** How long after "breaking news" the headline may start. */
-const HEADLINE_WAIT = 6000;
-
 const words = (tokens: Heard[]): string[] => tokens.map((t) => t.word);
 const isRepeated = (word: string, i: number, all: string[]): boolean => word === all[i + 1];
 
@@ -55,8 +50,6 @@ function compile(reactions: Reaction[]): SpokenPhrase[] {
     .filter((p) => p.words.length > 0);
 }
 
-const announces = (r: Reaction): boolean => r.kind === 'effect' && r.effect === 'breaking-news';
-
 /**
  * Listens for requests and phrases. Nothing fires before the speaker has
  * paused, and everything said fires at most once.
@@ -65,10 +58,8 @@ export class IntentReader {
   private options: IntentOptions;
   private requests: ReturnType<typeof compileRequest> = [];
   private phrases: SpokenPhrase[] = [];
-  private people: Person[] = [];
+  private characters: Character[] = [];
   private readonly transcript = new Transcript();
-  /** Until when a headline may start, null when nobody announced one. */
-  private headlineUntil: number | null = null;
   /** Transcript state that turned out to mean nothing. */
   private dull = '';
 
@@ -81,7 +72,7 @@ export class IntentReader {
     this.options = { ...this.options, ...options };
     this.requests = this.options.requestPhrases.flatMap(compileRequest);
     this.phrases = compile(this.options.reactions);
-    this.people = this.options.people.filter((p) => p.enabled && p.quotes.length > 0);
+    this.characters = this.options.characters.filter((one) => one.enabled && one.quotes.length > 0);
     this.dull = '';
   }
 
@@ -107,44 +98,24 @@ export class IntentReader {
     return this.fire(reading, !pending, ts);
   }
 
-  private fire(reading: Reading, withInterim: boolean, ts: number): Intent | null {
+  private fire(reading: Reading, withInterim: boolean, ts: number): Intent {
     const context = this.transcript.context(ts);
-    this.headlineUntil = reading.kind === 'announcement' ? this.transcript.spokenAt + HEADLINE_WAIT : null;
     this.transcript.use(withInterim);
-    switch (reading.kind) {
-      case 'quote':
-        return { kind: 'quote', personId: reading.id, context };
-      case 'reaction':
-        return { kind: 'reaction', reactionId: reading.id, context };
-      case 'headline':
-        return { kind: 'headline', text: reading.text };
-      case 'announcement':
-        return null;
-    }
+    return reading.kind === 'quote' ? { kind: 'quote', characterId: reading.id, context } : { kind: 'reaction', reactionId: reading.id, context };
   }
 
   private read(tokens: Heard[]): Reading | null {
     if (tokens.length === 0) return null;
-    return this.readRequest(tokens) ?? this.readHeadline(tokens) ?? this.readPhrase(tokens);
+    return this.readRequest(tokens) ?? this.readPhrase(tokens);
   }
 
   private readRequest(tokens: Heard[]): Reading | null {
     const hits = findRequests(words(tokens.filter((t) => !t.filler)), this.requests);
     for (const hit of hits.reverse()) {
-      const match = matchPerson(hit.slot, this.people, true);
-      if (match) return { kind: 'quote', id: match.person.id };
+      const match = matchCharacter(hit.slot, this.characters, true);
+      if (match) return { kind: 'quote', id: match.character.id };
     }
     return null;
-  }
-
-  /** Everything after "breaking news", or the next sentence once it was announced. */
-  private readHeadline(tokens: Heard[]): Reading | null {
-    const ends = this.phrases.filter((p) => announces(p.reaction)).flatMap((p) => locate(tokens, p)?.end ?? []);
-    const expected = this.headlineUntil !== null && tokens[0]!.ts <= this.headlineUntil;
-    if (ends.length === 0 && !expected) return null;
-    const text = toHeadline(rawText(tokens.slice(Math.max(0, ...ends))));
-    if (text) return { kind: 'headline', text };
-    return ends.length > 0 ? { kind: 'announcement' } : null;
   }
 
   private readPhrase(tokens: Heard[]): Reading | null {
@@ -156,8 +127,6 @@ export class IntentReader {
     return best && { kind: 'reaction', id: best.id };
   }
 }
-
-const rawText = (tokens: Heard[]): string => tokens.map((t) => t.raw).filter(Boolean).join(' ');
 
 /** Position of the phrase in `tokens`, fillers included. */
 function locate(tokens: Heard[], phrase: SpokenPhrase): { start: number; end: number } | null {

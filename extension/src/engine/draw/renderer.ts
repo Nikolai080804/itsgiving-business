@@ -1,7 +1,7 @@
 import type { Anchors, Box } from '../../shared/protocol.ts';
 import type { ActiveScene, Renderer, Scene } from './types.ts';
-import { drawBingo } from './bingo.ts';
 import { EFFECTS, WITH_PERSON } from './effects/index.ts';
+import { drawFilm } from './film.ts';
 import { loadFonts } from './fonts.ts';
 import type { ResolveUrl } from './fonts.ts';
 import { facePx, flip, unitOf } from './layout.ts';
@@ -9,7 +9,6 @@ import { drawMeme } from './meme.ts';
 import type { Pass } from './pass.ts';
 import { glide } from './pass.ts';
 import { PersonLayer } from './person.ts';
-import { drawQuote, forgetBreaks } from './quote.ts';
 import { clearSprites } from './sprites.ts';
 
 type Ctx = OffscreenCanvasRenderingContext2D;
@@ -38,10 +37,8 @@ export function drawScene(c: Pass, active: ActiveScene): void {
   switch (scene.type) {
     case 'meme':
       return drawMeme(c, scene, active);
-    case 'quote':
-      return drawQuote(c, scene, active);
-    case 'bingo':
-      return drawBingo(c, scene, active);
+    case 'film':
+      return drawFilm(c, scene, active);
     case 'effect':
       return EFFECTS[scene.effect](c, scene, active);
   }
@@ -52,13 +49,7 @@ const keyOf = ({ scene, seed }: ActiveScene): string =>
 
 /** Anchors of the mirror image. */
 export function mirrorAnchors(a: Anchors): Anchors {
-  const turn = <T extends { x: number }>(p: T): T => ({ ...p, x: 1 - p.x });
-  return {
-    ts: a.ts,
-    face: a.face ? { ...a.face, x: 1 - a.face.x - a.face.w } : null,
-    index: a.index ? turn(a.index) : null,
-    palms: a.palms.map(turn),
-  };
+  return { ts: a.ts, face: a.face && { ...a.face, x: 1 - a.face.x - a.face.w } };
 }
 
 export class CanvasRenderer implements Renderer {
@@ -76,15 +67,14 @@ export class CanvasRenderer implements Renderer {
     await loadFonts(this.#options.resolveUrl ?? ((path) => chrome.runtime.getURL(path)));
     // Anything painted before that has the wrong letters.
     clearSprites();
-    forgetBreaks();
   }
 
   needsPerson(scenes: ActiveScene[]): boolean {
     return scenes.some((a) => a.scene.type === 'effect' && WITH_PERSON.has(a.scene.effect) && !this.#showings.get(keyOf(a))?.failed);
   }
 
-  setMask(data: Float32Array | null, width: number, height: number): void {
-    this.#person.setMask(data, width, height);
+  setMask(data: Float32Array | null, width: number, height: number, now = performance.now()): void {
+    this.#person.setMask(data, width, height, now);
   }
 
   compose(frame: Picture, scenes: ActiveScene[], anchors: Anchors): ImageBitmap {
@@ -186,6 +176,16 @@ export class CanvasRenderer implements Renderer {
       anchors: mirrored ? mirrorAnchors(anchors) : anchors,
       hasPerson: this.#person.ready,
       drawPerson: () => this.#person.draw(ctx, frame, mirrored),
+      drawShape: (colour, agoMs, place) => this.#person.drawShape(ctx, { w, h }, mirrored, colour, agoMs, place),
+      drawZoomed: (scale, zx, zy) => {
+        ctx.save();
+        ctx.translate(zx, zy);
+        ctx.scale(scale, scale);
+        ctx.translate(-zx, -zy);
+        if (mirrored) ctx.transform(-1, 0, 0, 1, w, 0);
+        ctx.drawImage(frame, 0, 0);
+        ctx.restore();
+      },
       mirrored,
       face: { x, y, w: fw, h: fh },
       sawFace: s.sawFace,

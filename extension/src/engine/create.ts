@@ -6,7 +6,7 @@ import { GestureReader } from '../core/gestures/classify.ts';
 import type { Pack } from '../core/types.ts';
 import { getFile, listUserMemes, listUserSounds } from '../shared/library.ts';
 import type { EngineMessage } from '../shared/protocol.ts';
-import { loadBaseline, loadMutedPeople, loadOverrides, loadSettings, onStoreChange } from '../shared/store.ts';
+import { loadBaseline, loadMutedCharacters, loadOverrides, loadSettings, onStoreChange } from '../shared/store.ts';
 import { browserCodec } from './decode.ts';
 import { MediaPipeDetector } from './detector.ts';
 import { createRenderer } from './draw/renderer.ts';
@@ -24,7 +24,7 @@ const BEAT_MS = 1000;
 
 /**
  * `send` gets what the hook would get and must pass on the transfer list. Settings, overrides, the
- * resting face and muted people are followed from here on. For changed uploads call
+ * resting face and muted characters are followed from here on. For changed uploads call
  * engine.refresh('library'): a page does not receive the runtime messages it sends itself.
  */
 export function createEngine(send: (message: EngineMessage, transfer: Transferable[]) => void): RunningEngine {
@@ -46,7 +46,7 @@ export function createEngine(send: (message: EngineMessage, transfer: Transferab
       settings: loadSettings,
       overrides: loadOverrides,
       baseline: loadBaseline,
-      mutedPeople: loadMutedPeople,
+      mutedCharacters: loadMutedCharacters,
       userMemes: listUserMemes,
       userSounds: listUserSounds,
       pack: async () => (await fetch(url('pack/pack.json'))).json() as Promise<Pack>,
@@ -55,7 +55,7 @@ export function createEngine(send: (message: EngineMessage, transfer: Transferab
   });
   const stopFollowing = onStoreChange((key) => {
     if (key === 'settings' || key === 'baseline') void engine.refresh(key);
-    else if (key === 'overrides' || key === 'mutedPeople') void engine.refresh('library');
+    else if (key === 'overrides' || key === 'mutedCharacters') void engine.refresh('library');
   });
   const beat = setInterval(() => engine.beat(), BEAT_MS);
   return {

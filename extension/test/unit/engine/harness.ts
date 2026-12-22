@@ -30,6 +30,8 @@ export class Rig {
   scenes: ActiveScene[] = [];
   looks: Parts[] = [];
   masks = 0;
+  /** The gestures the engine last asked the reader to look for. */
+  wanted: ReadonlySet<string> = new Set();
   fails: { look?: boolean; compose?: boolean; mirrored?: boolean; sendPicture?: boolean; load?: boolean; pack?: boolean } = {};
   needsPerson = false;
   detector: Detector & { averageMs: number };
@@ -112,7 +114,7 @@ export class Rig {
         settings: async () => this.settings,
         overrides: async () => this.overrides,
         baseline: async () => null,
-        mutedPeople: async () => this.muted,
+        mutedCharacters: async () => this.muted,
         pack: async () => {
           if (this.fails.pack) throw new Error('no pack');
           return pack;
@@ -124,8 +126,8 @@ export class Rig {
       media: this.media,
       sight: new Sight({
         detector: this.detector,
-        reader: { setBaseline: () => {}, setSensitivity: () => {}, read: () => ({ gesture: this.pose }) },
-        anchorsOf: (frame) => ({ ts: frame.ts, face: null, index: null, palms: [] }),
+        reader: { setBaseline: () => {}, setSensitivity: () => {}, setWanted: (gestures) => void (this.wanted = gestures), read: () => ({ gesture: this.pose }) },
+        anchorsOf: (frame) => ({ ts: frame.ts, face: null }),
         onProblem: (error) => this.engine.fail(error),
       }),
       now: () => this.t,

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { mergeLibrary } from '../../../src/core/merge.ts';
 import { Picker, seededRandom } from '../../../src/core/picker.ts';
-import { effect, meme, pack, person } from './helpers.ts';
+import { character, effect, meme, pack } from './helpers.ts';
 
 const stonks = meme('stonks', { gesture: 'thumbs_up', sound: { store: 'user', key: 'sound-1' } });
 const rain = effect('rain', { gesture: 'thumbs_up' });
 const mine = meme('meme-1', { gesture: 'thumbs_up', origin: 'user' });
-const shipped = pack({ reactions: [stonks, rain], people: [person('merkel', 'Angela Merkel')] });
+const shipped = pack({ reactions: [stonks, rain], characters: [character('gordon-gekko', 'Gordon Gekko'), character('yoda', 'Yoda')] });
 const ids = (list: { id: string }[] | undefined) => list?.map((item) => item.id);
 
 describe('mergeLibrary', () => {
@@ -33,8 +33,9 @@ describe('mergeLibrary', () => {
     expect(mergeLibrary(shipped, {}, [], [], []).reactions[0]?.sound).toBeNull();
   });
 
-  it('switches muted people off', () => {
-    expect(mergeLibrary(shipped, {}, [], [], ['merkel']).people[0]?.enabled).toBe(false);
+  it('switches muted characters off and leaves the others', () => {
+    expect(mergeLibrary(shipped, {}, [], [], ['gordon-gekko']).characters.map((one) => one.enabled)).toEqual([false, true]);
+    expect(shipped.characters[0]?.enabled).toBe(true);
   });
 });
 
@@ -59,6 +60,14 @@ describe('Picker', () => {
     const next = (list: Parameters<Picker['turn']>[1]) => picker.turn('thumbs_up', list)?.id;
     expect([next([stonks, rain]), next([stonks, rain]), next([stonks, rain])]).toEqual(['stonks', 'rain', 'stonks']);
     expect(next([rain, mine])).toBe('rain');
+  });
+
+  it('never quotes the same character twice in a row', () => {
+    const picker = new Picker(seededRandom(3));
+    const shown = Array.from({ length: 50 }, () => picker.character(shipped.characters)?.id);
+    expect(shown.every((id, i) => id !== shown[i - 1])).toBe(true);
+    expect(new Set(shown).size).toBe(2);
+    expect(picker.character([])).toBeNull();
   });
 
   it('repeats itself with the same seed', () => {

@@ -34,5 +34,5 @@ export function recordingName(type: string, format: Format, now: Date): string {
   const two = (n: number) => String(n).padStart(2, '0');
   const day = `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
   const time = `${two(now.getHours())}${two(now.getMinutes())}${two(now.getSeconds())}`;
-  return `giving-business-${day}-${time}-${format.replace(':', 'x')}.${type.startsWith('video/mp4') ? 'mp4' : 'webm'}`;
+  return `business-meme-${day}-${time}-${format.replace(':', 'x')}.${type.startsWith('video/mp4') ? 'mp4' : 'webm'}`;
 }

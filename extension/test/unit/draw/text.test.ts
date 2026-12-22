@@ -1,6 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { changeOf } from '../../../src/engine/draw/effects/air-chart.ts';
-import { FALLBACK, headline, TICKER } from '../../../src/engine/draw/effects/breaking-news.ts';
 import { costOf, money } from '../../../src/engine/draw/effects/meeting-cost.ts';
 import { balance, bare, captionParts, fitText, shorten, wrap } from '../../../src/engine/draw/text.ts';
 
@@ -60,41 +58,6 @@ describe('small text helpers', () => {
     expect(bare('„Schwach wie Flasche leer!“')).toBe('Schwach wie Flasche leer!');
     expect(bare('He said "no" to me')).toBe('He said "no" to me');
     expect(bare("Don't panic")).toBe("Don't panic");
-  });
-});
-
-describe('air chart label', () => {
-  it('computes the change from first to last', () => {
-    expect(changeOf(0.4, 0.6)).toEqual({ text: '+50%', verdict: 'PROJECTED', tone: 'up' });
-    expect(changeOf(0.8, 0.4)).toEqual({ text: '−50%', verdict: 'RESTRUCTURING', tone: 'down' });
-    expect(changeOf(0.5, 0.51)).toMatchObject({ text: '+2%', tone: 'flat' });
-    expect(changeOf(0.5, 0.5).text).toBe('0%');
-  });
-
-  it('has words for extremes and survives a zero', () => {
-    expect(changeOf(0.1, 0.9).verdict).toBe('PRE-REVENUE');
-    expect(changeOf(0.9, 0.1).verdict).toBe('ONE-OFF EFFECT');
-    expect(changeOf(0, 1).text).toBe('+10,000%');
-  });
-});
-
-describe('breaking news', () => {
-  it('turns a spoken sentence into a headline', () => {
-    expect(headline('  we will  hit the\nnumbers this quarter. ')).toBe('We will hit the numbers this quarter');
-    expect(headline('is this still on mute?')).toBe('Is this still on mute?');
-    expect(headline('')).toBe(FALLBACK);
-    expect(headline(undefined)).toBe(FALLBACK);
-  });
-
-  it('cuts long sentences at a word', () => {
-    const long = headline('we have decided to postpone the reorganisation of the reorganisation until the consultants return from their retreat in Tuscany');
-    expect(long.length).toBeLessThanOrEqual(96);
-    expect(long.endsWith('…')).toBe(true);
-  });
-
-  it('has a ticker with enough to say', () => {
-    expect(TICKER.length).toBeGreaterThanOrEqual(6);
-    expect(new Set(TICKER).size).toBe(TICKER.length);
   });
 });
 

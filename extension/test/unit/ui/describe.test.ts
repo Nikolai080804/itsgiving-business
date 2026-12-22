@@ -6,8 +6,8 @@ const meme = { ...newMeme('m', 'Stonks'), gesture: 'thumb_up', phrases: ['to the
 
 describe('how a meme is fired, in words', () => {
   it('names gesture and first phrase', () => {
-    expect(howToFire(meme)).toBe('Thumbs up or say "to the moon"');
-    expect(howToFire({ ...meme, phrases: [] })).toBe('Thumbs up');
+    expect(howToFire(meme)).toBe('Thumb up or say "to the moon"');
+    expect(howToFire({ ...meme, phrases: [] })).toBe('Thumb up');
     expect(howToFire({ ...meme, gesture: null })).toBe('Say "to the moon"');
     expect(howToFire({ gesture: 'gone_from_a_later_version', phrases: [] })).toBe('Only by click or at random');
   });
@@ -15,7 +15,7 @@ describe('how a meme is fired, in words', () => {
 
 describe('search', () => {
   it('looks at title, gesture, phrases and captions, every word must be there', () => {
-    for (const search of ['', 'ston', 'thumbs', 'MOON', 'euros revenue']) expect(matches(meme, search), search).toBe(true);
+    for (const search of ['', 'ston', 'thumb up', 'MOON', 'euros revenue']) expect(matches(meme, search), search).toBe(true);
     expect(matches(meme, 'moon landing')).toBe(false);
   });
 });

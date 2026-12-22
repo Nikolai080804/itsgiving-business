@@ -19,14 +19,10 @@ export interface Box {
   h: number;
 }
 
-/** Where things are in the picture, 0..1 of the video, unmirrored. */
+/** Where the face is in the picture, 0..1 of the video, unmirrored. */
 export interface Anchors {
   ts: number;
   face: Box | null;
-  /** Tip of the first index finger. */
-  index: { x: number; y: number } | null;
-  /** Both palms, for effects that come out of the hands. */
-  palms: { x: number; y: number }[];
 }
 
 export const ENGINE_FRAME_ID = 'igb-engine';
@@ -116,13 +112,6 @@ export type VoiceStatus =
   | { state: 'blocked'; reason: string }
   | { state: 'unsupported' };
 
-export interface BingoState {
-  words: string[];
-  hit: boolean[];
-  /** Index list of the completed line, null while running. */
-  line: number[] | null;
-}
-
 /** What the engine tells popup and studio. */
 export interface EngineStatus {
   title: string;
@@ -159,7 +148,7 @@ export type RuntimeMessage =
   | { m: 'here?' }
   /** These three are answered with a FireAnswer. */
   | { m: 'fire'; reactionId: string }
-  | { m: 'fire-quote'; personId: string; quoteId?: string }
+  | { m: 'fire-quote'; characterId: string; quoteId?: string }
   | { m: 'random' }
   | { m: 'clear' }
   /** Uploads or overrides changed: reload the library. */

@@ -10,7 +10,7 @@ export function Switches({ settings, change, status }: { settings: Settings; cha
   return (
     <section class="switches" aria-label="What is on">
       <SwitchRow title="Gestures and faces" hint="Hold a pose, the meme appears" checked={settings.gestures} onChange={(gestures) => change({ gestures })} />
-      <SwitchRow title="Speech" hint='"What would Christian Lindner say?"' checked={settings.voice} onChange={(voice) => change({ voice })}>
+      <SwitchRow title="Speech" hint='"What would Gordon Gekko say?"' checked={settings.voice} onChange={(voice) => change({ voice })}>
         {speech && (
           <div class="note" data-tone={speech.tone} aria-live="polite">
             <p>{speech.text}</p>
@@ -24,16 +24,6 @@ export function Switches({ settings, change, status }: { settings: Settings; cha
         {soundsNeedRejoin(settings, status) && (
           <p class="note" data-tone="problem" role="status">
             Reload the tab and join again. Then others hear the sounds.
-          </p>
-        )}
-      </SwitchRow>
-      <SwitchRow title="Buzzword bingo" hint="Ticks off what you say. Needs speech." checked={settings.bingo} onChange={(bingo) => change({ bingo })}>
-        {settings.bingo && !settings.voice && (
-          <p class="note" data-tone="problem">
-            Speech is off.{' '}
-            <button type="button" class="link" onClick={() => change({ voice: true })}>
-              Turn on speech
-            </button>
           </p>
         )}
       </SwitchRow>

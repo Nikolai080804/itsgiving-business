@@ -114,8 +114,9 @@ it('shows something only in the tab in front with a camera, but clears everywher
   const tell = (message: RuntimeMessage) => onRuntime(message, popup, (answer) => answers.push(answer));
   tell({ m: 'random' });
   tell({ m: 'fire', reactionId: 'stonks' });
-  tell({ m: 'fire-quote', personId: 'merkel' });
+  tell({ m: 'fire-quote', characterId: 'gordon-gekko', quoteId: 'lunch' });
   expect([engine.random, engine.fire, engine.fireQuote].map((f) => f.mock.calls.length)).toEqual([1, 1, 1]);
+  expect(engine.fireQuote).toHaveBeenCalledWith('gordon-gekko', 'lunch');
   document.visibilityState = 'hidden';
   tell({ m: 'random' });
   document.visibilityState = 'visible';

@@ -24,7 +24,7 @@ describe('recording format', () => {
 
   it('names the file by time and shape', () => {
     const at = new Date(2026, 11, 22, 9, 5, 7);
-    expect(recordingName('video/mp4;codecs=x', '9:16', at)).toBe('giving-business-2026-12-22-090507-9x16.mp4');
-    expect(recordingName('video/webm', '16:9', at)).toBe('giving-business-2026-12-22-090507-16x9.webm');
+    expect(recordingName('video/mp4;codecs=x', '9:16', at)).toBe('business-meme-2026-12-22-090507-9x16.mp4');
+    expect(recordingName('video/webm', '16:9', at)).toBe('business-meme-2026-12-22-090507-16x9.webm');
   });
 });

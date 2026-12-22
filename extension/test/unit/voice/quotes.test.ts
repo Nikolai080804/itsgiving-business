@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
 import { pickQuote } from '../../../src/voice/quotes.ts';
-import { person, quote } from './fixture.ts';
+import { character, quote } from './fixture.ts';
 
-const p = person('x', 'X', [], [], [quote('a', ['budget', 'tax cuts']), quote('b', ['delay', 'waiting']), quote('c', ['digital'])]);
+const p = character('x', 'X', [], [], [quote('a', ['budget', 'tax cuts']), quote('b', ['delay', 'waiting']), quote('c', ['digital'])]);
 
 test('topic words in the context decide, also inflected', () => {
   expect(pickQuote(p, 'the project is delayed again', []).id).toBe('b');
@@ -10,7 +10,7 @@ test('topic words in the context decide, also inflected', () => {
 });
 
 test('more matching topics win', () => {
-  const q = person('y', 'Y', [], [], [quote('one', ['money']), quote('two', ['money', 'time'])]);
+  const q = character('y', 'Y', [], [], [quote('one', ['money']), quote('two', ['money', 'time'])]);
   expect(pickQuote(q, 'time is money', []).id).toBe('two');
 });
 
@@ -23,7 +23,7 @@ test('never the same quote twice in a row, even when it fits best', () => {
   expect(pickQuote(p, 'budget', ['a']).id).not.toBe('a');
 });
 
-test('quotes of other people in between do not lift that rule', () => {
+test('quotes of other characters in between do not lift that rule', () => {
   expect(pickQuote(p, 'budget', ['a', 'other-1']).id).not.toBe('a');
 });
 
@@ -35,10 +35,10 @@ test('without a topic the least recently used comes next, unused first', () => {
 });
 
 test('a single quote may repeat', () => {
-  const only = person('z', 'Z', [], [], [quote('solo')]);
+  const only = character('z', 'Z', [], [], [quote('solo')]);
   expect(pickQuote(only, '', ['solo']).id).toBe('solo');
 });
 
-test('a person without quotes is a caller mistake', () => {
-  expect(() => pickQuote(person('n', 'N', [], [], []), '', [])).toThrow(/no quotes/);
+test('a character without quotes is a caller mistake', () => {
+  expect(() => pickQuote(character('n', 'N', [], [], []), '', [])).toThrow(/no quotes/);
 });

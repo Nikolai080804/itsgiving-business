@@ -1,4 +1,4 @@
-import type { EffectReaction, MemeReaction, Pack, Person } from '../../../src/core/types.ts';
+import type { EffectReaction, Character, MemeReaction, Pack } from '../../../src/core/types.ts';
 import type { Showing } from '../../../src/engine/director.ts';
 
 /** Counts closings: a bitmap that is never closed leaks, one that is closed twice was used after it was gone. */
@@ -52,32 +52,28 @@ export const effect = (id: string, change: Partial<EffectReaction> = {}): Effect
   durationMs: 8000,
   enabled: true,
   origin: 'pack',
-  effect: 'money-rain',
+  effect: 'rainbow',
   ...change,
 });
 
-export const person = (id: string, name: string, change: Partial<Person> = {}): Person => ({
+export const character = (id: string, name: string, change: Partial<Character> = {}): Character => ({
   id,
   name,
-  role: 'Politician',
-  portrait: { store: 'pack', key: `${id}.jpg` },
-  credit: { author: 'Somebody', license: 'CC BY 4.0' },
+  film: 'Wall Street',
+  year: '1987',
   aliases: [],
   riskyAliases: [],
-  quotes: [
-    { id: `${id}-1`, text: 'Better not to govern than to govern wrongly.', translated: true, year: '2017', occasion: 'Berlin', sourceUrl: 'https://example.org', fits: [] },
-  ],
+  quotes: [{ id: `${id}-1`, text: 'Lunch is for wimps.', sourceUrl: 'https://example.org', fits: [] }],
   enabled: true,
   ...change,
 });
 
 export const pack = (change: Partial<Pack> = {}): Pack => ({
-  version: 1,
+  version: 2,
   reactions: [],
-  people: [],
+  characters: [],
   sounds: [],
   requestPhrases: ['what would x say'],
-  buzzwords: ['synergy', 'leverage', 'alignment', 'low-hanging fruit', 'deep dive', 'bandwidth', 'circle back', 'stakeholder', 'roadmap'],
   ...change,
 });
 

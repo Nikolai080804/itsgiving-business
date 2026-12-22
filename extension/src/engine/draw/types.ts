@@ -1,8 +1,8 @@
 import type { CaptionBox, EffectId, Layout } from '../../core/types.ts';
-import type { Anchors, BingoState } from '../../shared/protocol.ts';
+import type { Anchors } from '../../shared/protocol.ts';
 
 /** What can be on screen. Built by the director, drawn by the renderer. */
-export type Scene = MemeScene | QuoteScene | EffectScene | BingoScene;
+export type Scene = MemeScene | FilmScene | EffectScene;
 
 export interface MemeScene {
   type: 'meme';
@@ -16,29 +16,25 @@ export interface MemeScene {
   captionBoxes: CaptionBox[];
 }
 
-export interface QuoteScene {
-  type: 'quote';
-  portrait: ImageBitmap;
+/** The camera picture as a scene from a film, with a line as the subtitle. */
+export interface FilmScene {
+  type: 'film';
   text: string;
   name: string;
-  /** "Bundestag, 2017" or "Bundestag, 2017, translated". */
-  source: string;
+  /** "Wall Street, 1987". */
+  film: string;
 }
+
+/** 'film' is a scene of its own. */
+export type DrawnEffect = Exclude<EffectId, 'film'>;
 
 export interface EffectScene {
   type: 'effect';
-  effect: EffectId;
-  /** breaking-news: headline. meeting-cost: people, hourly, currency, startedAt (ms ago the call began). */
+  effect: DrawnEffect;
+  /** meeting-cost: people, hourly, currency, startedAt (ms ago the call began). */
   params: Record<string, string | number>;
-  /** Whatever an effect must remember between frames, e.g. the drawn chart line. Starts empty. */
+  /** Whatever an effect must remember between frames, e.g. where a card was put. Starts empty. */
   memory: Record<string, unknown>;
-}
-
-export interface BingoScene {
-  type: 'bingo';
-  state: BingoState;
-  /** Index of the square ticked last, for the highlight. */
-  latest: number | null;
 }
 
 export interface ActiveScene {
@@ -60,6 +56,10 @@ export interface DrawContext {
   /** Puts the person back on top of what has been drawn. Does nothing without a mask. */
   drawPerson(): void;
   hasPerson: boolean;
+  /** The person as a flat shape in one colour, as seen `agoMs` ago. False without a mask. */
+  drawShape(colour: string, agoMs: number, place: (ctx: OffscreenCanvasRenderingContext2D) => void): boolean;
+  /** The camera picture again, enlarged around a point of this pass. */
+  drawZoomed(scale: number, x: number, y: number): void;
 }
 
 export interface Renderer {
@@ -68,7 +68,7 @@ export interface Renderer {
   /** True when one of the scenes needs the person mask. */
   needsPerson(scenes: ActiveScene[]): boolean;
   /** mask: confidence per pixel, 1 = person, or null. */
-  setMask(data: Float32Array | null, width: number, height: number): void;
+  setMask(data: Float32Array | null, width: number, height: number, now?: number): void;
   /** The picture for the call. Does not close `frame`. */
   compose(frame: ImageBitmap | OffscreenCanvas, scenes: ActiveScene[], anchors: Anchors): ImageBitmap;
   /** The picture for the user's own preview, drawn on the mirror image. Call after `compose` for the same frame. */

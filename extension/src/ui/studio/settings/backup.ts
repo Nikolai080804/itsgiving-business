@@ -5,7 +5,7 @@
 import type { Layout, MediaRef, MemeReaction, SoundItem } from '../../../core/types.ts';
 import { getFile, listUserMemes, listUserSounds, newId, saveUserMeme, saveUserSound } from '../../../shared/library.ts';
 import type { Overrides, ReactionOverride } from '../../../shared/settings.ts';
-import { loadMutedPeople, loadOverrides } from '../../../shared/store.ts';
+import { loadMutedCharacters, loadOverrides } from '../../../shared/store.ts';
 import { addChanges } from '../../lib/library.ts';
 import { LIMITS, linesOf, newMeme } from '../memes/draft.ts';
 import { openSound, type OpenedSound } from '../sounds/open.ts';
@@ -20,13 +20,13 @@ const LIMIT_ENTRIES = 500;
 
 interface Backup {
   format: typeof FORMAT;
-  /** 1 had no overrides and no mutedPeople. */
-  version: 2;
+  /** 1 had no overrides, 2 had people instead of film characters. */
+  version: 3;
   memes: MemeReaction[];
   sounds: SoundItem[];
   /** Changes to shipped memes. */
   overrides: Overrides;
-  mutedPeople: string[];
+  mutedCharacters: string[];
   files: Record<string, { type: string; base64: string }>;
 }
 
@@ -38,16 +38,16 @@ async function toBase64(blob: Blob): Promise<string> {
 }
 
 export async function exportBackup(): Promise<Blob> {
-  const [memes, sounds, overrides, mutedPeople] = await Promise.all([listUserMemes(), listUserSounds(), loadOverrides(), loadMutedPeople()]);
+  const [memes, sounds, overrides, mutedCharacters] = await Promise.all([listUserMemes(), listUserSounds(), loadOverrides(), loadMutedCharacters()]);
   const files: Backup['files'] = {};
   for (const key of [...memes, ...sounds].map((item) => item.media.key)) {
     const blob = await getFile(key);
     if (blob) files[key] = { type: blob.type, base64: await toBase64(blob) };
   }
-  const content: Backup = { format: FORMAT, version: 2, memes, sounds, overrides, mutedPeople, files };
+  const content: Backup = { format: FORMAT, version: 3, memes, sounds, overrides, mutedCharacters, files };
   const file = new Blob([JSON.stringify(content)], { type: 'application/json' });
   // Better no file than one that cannot be imported again.
-  if (file.size > LIMIT_BYTES || memes.length + sounds.length + Object.keys(overrides).length + mutedPeople.length > LIMIT_ENTRIES) {
+  if (file.size > LIMIT_BYTES || memes.length + sounds.length + Object.keys(overrides).length + mutedCharacters.length > LIMIT_ENTRIES) {
     throw new Error(`Too much for one file. The limit is ${LIMIT_MB} MB and ${LIMIT_ENTRIES} entries.`);
   }
   return file;
@@ -87,7 +87,7 @@ export interface Openers {
 export interface Imported {
   memes: number;
   sounds: number;
-  /** Shipped memes with changes, and people switched off. */
+  /** Shipped memes with changes, and characters switched off. */
   changes: number;
   /** Entries that could not be read. */
   skipped: number;
@@ -99,8 +99,8 @@ export async function importBackup(backup: Blob, open: Openers = { picture: prep
   const content = parse(await backup.text());
   const files = isObject(content.files) ? content.files : {};
   const changed = Object.entries(isObject(content.overrides) ? content.overrides : {});
-  const people: unknown[] = Array.isArray(content.mutedPeople) ? content.mutedPeople : [];
-  if (content.memes.length + content.sounds.length + changed.length + people.length > LIMIT_ENTRIES) {
+  const characters: unknown[] = Array.isArray(content.mutedCharacters) ? content.mutedCharacters : [];
+  if (content.memes.length + content.sounds.length + changed.length + characters.length > LIMIT_ENTRIES) {
     throw new Error(`This file has too many entries. The limit is ${LIMIT_ENTRIES}.`);
   }
 
@@ -175,7 +175,7 @@ export async function importBackup(backup: Blob, open: Openers = { picture: prep
     if (!Object.keys(fields).length) throw new Error('No change');
     return [id, fields] as const;
   });
-  const muted = await readEach(people, (id) => {
+  const muted = await readEach(characters, (id) => {
     if (!isText(id, 80)) throw new Error('Not a person');
     return id;
   });

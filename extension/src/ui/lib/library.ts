@@ -5,7 +5,7 @@ import type { MediaRef, Pack, Reaction, SoundItem } from '../../core/types.ts';
 import { deleteUserSound, getFile, listUserMemes, listUserSounds } from '../../shared/library.ts';
 import type { RuntimeMessage } from '../../shared/protocol.ts';
 import type { Overrides } from '../../shared/settings.ts';
-import { loadMutedPeople, loadOverrides, onStoreChange, saveMutedPeople, saveOverrides } from '../../shared/store.ts';
+import { loadMutedCharacters, loadOverrides, onStoreChange, saveMutedCharacters, saveOverrides } from '../../shared/store.ts';
 import { tell } from './messages.ts';
 import { overrideFor, withOverride } from './overrides.ts';
 
@@ -26,7 +26,7 @@ export async function loadLibrary(): Promise<Library> {
     loadOverrides(),
     listUserMemes(),
     listUserSounds(),
-    loadMutedPeople(),
+    loadMutedCharacters(),
   ]);
   return {
     ...mergeLibrary(shipped, overrides, memes, sounds, muted),
@@ -66,13 +66,13 @@ export const removeSound = (sound: SoundItem): Promise<void> =>
   });
 
 /** Adds changes from a backup, returns how many are new. What the user has changed here already stays. */
-export const addChanges = (overrides: Overrides, people: string[]): Promise<number> =>
+export const addChanges = (overrides: Overrides, characters: string[]): Promise<number> =>
   inTurn(async () => {
-    const [current, muted] = await Promise.all([loadOverrides(), loadMutedPeople()]);
+    const [current, muted] = await Promise.all([loadOverrides(), loadMutedCharacters()]);
     const added = Object.keys(overrides).filter((id) => !Object.hasOwn(current, id));
-    const more = [...new Set(people)].filter((id) => !muted.includes(id));
+    const more = [...new Set(characters)].filter((id) => !muted.includes(id));
     if (added.length) await saveOverrides({ ...overrides, ...current });
-    if (more.length) await saveMutedPeople([...muted, ...more]);
+    if (more.length) await saveMutedCharacters([...muted, ...more]);
     return added.length + more.length;
   });
 
@@ -96,7 +96,7 @@ export function useLibrary(): { library: Library | null; error: string | null; r
     };
     chrome.runtime.onMessage.addListener(onMessage);
     const stop = onStoreChange((key) => {
-      if (key === 'overrides' || key === 'mutedPeople') void reload();
+      if (key === 'overrides' || key === 'mutedCharacters') void reload();
     });
     return () => {
       chrome.runtime.onMessage.removeListener(onMessage);
@@ -106,7 +106,7 @@ export function useLibrary(): { library: Library | null; error: string | null; r
   return { library, error, reload };
 }
 
-export type MediaKind = 'media' | 'sounds' | 'portraits';
+export type MediaKind = 'media' | 'sounds';
 
 export async function mediaBlob(ref: MediaRef, kind: MediaKind): Promise<Blob | null> {
   if (ref.store === 'user') return getFile(ref.key);

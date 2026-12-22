@@ -94,7 +94,7 @@ chrome.runtime.onMessage.addListener((message: RuntimeMessage | BridgeKeyMessage
     case 'fire':
       return show(() => running.fire(message.reactionId));
     case 'fire-quote':
-      return show(() => running.fireQuote(message.personId, message.quoteId));
+      return show(() => running.fireQuote(message.characterId, message.quoteId));
     case 'random':
       return show(() => running.random());
     case 'clear':

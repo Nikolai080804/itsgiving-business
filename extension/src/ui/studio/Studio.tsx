@@ -16,7 +16,7 @@ const NAV: { route: Route; label: string; icon: IconName }[] = [
   { route: 'stage', label: 'Stage', icon: 'stage' },
   { route: 'memes', label: 'Memes', icon: 'memes' },
   { route: 'sounds', label: 'Sounds', icon: 'sounds' },
-  { route: 'quotes', label: 'Quotes', icon: 'quotes' },
+  { route: 'quotes', label: 'Movie quotes', icon: 'quotes' },
   { route: 'settings', label: 'Settings', icon: 'settings' },
 ];
 
@@ -43,7 +43,7 @@ export function Studio() {
 
   useEffect(() => {
     const page = NAV.find((n) => n.route === route)?.label ?? 'Welcome';
-    document.title = `${page} | it's giving business`;
+    document.title = `${page} | This could've been a meme`;
   }, [route]);
 
   if (error) {
@@ -65,7 +65,7 @@ export function Studio() {
     <div class="studio">
       <header class="studio-head">
         <a class="os-wortmarke" href="#stage">
-          it's giving business
+          This could've been a meme
         </a>
         <label class="studio-master">
           <span class="os-text-klein">{settings.enabled ? 'On in your calls' : 'Off in your calls'}</span>
@@ -96,7 +96,7 @@ function Loading() {
   return (
     <div class="studio" aria-busy="true">
       <header class="studio-head">
-        <span class="os-wortmarke">it's giving business</span>
+        <span class="os-wortmarke">This could've been a meme</span>
       </header>
       <nav aria-hidden="true" />
       <main>

@@ -1,12 +1,18 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { effect, meme, pack, person } from './helpers.ts';
+import { character, effect, meme, pack } from './helpers.ts';
 import { Rig } from './harness.ts';
 
 const stonks = meme('stonks', { gesture: 'thumb_up', captions: ['STONKS'] });
 const rain = effect('rain', { gesture: 'thumb_up' });
 const fine = meme('fine', { phrases: ['this is fine'] });
-const merkel = person('merkel', 'Angela Merkel');
-const shipped = pack({ reactions: [stonks, fine], people: [merkel], requestPhrases: ['what would x say'] });
+const movie = effect('movie-quote', { effect: 'film', phrases: ['give me a movie quote'] });
+const gekko = character('gordon-gekko', 'Gordon Gekko', {
+  quotes: [
+    { id: 'greed', text: 'Greed, for lack of a better word, is good.', sourceUrl: 'https://example.org', fits: ['budget'] },
+    { id: 'lunch', text: 'Lunch is for wimps.', sourceUrl: 'https://example.org', fits: ['lunch'] },
+  ],
+});
+const shipped = pack({ reactions: [stonks, fine, movie], characters: [gekko], requestPhrases: ['what would x say'] });
 
 let rig: Rig;
 afterEach(() => expect(rig.leaks()).toEqual([]));
@@ -27,8 +33,8 @@ describe('loading', () => {
     await rig.start();
     expect(rig.engine.status()).toMatchObject({ detector: 'failed', error: 'no WebGL' });
     rig.frame();
-    rig.say('what would Angela Merkel say');
-    expect((await rig.run(1500)).active).toBe('quote:merkel');
+    rig.say('what would Gordon Gekko say');
+    expect((await rig.run(1500)).active).toBe('movie-quote');
     expect(rig.looks).toHaveLength(0);
   });
 
@@ -84,9 +90,9 @@ describe('speech', () => {
   it('replaces a gesture meme', async () => {
     rig = await new Rig({ voice: true }, shipped).start();
     expect((await rig.hold('thumb_up', 1200)).active).toBe('stonks');
-    rig.say('so what would Angela Merkel say');
-    expect((await rig.hold('thumb_up', 1200)).active).toBe('quote:merkel');
-    expect(rig.scenes[0]?.scene).toMatchObject({ type: 'quote', name: 'Angela Merkel', source: 'Berlin, 2017, translated' });
+    rig.say('so what would Gordon Gekko say');
+    expect((await rig.hold('thumb_up', 1200)).active).toBe('movie-quote');
+    expect(rig.scenes[0]?.scene).toMatchObject({ type: 'film', name: 'Gordon Gekko', film: 'Wall Street, 1987' });
   });
 
   it('fires a phrase, and nothing while speech is off', async () => {
@@ -106,39 +112,71 @@ describe('speech', () => {
     rig = await new Rig({ voice: true }, shipped).start();
     rig.frame();
     rig.t += 60_000;
-    rig.say('what would Angela Merkel say');
+    rig.say('what would Gordon Gekko say');
     rig.t += 3000;
     expect((await rig.run(1500)).active).toBeNull();
   });
 
-  it('puts the spoken headline into the banner', async () => {
-    const news = effect('news', { effect: 'breaking-news', phrases: ['breaking news'], durationMs: 9000 });
-    rig = await new Rig({ voice: true }, pack({ reactions: [news] })).start();
+  it('turns a request for a movie quote into a film scene', async () => {
+    rig = await new Rig({ voice: true }, shipped).start();
     rig.frame();
-    rig.say('breaking news the budget is gone');
-    expect((await rig.run(1500)).active).toBe('news');
-    expect(rig.scenes[0]?.scene).toMatchObject({ params: { headline: 'The budget is gone' } });
+    rig.say('give me a movie quote');
+    expect((await rig.run(1500)).active).toBe('movie-quote');
+    expect(rig.scenes[0]?.scene).toMatchObject({ type: 'film', name: 'Gordon Gekko' });
+  });
+
+  it('shows the rainbow for buy high, sell low', async () => {
+    const rainbow = effect('rainbow', { phrases: ['buy high sell low'] });
+    rig = await new Rig({ voice: true }, pack({ reactions: [rainbow] })).start();
+    rig.frame();
+    rig.say('buy high, sell low');
+    expect((await rig.run(1500)).active).toBe('rainbow');
+    expect(rig.scenes[0]?.scene).toMatchObject({ type: 'effect', effect: 'rainbow' });
   });
 
   it('asks the bridge to listen only while a camera is on', async () => {
     rig = await new Rig({ voice: true }, shipped).start();
     expect(rig.commands).toEqual([{ b: 'quiet' }]);
     rig.frame();
-    expect(rig.commands.at(-1)).toMatchObject({ b: 'listen', lang: 'en-US', engine: 'device', hints: ['Angela Merkel', 'this is fine'] });
+    expect(rig.commands.at(-1)).toMatchObject({ b: 'listen', lang: 'en-US', engine: 'device', hints: ['Gordon Gekko', 'this is fine', 'give me a movie quote'] });
     rig.t += 5000;
     rig.engine.beat();
     expect(rig.commands.at(-1)).toEqual({ b: 'quiet' });
     rig.engine.receive({ igb: 'mic', mode: 'raw' });
     expect(rig.commands).toHaveLength(3);
   });
+});
 
-  it('shows the bingo card after a buzzword', async () => {
-    rig = await new Rig({ voice: true, bingo: true }, pack()).start();
+describe('film quotes', () => {
+  const fired = async (over = shipped, quoteId?: string) => {
+    rig = await new Rig({}, over).start();
     rig.frame();
-    rig.say('we need more synergy here');
-    expect((await rig.run(200)).active).toBe('bingo');
-    expect(rig.scenes[0]?.scene).toMatchObject({ type: 'bingo' });
-    expect((await rig.run(3600)).active).toBeNull();
+    rig.engine.fireQuote('gordon-gekko', quoteId);
+    await rig.settle();
+    return rig.frame({ compose: true });
+  };
+
+  it('show the line the popup asked for', async () => {
+    expect((await fired(shipped, 'lunch')).active).toBe('movie-quote');
+    expect(rig.scenes[0]?.scene).toMatchObject({ type: 'film', text: 'Lunch is for wimps.' });
+    expect((await rig.run(6000)).active).toBeNull();
+  });
+
+  it('pick the line that fits what was just said', async () => {
+    rig = await new Rig({ voice: true }, shipped).start();
+    rig.frame();
+    rig.say('where do we go for lunch, what would Gordon Gekko say');
+    await rig.run(1500);
+    expect(rig.scenes[0]?.scene).toMatchObject({ text: 'Lunch is for wimps.' });
+  });
+
+  it('stay away when the film effect is switched off, unless clicked', async () => {
+    const off = pack({ reactions: [{ ...movie, enabled: false }], characters: [gekko] });
+    rig = await new Rig({ voice: true }, off).start();
+    rig.frame();
+    rig.say('what would Gordon Gekko say');
+    expect((await rig.run(1500)).active).toBeNull();
+    expect((await fired(off)).active).toBe('movie-quote');
   });
 });
 
@@ -182,6 +220,14 @@ describe('changes in the middle of a showing', () => {
     expect((await rig.run(500)).active).toBe('stonks');
     expect(rig.looks.length).toBeGreaterThan(5);
     expect(rig.looks.every((parts) => parts.face && !parts.hands && !parts.body)).toBe(true);
+  });
+
+  it('looks only for gestures of memes that are switched on', async () => {
+    rig = await new Rig({}, pack({ reactions: [stonks, meme('no', { gesture: 'thumb_down' })] })).start();
+    expect([...rig.wanted].sort()).toEqual(['thumb_down', 'thumb_up']);
+    rig.overrides = { stonks: { enabled: false } };
+    await rig.engine.refresh('library');
+    expect([...rig.wanted]).toEqual(['thumb_down']);
   });
 
   it('the shown meme is switched off: it goes', async () => {

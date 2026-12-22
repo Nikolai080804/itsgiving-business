@@ -39,8 +39,8 @@ describe('MediaStore', () => {
     const [a, b] = await Promise.all([media.picture(pack('stonks.png'), 'Stonks'), media.picture(pack('stonks.png'), 'Stonks')]);
     expect(a).toBe(b);
     expect(FakeBitmap.all.map((f) => f.name)).toEqual(['chrome-extension://id/pack/media/stonks.png']);
-    expect((await media.picture(pack('merkel.jpg'), 'M', 'portraits')).frames).toHaveLength(1);
-    expect(FakeBitmap.all.at(-1)?.name).toBe('chrome-extension://id/pack/portraits/merkel.jpg');
+    await media.sound(pack('disco.mp3'));
+    expect(await codec.sound.mock.calls[0]![0].text()).toBe('chrome-extension://id/pack/sounds/disco.mp3');
   });
 
   it('gives a card with the title for a broken file and says why', async () => {

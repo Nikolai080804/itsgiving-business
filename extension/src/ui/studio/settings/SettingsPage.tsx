@@ -60,8 +60,7 @@ export function SettingsPage({ settings, change, library, reload }: PageProps) {
       </Section>
 
       <Section title="Speech">
-        <SwitchRow title="Speech" hint="Fires quotes and memes when you say the words." checked={settings.voice} onChange={(voice) => change({ voice })} />
-        <SwitchRow title="Buzzword bingo" hint="A card in the corner ticks off buzzwords as you say them. Needs speech." checked={settings.bingo} onChange={(bingo) => change({ bingo })} />
+        <SwitchRow title="Speech" hint="Movie quotes and memes appear when you say the words." checked={settings.voice} onChange={(voice) => change({ voice })} />
         <Setting label="Where speech is recognised" hint={ENGINE_HINT[settings.voiceEngine]}>
           <Choice label="Where speech is recognised" value={settings.voiceEngine} options={ENGINES} onChange={(voiceEngine) => change({ voiceEngine })} />
         </Setting>

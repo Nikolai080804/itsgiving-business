@@ -1,0 +1,725 @@
+{
+  "requestPhrases": [
+    "what would X say",
+    "what would X say right now",
+    "what would X say about this",
+    "what would X say to that",
+    "what did X say",
+    "what did X once say",
+    "how did X put it",
+    "how would X put it",
+    "in the words of X",
+    "as X once said",
+    "as X would say",
+    "X would say",
+    "what would X tell us",
+    "give me an X quote",
+    "quote X",
+    "what's X's take",
+    "any wise words from X",
+    "let's ask X",
+    "what does X think",
+    "what do they say in X",
+    "as they say in X",
+    "give me a quote from X"
+  ],
+  "characters": [
+    {
+      "id": "michael-scott",
+      "name": "Michael Scott",
+      "film": "The Office",
+      "year": "2005",
+      "aliases": [
+        "michael scott",
+        "mike scott",
+        "michael scot"
+      ],
+      "riskyAliases": [
+        "the office"
+      ],
+      "quotes": [
+        {
+          "id": "bankruptcy",
+          "text": "I declare bankruptcy!",
+          "sourceUrl": "https://en.wikiquote.org/wiki/The_Office_(season_4)",
+          "fits": [
+            "runway",
+            "cash",
+            "debt",
+            "money",
+            "bankrupt",
+            "insolvent"
+          ]
+        },
+        {
+          "id": "feared",
+          "text": "Would I rather be feared or loved? Umm... easy, both.",
+          "sourceUrl": "https://en.wikiquote.org/wiki/The_Office_(season_2)",
+          "fits": [
+            "leadership",
+            "manager",
+            "boss",
+            "team",
+            "culture"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gordon-gekko",
+      "name": "Gordon Gekko",
+      "film": "Wall Street",
+      "year": "1987",
+      "aliases": [
+        "gordon gekko",
+        "gekko",
+        "gordon gecko",
+        "gordon geko",
+        "gordon gekkow"
+      ],
+      "riskyAliases": [
+        "gecko",
+        "wall street"
+      ],
+      "quotes": [
+        {
+          "id": "greed",
+          "text": "Greed, for lack of a better word, is good.",
+          "sourceUrl": "https://en.wikiquote.org/wiki/Wall_Street_(1987_film)",
+          "fits": [
+            "money",
+            "profit",
+            "budget",
+            "greed",
+            "bonus",
+            "margin"
+          ]
+        },
+        {
+          "id": "lunch",
+          "text": "Lunch is for wimps.",
+          "sourceUrl": "https://en.wikiquote.org/wiki/Wall_Street_(1987_film)",
+          "fits": [
+            "lunch",
+            "break",
+            "food",
+            "calendar",
+            "hungry"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jordan-belfort",
+      "name": "Jordan Belfort",
+      "film": "The Wolf of Wall Street",
+      "year": "2013",
+      "aliases": [
+        "jordan belfort",
+        "belfort",
+        "jordan belford",
+        "jordan bellfort"
+      ],
+      "riskyAliases": [
+        "wolf of wall street",
+        "the wolf of wall street"
+      ],
+      "quotes": [
+        {
+          "id": "pen",
+          "text": "Sell me this pen.",
+          "sourceUrl": "https://www.ladbible.com/entertainment/film/real-wolf-wall-street-jordan-belfort-sell-me-pen-response-331712-20250118",
+          "fits": [
+            "sales",
+            "pitch",
+            "product",
+            "demo",
+            "customer",
+            "interview"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jerry-maguire",
+      "name": "Jerry Maguire",
+      "film": "Jerry Maguire",
+      "year": "1996",
+      "aliases": [
+        "jerry maguire",
+        "jerry mcguire",
+        "rod tidwell",
+        "tidwell"
+      ],
+      "riskyAliases": [],
+      "quotes": [
+        {
+          "id": "show-me",
+          "text": "Show me the money!",
+          "sourceUrl": "https://en.wikiquote.org/wiki/Jerry_Maguire",
+          "fits": [
+            "money",
+            "salary",
+            "funding",
+            "revenue",
+            "payment",
+            "raise"
+          ]
+        },
+        {
+          "id": "help",
+          "text": "Help me help you.",
+          "sourceUrl": "https://en.wikiquote.org/wiki/Jerry_Maguire",
+          "fits": [
+            "help",
+            "feedback",
+            "support",
+            "client",
+            "deadline",
+            "blocker"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "blake",
+      "name": "Blake",
+      "film": "Glengarry Glen Ross",
+      "year": "1992",
+      "aliases": [],
+      "riskyAliases": [
+        "blake",
+        "glengarry glen ross",
+        "glengarry",
+        "glen gary glen ross",
+        "glengarry glenn ross"
+      ],
+      "quotes": [
+        {
+          "id": "coffee",
+          "text": "Coffee's for closers only.",
+          "sourceUrl": "https://en.wikiquote.org/wiki/Glengarry_Glen_Ross_(film)",
+          "fits": [
+            "coffee",
+            "quota",
+            "performance",
+            "deals",
+            "sales"
+          ]
+        },
+        {
+          "id": "abc",
+          "text": "Always be closing.",
+          "sourceUrl": "https://en.wikiquote.org/wiki/Glengarry_Glen_Ross_(film)",
+          "fits": [
+            "sales",
+            "closing",
+            "pipeline",
+            "deal",
+            "target"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sean-parker",
+      "name": "Sean Parker",
+      "film": "The Social Network",
+      "year": "2010",
+      "aliases": [
+        "sean parker",
+        "shawn parker",
+        "shaun parker"
+      ],
+      "riskyAliases": [
+        "the social network",
+        "social network"
+      ],
+      "quotes": [
+        {
+          "id": "billion",
+          "text": "A million dollars isn't cool. You know what's cool? A billion dollars.",
+          "sourceUrl": "https://en.wikiquote.org/wiki/The_Social_Network",
+          "fits": [
+            "valuation",
+            "startup",
+            "funding",
+            "unicorn",
+            "million",
+            "scale"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vito-corleone",
+      "name": "Vito Corleone",
+      "film": "The Godfather",
+      "year": "1972",
+      "aliases": [
+        "vito corleone",
+        "don corleone",
+        "vito corleoni",
+        "don vito"
+      ],
+      "riskyAliases": [
+        "godfather",
+        "the godfather"
+      ],
+      "quotes": [
+        {
+          "id": "offer",
+          "text": "I'm gonna make him an offer he can't refuse.",
+          "sourceUrl": "https://en.wikiquote.org/wiki/The_Godfather",
+          "fits": [
+            "offer",
+            "negotiation",
+            "deal",
+            "salary",
+            "contract"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "michael-corleone",
+      "name": "Michael Corleone",
+      "film": "The Godfather",
+      "year": "1972",
+      "aliases": [
+        "michael corleone",
+        "michael corleoni",
+        "mike corleone"
+      ],
+      "riskyAliases": [
+        "corleone"
+      ],
+      "quotes": [
+        {
+          "id": "business",
+          "text": "It's not personal, Sonny. It's strictly business.",
+          "sourceUrl": "https://en.wikiquote.org/wiki/The_Godfather",
+          "fits": [
+            "feedback",
+            "layoffs",
+            "rejection",
+            "conflict",
+            "decision"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "michael-burry",
+      "name": "Michael Burry",
+      "film": "The Big Short",
+      "year": "2015",
+      "aliases": [
+        "michael burry",
+        "mike burry",
+        "doctor burry",
+        "michael bury",
+        "michael berry"
+      ],
+      "riskyAliases": [
+        "burry",
+        "berry",
+        "the big short",
+        "big short"
+      ],
+      "quotes": [
+        {
+          "id": "early",
+          "text": "I may have been early, but I'm not wrong.",
+          "sourceUrl": "https://en.wikiquote.org/wiki/The_Big_Short_(film)",
+          "fits": [
+            "timing",
+            "forecast",
+            "prediction",
+            "risk",
+            "investment",
+            "delay"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "john-tuld",
+      "name": "John Tuld",
+      "film": "Margin Call",
+      "year": "2011",
+      "aliases": [
+        "john tuld",
+        "tuld",
+        "john tulde",
+        "john tould"
+      ],
+      "riskyAliases": [
+        "margin call"
+      ],
+      "quotes": [
+        {
+          "id": "first",
+          "text": "Be first, be smarter, or cheat.",
+          "sourceUrl": "https://en.wikiquote.org/wiki/Margin_Call_(film)",
+          "fits": [
+            "competition",
+            "strategy",
+            "speed",
+            "market",
+            "launch"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mark-hanna",
+      "name": "Mark Hanna",
+      "film": "The Wolf of Wall Street",
+      "year": "2013",
+      "aliases": [
+        "mark hanna",
+        "mark hannah",
+        "marc hanna"
+      ],
+      "riskyAliases": [
+        "hanna",
+        "hannah"
+      ],
+      "quotes": [
+        {
+          "id": "fugazi",
+          "text": "Fugazi, fugazzi. It's a wazzy, it's a woozy.",
+          "sourceUrl": "https://en.wikiquote.org/wiki/The_Wolf_of_Wall_Street_(2013_film)",
+          "fits": [
+            "valuation",
+            "forecast",
+            "numbers",
+            "stocks",
+            "crypto",
+            "projections"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "harvey-specter",
+      "name": "Harvey Specter",
+      "film": "Suits",
+      "year": "2011",
+      "aliases": [
+        "harvey specter",
+        "harvey spectre",
+        "harvey spector"
+      ],
+      "riskyAliases": [
+        "harvey",
+        "suits"
+      ],
+      "quotes": [
+        {
+          "id": "win-big",
+          "text": "You want to lose small, I want to win big.",
+          "sourceUrl": "https://en.wikiquote.org/wiki/Suits_(TV_series)",
+          "fits": [
+            "risk",
+            "negotiation",
+            "settlement",
+            "strategy",
+            "deal",
+            "win"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "don-draper",
+      "name": "Don Draper",
+      "film": "Mad Men",
+      "year": "2007",
+      "aliases": [
+        "don draper",
+        "don drapper",
+        "dawn draper"
+      ],
+      "riskyAliases": [
+        "draper",
+        "mad men",
+        "madmen"
+      ],
+      "quotes": [
+        {
+          "id": "money",
+          "text": "That's what the money is for!",
+          "sourceUrl": "https://en.wikiquote.org/wiki/Mad_Men_(season_4)",
+          "fits": [
+            "thanks",
+            "credit",
+            "salary",
+            "appreciation",
+            "overtime"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "miranda-priestly",
+      "name": "Miranda Priestly",
+      "film": "The Devil Wears Prada",
+      "year": "2006",
+      "aliases": [
+        "miranda priestly",
+        "miranda priestley",
+        "miranda presley"
+      ],
+      "riskyAliases": [
+        "miranda",
+        "the devil wears prada",
+        "devil wears prada"
+      ],
+      "quotes": [
+        {
+          "id": "all",
+          "text": "That's all.",
+          "sourceUrl": "https://en.wikiquote.org/wiki/The_Devil_Wears_Prada_(film)",
+          "fits": [
+            "end",
+            "wrap",
+            "done",
+            "meeting",
+            "agenda"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "joker",
+      "name": "The Joker",
+      "film": "The Dark Knight",
+      "year": "2008",
+      "aliases": [
+        "the joker"
+      ],
+      "riskyAliases": [
+        "joker",
+        "the dark knight",
+        "dark knight"
+      ],
+      "quotes": [
+        {
+          "id": "free",
+          "text": "If you're good at something, never do it for free.",
+          "sourceUrl": "https://en.wikiquote.org/wiki/The_Dark_Knight_(film)",
+          "fits": [
+            "unpaid",
+            "internship",
+            "freelance",
+            "pricing",
+            "rate",
+            "free"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jim-lovell",
+      "name": "Jim Lovell",
+      "film": "Apollo 13",
+      "year": "1995",
+      "aliases": [
+        "jim lovell",
+        "jim lovel",
+        "jim love well"
+      ],
+      "riskyAliases": [
+        "apollo 13",
+        "apollo thirteen"
+      ],
+      "quotes": [
+        {
+          "id": "houston",
+          "text": "Houston, we have a problem.",
+          "sourceUrl": "https://en.wikiquote.org/wiki/Apollo_13_(film)",
+          "fits": [
+            "problem",
+            "bug",
+            "outage",
+            "error",
+            "crisis"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chief-brody",
+      "name": "Chief Brody",
+      "film": "Jaws",
+      "year": "1975",
+      "aliases": [
+        "chief brody",
+        "martin brody",
+        "chief brodie",
+        "martin brodie"
+      ],
+      "riskyAliases": [
+        "brody",
+        "jaws"
+      ],
+      "quotes": [
+        {
+          "id": "boat",
+          "text": "You're gonna need a bigger boat.",
+          "sourceUrl": "https://en.wikiquote.org/wiki/Jaws_(film)",
+          "fits": [
+            "scope",
+            "workload",
+            "capacity",
+            "team",
+            "resources",
+            "competitor"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "darth-vader",
+      "name": "Darth Vader",
+      "film": "Star Wars",
+      "year": "1977",
+      "aliases": [
+        "darth vader",
+        "darth vada",
+        "dart vader",
+        "lord vader"
+      ],
+      "riskyAliases": [
+        "vader",
+        "star wars"
+      ],
+      "quotes": [
+        {
+          "id": "faith",
+          "text": "I find your lack of faith disturbing.",
+          "sourceUrl": "https://en.wikiquote.org/wiki/Star_Wars_(film)",
+          "fits": [
+            "doubt",
+            "skeptical",
+            "concerns",
+            "risk",
+            "plan"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yoda",
+      "name": "Yoda",
+      "film": "The Empire Strikes Back",
+      "year": "1980",
+      "aliases": [
+        "yoda",
+        "master yoda",
+        "yodha"
+      ],
+      "riskyAliases": [
+        "yoga",
+        "empire strikes back"
+      ],
+      "quotes": [
+        {
+          "id": "try",
+          "text": "Do... or do not. There is no try.",
+          "sourceUrl": "https://en.wikiquote.org/wiki/The_Empire_Strikes_Back",
+          "fits": [
+            "try",
+            "maybe",
+            "effort",
+            "commitment",
+            "deadline"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "terminator",
+      "name": "The Terminator",
+      "film": "The Terminator",
+      "year": "1984",
+      "aliases": [
+        "the terminator",
+        "terminator"
+      ],
+      "riskyAliases": [],
+      "quotes": [
+        {
+          "id": "back",
+          "text": "I'll be back.",
+          "sourceUrl": "https://en.wikiquote.org/wiki/The_Terminator",
+          "fits": [
+            "break",
+            "leaving",
+            "later",
+            "followup",
+            "brb"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "colonel-jessup",
+      "name": "Colonel Jessup",
+      "film": "A Few Good Men",
+      "year": "1992",
+      "aliases": [
+        "colonel jessup",
+        "colonel jessep",
+        "jessup"
+      ],
+      "riskyAliases": [
+        "a few good men"
+      ],
+      "quotes": [
+        {
+          "id": "truth",
+          "text": "You can't handle the truth!",
+          "sourceUrl": "https://en.wikiquote.org/wiki/A_Few_Good_Men",
+          "fits": [
+            "truth",
+            "honest",
+            "feedback",
+            "numbers",
+            "results"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jack-dawson",
+      "name": "Jack Dawson",
+      "film": "Titanic",
+      "year": "1997",
+      "aliases": [
+        "jack dawson",
+        "jack dorson"
+      ],
+      "riskyAliases": [
+        "titanic"
+      ],
+      "quotes": [
+        {
+          "id": "king",
+          "text": "I'm the king of the world!",
+          "sourceUrl": "https://en.wikiquote.org/wiki/Titanic_(1997_film)",
+          "fits": [
+            "win",
+            "success",
+            "celebrate",
+            "promotion",
+            "record",
+            "closed"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'vitest';
-import { matchPerson } from '../../../src/voice/names.ts';
-import { PEOPLE, person } from './fixture.ts';
+import { matchCharacter } from '../../../src/voice/names.ts';
+import { CHARACTERS, character } from './fixture.ts';
 
-const inRequest = (said: string) => matchPerson(said, PEOPLE, true)?.person.id ?? null;
-const inPassing = (said: string) => matchPerson(said, PEOPLE, false)?.person.id ?? null;
+const inRequest = (said: string) => matchCharacter(said, CHARACTERS, true)?.character.id ?? null;
+const inPassing = (said: string) => matchCharacter(said, CHARACTERS, false)?.character.id ?? null;
 
 describe('exact names', () => {
   test('match anywhere in the words, with a full score', () => {
-    expect(matchPerson('yesterday Christian Lindner said no', PEOPLE, false)).toMatchObject({ person: { id: 'lindner' }, score: 1 });
+    expect(matchCharacter('yesterday Christian Lindner said no', CHARACTERS, false)).toMatchObject({ character: { id: 'lindner' }, score: 1 });
     expect(inPassing("Merkel's successor")).toBe('merkel');
   });
 
@@ -30,8 +30,8 @@ describe('exact names', () => {
     for (const s of ['Cem Özdemir', 'Cem Ozdemir', 'cem oezdemir']) expect(inPassing(s)).toBe('oezdemir');
   });
 
-  test('people switched off are not found', () => {
-    expect(matchPerson('christian lindner', [{ ...PEOPLE[0]!, enabled: false }], true)).toBeNull();
+  test('characters switched off are not found', () => {
+    expect(matchCharacter('christian lindner', [{ ...CHARACTERS[0]!, enabled: false }], true)).toBeNull();
   });
 });
 
@@ -76,24 +76,24 @@ describe('words that only sound a bit like a name', () => {
 });
 
 describe('ties', () => {
-  test('two people named equally well: nobody', () => {
+  test('two characters named equally well: nobody', () => {
     expect(inRequest('christian lindner and angela merkel')).toBeNull();
-    const twins = [person('a', 'Anna Schmitz', ['schmitz']), person('b', 'Bernd Schmitz', ['schmitz'])];
-    expect(matchPerson('schmitz', twins, true)).toBeNull();
+    const twins = [character('a', 'Anna Schmitz', ['schmitz']), character('b', 'Bernd Schmitz', ['schmitz'])];
+    expect(matchCharacter('schmitz', twins, true)).toBeNull();
   });
 
-  test('the full name decides between two people with the same surname', () => {
-    const twins = [person('a', 'Anna Schmitz', ['schmitz']), person('b', 'Bernd Schmitz', ['schmitz'])];
-    expect(matchPerson('bernd schmitz', twins, true)?.person.id).toBe('b');
+  test('the full name decides between two characters with the same surname', () => {
+    const twins = [character('a', 'Anna Schmitz', ['schmitz']), character('b', 'Bernd Schmitz', ['schmitz'])];
+    expect(matchCharacter('bernd schmitz', twins, true)?.character.id).toBe('b');
   });
 
   test('an exact name beats one that only sounds similar', () => {
-    const pair = [person('lindner', 'Christian Lindner', ['lindner']), person('lintner', 'Karl Lintner', ['lintner'])];
-    expect(matchPerson('lintner', pair, true)?.person.id).toBe('lintner');
+    const pair = [character('lindner', 'Christian Lindner', ['lindner']), character('lintner', 'Karl Lintner', ['lintner'])];
+    expect(matchCharacter('lintner', pair, true)?.character.id).toBe('lintner');
   });
 });
 
-test('no people, no words', () => {
-  expect(matchPerson('merkel', [], true)).toBeNull();
-  expect(matchPerson('', PEOPLE, true)).toBeNull();
+test('no characters, no words', () => {
+  expect(matchCharacter('merkel', [], true)).toBeNull();
+  expect(matchCharacter('', CHARACTERS, true)).toBeNull();
 });

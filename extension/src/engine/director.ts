@@ -1,11 +1,10 @@
 // Adapted from Overreact (MIT, Taradepan R and the Overreact contributors), src/director.js.
 /**
- * Decides what is on screen and for how long. One main showing at a time, plus the bingo card.
+ * Decides what is on screen and for how long. One showing at a time.
  * Pure: every method gets the time, nothing here starts a timer.
  */
 import type { MediaRef } from '../core/types.ts';
-import type { BingoState } from '../shared/protocol.ts';
-import type { ActiveScene, BingoScene, Scene } from './draw/types.ts';
+import type { ActiveScene, Scene } from './draw/types.ts';
 
 export const TIMES = {
   minHeldMs: 1600,
@@ -16,8 +15,6 @@ export const TIMES = {
   pauseMs: 1200,
   /** No look at the hands for this long: nobody knows whether the pose is still held. */
   blindMs: 500,
-  bingoTickMs: 3500,
-  bingoLineMs: 6000,
 } as const;
 
 export type Cause = 'gesture' | 'speech' | 'user';
@@ -26,7 +23,7 @@ export interface Showing {
   id: string;
   title: string;
   cause: Cause;
-  scene: Exclude<Scene, BingoScene>;
+  scene: Scene;
   durationMs: number;
   /** The pose that keeps it on screen. Null when it runs for durationMs whatever the hands do. */
   gesture: string | null;
@@ -43,33 +40,19 @@ interface Running {
   releasedAt: number | null;
 }
 
-interface Card {
-  scene: BingoScene;
-  startedAt: number;
-  until: number;
-  seed: number;
-}
-
-export interface DirectorEvents {
-  /** The card with the completed line has gone: deal a new one. */
-  onLineShown?(): void;
-  random?(): number;
-}
-
 /** Reading time for a quote. */
 export const quoteDuration = (text: string): number => Math.min(8000, 2500 + 45 * text.length);
 
 export class Director {
   #running: Running | null = null;
-  #card: Card | null = null;
   #pausedUntil = 0;
-  #events: DirectorEvents;
+  #random: () => number;
 
-  constructor(events: DirectorEvents = {}) {
-    this.#events = events;
+  constructor(random: () => number = Math.random) {
+    this.#random = random;
   }
 
-  /** What is showing, without the bingo card. */
+  /** What is showing. */
   get current(): Showing | null {
     return this.#running?.showing ?? null;
   }
@@ -95,59 +78,32 @@ export class Director {
     else running.releasedAt ??= now;
   }
 
-  /** Shows the card after a new tick. `latest` is the square ticked last. */
-  bingo(state: BingoState, latest: number | null, now: number): void {
-    this.tick(now);
-    const until = now + (state.line ? TIMES.bingoLineMs : TIMES.bingoTickMs);
-    this.#card = {
-      scene: { type: 'bingo', state, latest },
-      startedAt: this.#card?.startedAt ?? now,
-      seed: this.#card?.seed ?? this.#seed(),
-      until,
-    };
-  }
-
   /** Ends whatever has run its time. */
   tick(now: number): void {
     if (this.#running && now >= this.#endsAt(this.#running, now)) this.#end(now);
-    if (this.#card && now >= this.#card.until) this.hideBingo();
   }
 
   /** The stop button. */
   clear(now: number): void {
     this.#end(now);
-    this.hideBingo();
   }
 
-  hideBingo(): void {
-    const line = this.#card?.scene.state.line;
-    this.#card = null;
-    if (line) this.#events.onLineShown?.();
-  }
-
-  /** What to draw, main showing first. */
-  scenes(now: number): ActiveScene[] {
+  /** What to draw, null when the camera should pass through. */
+  active(now: number): ActiveScene | null {
     this.tick(now);
-    const out: ActiveScene[] = [];
-    if (this.#running) {
-      const { showing, startedAt, seed } = this.#running;
-      out.push({ scene: showing.scene, elapsed: now - startedAt, remaining: this.#remaining(this.#running, now), seed });
-    }
-    if (this.#card) {
-      const { scene, startedAt, until, seed } = this.#card;
-      out.push({ scene, elapsed: now - startedAt, remaining: until - now, seed });
-    }
-    return out;
+    if (!this.#running) return null;
+    const { showing, startedAt, seed } = this.#running;
+    return { scene: showing.scene, elapsed: now - startedAt, remaining: this.#remaining(this.#running, now), seed };
   }
 
   /** Id for the page and the status, null when the camera should pass through. */
   activeId(now: number): string | null {
     this.tick(now);
-    return this.#running?.showing.id ?? (this.#card ? 'bingo' : null);
+    return this.#running?.showing.id ?? null;
   }
 
   #seed(): number {
-    return Math.floor((this.#events.random ?? Math.random)() * 0x7fffffff);
+    return Math.floor(this.#random() * 0x7fffffff);
   }
 
   #end(now: number): void {

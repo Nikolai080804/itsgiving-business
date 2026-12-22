@@ -7,7 +7,7 @@
 import type { MediaRef } from '../core/types.ts';
 import type { Codec } from './decode.ts';
 
-export type Shelf = 'media' | 'portraits' | 'sounds';
+export type Shelf = 'media' | 'sounds';
 
 export class Picture {
   readonly frames: ImageBitmap[];
@@ -82,11 +82,11 @@ export class MediaStore {
   }
 
   /** Never fails: a file that cannot be read gives a card with the title. The caller must release() the picture. */
-  picture(ref: MediaRef, title: string, shelf: 'media' | 'portraits' = 'media'): Promise<Picture> {
-    return this.#picture(ref, title, shelf, true);
+  picture(ref: MediaRef, title: string): Promise<Picture> {
+    return this.#picture(ref, title, true);
   }
 
-  async #picture(ref: MediaRef, title: string, shelf: 'media' | 'portraits', makeRoom: boolean): Promise<Picture> {
+  async #picture(ref: MediaRef, title: string, makeRoom: boolean): Promise<Picture> {
     const decode = async (blob: Blob) => {
       const { frames, delays } = await this.#from.codec.picture(blob);
       return new Picture(frames, delays);
@@ -94,7 +94,7 @@ export class MediaStore {
     const card = () => new Picture([this.#from.codec.card(title)], [0], true);
     let picture: Picture;
     // The store may have let go of it between the end of loading and this line: load it again.
-    do picture = (await this.#get(ref, shelf, decode, card, makeRoom)).picture!;
+    do picture = (await this.#get(ref, 'media', decode, card, makeRoom)).picture!;
     while (picture.closed);
     return picture.hold();
   }
@@ -112,7 +112,7 @@ export class MediaStore {
     for (const { ref, title, shelf } of wanted) {
       if (edition !== this.#edition || this.#full) return;
       if (shelf === 'sounds') await this.sound(ref);
-      else (await this.#picture(ref, title, shelf, false)).release();
+      else (await this.#picture(ref, title, false)).release();
     }
   }
 

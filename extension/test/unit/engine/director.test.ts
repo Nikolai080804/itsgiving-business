@@ -1,6 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { Director, quoteDuration } from '../../../src/engine/director.ts';
-import type { BingoState } from '../../../src/shared/protocol.ts';
 import { showing } from './helpers.ts';
 
 /** Looks at the hands every 70 ms from `from` to `to`, as the engine does. */
@@ -27,9 +26,9 @@ describe('a gesture meme', () => {
     const director = new Director();
     director.show(showing('stonks'), 0);
     looks(director, 'thumbs_up', 0, 4000);
-    expect(director.scenes(4000)[0]?.remaining).toBe(Infinity);
+    expect(director.active(4000)?.remaining).toBe(Infinity);
     director.hold(null, 4070);
-    expect(director.scenes(4070)[0]?.remaining).toBe(250);
+    expect(director.active(4070)?.remaining).toBe(250);
     expect(director.activeId(4319)).toBe('stonks');
     expect(director.activeId(4320)).toBeNull();
   });
@@ -39,7 +38,7 @@ describe('a gesture meme', () => {
     director.show(showing('stonks'), 0);
     looks(director, 'thumbs_up', 0, 5990);
     expect(director.current).not.toBeNull();
-    expect(director.scenes(5990)[0]?.remaining).toBe(10);
+    expect(director.active(5990)?.remaining).toBe(10);
     director.tick(6000);
     expect(director.current).toBeNull();
   });
@@ -76,7 +75,7 @@ describe('other showings', () => {
     const director = new Director();
     director.show(showing('chart', { gesture: null, cause: 'speech', durationMs: 8000 }), 0);
     director.hold(null, 10);
-    expect(director.scenes(5000)[0]).toMatchObject({ elapsed: 5000, remaining: 3000 });
+    expect(director.active(5000)).toMatchObject({ elapsed: 5000, remaining: 3000 });
     expect(director.activeId(7999)).toBe('chart');
     expect(director.activeId(8000)).toBeNull();
   });
@@ -84,7 +83,7 @@ describe('other showings', () => {
   it('replace a gesture meme at once and release it exactly once', () => {
     const director = new Director();
     const first = showing('stonks');
-    const second = showing('quote:lindner', { gesture: null, cause: 'speech' });
+    const second = showing('movie-quote', { gesture: null, cause: 'speech' });
     director.show(first, 0);
     director.show(second, 500);
     director.tick(9000);
@@ -94,12 +93,12 @@ describe('other showings', () => {
 
   it('keep one seed for the whole showing and get a new one next time', () => {
     const values = [0.1, 0.9];
-    const director = new Director({ random: () => values.shift() ?? 0.5 });
+    const director = new Director(() => values.shift() ?? 0.5);
     director.show(showing('a'), 0);
-    const seed = director.scenes(10)[0]?.seed;
-    expect(director.scenes(900)[0]?.seed).toBe(seed);
+    const seed = director.active(10)?.seed;
+    expect(director.active(900)?.seed).toBe(seed);
     director.show(showing('b'), 1000);
-    expect(director.scenes(1010)[0]?.seed).not.toBe(seed);
+    expect(director.active(1010)?.seed).not.toBe(seed);
   });
 
   it('end with clear, without a second release later', () => {
@@ -110,39 +109,7 @@ describe('other showings', () => {
     director.clear(200);
     director.tick(9000);
     expect(it.released).toBe(1);
-    expect(director.scenes(200)).toEqual([]);
-  });
-});
-
-describe('the bingo card', () => {
-  const state = (line: number[] | null): BingoState => ({ words: Array(9).fill('x'), hit: Array(9).fill(false), line });
-
-  it('shows for 3.5 s after a tick, next to the main showing', () => {
-    const director = new Director();
-    director.show(showing('stonks', { gesture: null }), 0);
-    director.bingo(state(null), 4, 100);
-    expect(director.scenes(200).map((s) => s.scene.type)).toEqual(['meme', 'bingo']);
-    expect(director.scenes(3499).map((s) => s.scene.type)).toEqual(['meme', 'bingo']);
-    expect(director.activeId(3550)).toBe('bingo');
-    expect(director.activeId(3600)).toBeNull();
-  });
-
-  it('stays longer with another tick and does not jump back to its entrance', () => {
-    const director = new Director();
-    director.bingo(state(null), 1, 0);
-    director.bingo(state(null), 2, 3000);
-    expect(director.scenes(3000)[0]).toMatchObject({ elapsed: 3000, remaining: 3500 });
-  });
-
-  it('shows a completed line for 6 s and asks for a new card once', () => {
-    const onLineShown = vi.fn();
-    const director = new Director({ onLineShown });
-    director.bingo(state([0, 1, 2]), 2, 0);
-    expect(director.activeId(5999)).toBe('bingo');
-    expect(onLineShown).not.toHaveBeenCalled();
-    expect(director.activeId(6000)).toBeNull();
-    director.tick(7000);
-    expect(onLineShown).toHaveBeenCalledTimes(1);
+    expect(director.active(200)).toBeNull();
   });
 });
 

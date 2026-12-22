@@ -5,12 +5,6 @@ import { Icon } from '../../components/Icon.tsx';
 import { Progress } from '../../components/controls.tsx';
 import type { Library } from '../../lib/library.ts';
 
-const GROUPS: { id: GestureInfo['group']; label: string }[] = [
-  { id: 'hands', label: 'Hands' },
-  { id: 'face', label: 'Face' },
-  { id: 'body', label: 'Body' },
-];
-
 interface Props {
   library: Library;
   held: EngineStatus['gesture'];
@@ -18,31 +12,33 @@ interface Props {
 }
 
 export function GestureList({ library, held, tried }: Props) {
+  const used = GESTURES.filter((g) => library.byGesture.has(g.id));
+  const free = GESTURES.filter((g) => !library.byGesture.has(g.id));
   return (
     <section class="gestures" aria-label="Gestures to try">
       <header>
         <h2 class="os-zwischentitel">Try them</h2>
         <span class="os-notiz os-zahl">
-          {GESTURES.filter((g) => tried.has(g.id)).length} of {GESTURES.length}
+          {used.filter((g) => tried.has(g.id)).length} of {used.length}
         </span>
       </header>
       <div class="gestures-list">
-        {GROUPS.map((group) => (
-          <div key={group.id}>
-            <h3 class="os-notiz">{group.label}</h3>
-            <ul>
-              {GESTURES.filter((g) => g.group === group.id).map((g) => (
-                <GestureItem
-                  key={g.id}
-                  gesture={g}
-                  memes={(library.byGesture.get(g.id) ?? []).map((r) => r.title)}
-                  progress={held?.id === g.id ? held.progress : null}
-                  tried={tried.has(g.id)}
-                />
-              ))}
-            </ul>
-          </div>
-        ))}
+        <ul>
+          {used.map((g) => (
+            <GestureItem
+              key={g.id}
+              gesture={g}
+              memes={(library.byGesture.get(g.id) ?? []).map((r) => r.title)}
+              progress={held?.id === g.id ? held.progress : null}
+              tried={tried.has(g.id)}
+            />
+          ))}
+        </ul>
+        {free.length > 0 && (
+          <p class="os-notiz gestures-free">
+            Free for <a href="#memes">your own memes</a>: {free.map((g) => g.label.toLowerCase()).join(', ')}.
+          </p>
+        )}
       </div>
     </section>
   );
@@ -58,7 +54,7 @@ function GestureItem({ gesture, memes, progress, tried }: { gesture: GestureInfo
       <div>
         <p class="gesture-name">
           {gesture.label}
-          {memes.length ? <span class="os-notiz">{memes.join(', ')}</span> : <a href="#memes">No meme yet</a>}
+          <span class="os-notiz">{memes.join(', ')}</span>
         </p>
         <p class="os-notiz">{gesture.how}</p>
         <Progress value={progress ?? 0} label={`${gesture.label} held`} />

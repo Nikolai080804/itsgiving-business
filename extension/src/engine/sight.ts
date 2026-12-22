@@ -11,6 +11,7 @@ import { gapWhileDrawing, type Detector, type Parts } from './pace.ts';
 export interface Reader {
   setBaseline(baseline: Baseline): void;
   setSensitivity(sensitivity: Sensitivity): void;
+  setWanted(gestures: ReadonlySet<string>): void;
   read(frame: RawFrame): { gesture: GestureId | null };
 }
 
@@ -55,7 +56,7 @@ export function atReadingWidth(frame: RawFrame): RawFrame {
   };
 }
 
-export const noAnchors = (ts: number): Anchors => ({ ts, face: null, index: null, palms: [] });
+export const noAnchors = (ts: number): Anchors => ({ ts, face: null });
 
 export class Sight {
   #o: SightParts;
@@ -84,6 +85,11 @@ export class Sight {
     this.#o.reader.setSensitivity(sensitivity);
     this.#o.reader.setBaseline(Baseline.from(baseline));
     this.#arming.setSensitivity(sensitivity);
+  }
+
+  /** Gestures that belong to a meme. Others are not looked for. */
+  want(gestures: ReadonlySet<string>): void {
+    this.#o.reader.setWanted(gestures);
   }
 
   /** Loads the models when they are not there yet. Safe to call on every frame. */
@@ -139,7 +145,7 @@ export class Sight {
     return this.state === 'ready' && this.#o.detector.person(source, now, use);
   }
 
-  /** Where face and hands were last seen, or nowhere when that is too long ago. */
+  /** Where the face was last seen, or nowhere when that is too long ago. */
   anchors(now: number): Anchors {
     return now - this.#lastLookAt <= ANCHORS_LAST_MS ? this.#anchors : noAnchors(now);
   }

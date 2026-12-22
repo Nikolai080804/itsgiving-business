@@ -32,6 +32,7 @@ vi.mock('@mediapipe/tasks-vision', () => {
     }),
     GestureRecognizer: task('hands', 'recognizeForVideo', {
       landmarks: [[point], [point]],
+      worldLandmarks: [[{ x: 0.01, y: -0.02, z: 0.03 }], [{ x: 0.01, y: -0.02, z: 0.03 }]],
       handedness: [[{ categoryName: 'Left' }], [{ categoryName: 'Right' }]],
       gestures: [[{ categoryName: 'Thumb_Up', score: 0.8 }], []],
     }),
@@ -81,12 +82,13 @@ describe('MediaPipeDetector', () => {
     expect(made.slice(0, 2).map((m) => m.delegate)).toEqual(['GPU', 'CPU']);
   });
 
-  it('gives pixels of the picture it was given', async () => {
+  it('gives pixels of the picture it was given, and the hand in space in centimetres', async () => {
     const frame = (await loaded()).look(picture, 5000, everything);
     expect(frame).toMatchObject({ w: 640, h: 360, face: { pts: [{ x: 320, y: 90 }], shapes: { jawOpen: 0.4 } } });
+    const space = [{ x: 1, y: -2, z: 3 }];
     expect(frame.hands).toEqual([
-      { pts: [{ x: 320, y: 90 }], side: 'Left', shape: 'Thumb_Up', shapeScore: 0.8 },
-      { pts: [{ x: 320, y: 90 }], side: 'Right', shape: 'None', shapeScore: 0 },
+      { pts: [{ x: 320, y: 90 }], space, side: 'Left', shape: 'Thumb_Up', shapeScore: 0.8 },
+      { pts: [{ x: 320, y: 90 }], space, side: 'Right', shape: 'None', shapeScore: 0 },
     ]);
     expect(frame.body).toEqual({ pts: [{ x: 320, y: 90 }], visibility: [0.9] });
   });

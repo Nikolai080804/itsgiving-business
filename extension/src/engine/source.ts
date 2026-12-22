@@ -8,20 +8,20 @@ export interface Source {
   settings(): Promise<Settings>;
   overrides(): Promise<Overrides>;
   baseline(): Promise<StoredBaseline | null>;
-  mutedPeople(): Promise<string[]>;
+  mutedCharacters(): Promise<string[]>;
   pack(): Promise<Pack>;
   userMemes(): Promise<MemeReaction[]>;
   userSounds(): Promise<SoundItem[]>;
 }
 
-export const EMPTY_PACK: Pack = { version: 1, reactions: [], people: [], sounds: [], requestPhrases: [], buzzwords: [] };
+export const EMPTY_PACK: Pack = { version: 2, reactions: [], characters: [], sounds: [], requestPhrases: [] };
 
 export async function readLibrary(source: Source, pack: Pack): Promise<Library> {
   const [overrides, memes, sounds, muted] = await Promise.all([
     source.overrides(),
     source.userMemes(),
     source.userSounds(),
-    source.mutedPeople(),
+    source.mutedCharacters(),
   ]);
   return mergeLibrary(pack, overrides, memes, sounds, muted);
 }
@@ -35,9 +35,6 @@ export function filesAhead(library: Library, settings: Settings): { ref: MediaRe
   for (const { title, sound, ...one } of [...byGesture, ...rest]) {
     if (one.kind === 'meme') files.push({ ref: one.media, title, shelf: 'media' });
     if (sound && settings.sounds) files.push({ ref: sound, title, shelf: 'sounds' });
-  }
-  if (settings.voice) {
-    for (const one of library.people) if (one.enabled) files.push({ ref: one.portrait, title: one.name, shelf: 'portraits' });
   }
   return files;
 }

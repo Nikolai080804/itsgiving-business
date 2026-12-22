@@ -60,13 +60,14 @@ export class Engine {
     this.#o = parts;
     const random = parts.random ?? Math.random;
     this.#picker = new Picker(random);
-    this.#ears = new Ears(this.#settings, random);
-    this.#director = new Director({ random, onLineShown: () => this.#ears.newCard() });
+    this.#ears = new Ears(this.#settings);
+    this.#director = new Director(random);
     this.#show = new Show({
       director: this.#director,
       media: parts.media,
       picker: this.#picker,
       settings: () => this.#settings,
+      library: () => this.#library,
       send: (message, transfer) => this.#send(message, transfer),
       now: () => parts.now(),
       onProblem: (error) => this.fail(error),
@@ -127,13 +128,9 @@ export class Engine {
         case 'voice-status':
           this.#ears.setStatus(message.status);
           break;
-        case 'heard': {
-          const now = this.#o.now();
-          const tick = this.#ears.hear(message, now);
-          if (tick && this.live) this.#director.bingo(tick.state, tick.latest, now);
-          else if (tick?.state.line) this.#ears.newCard(); // completed while the camera was off
+        case 'heard':
+          this.#ears.hear(message, this.#o.now());
           break;
-        }
       }
     } catch (error) {
       this.fail(error);
@@ -153,9 +150,9 @@ export class Engine {
     if (reaction && this.#on) void this.#show.reaction(reaction, 'user');
   }
 
-  fireQuote(personId: string, quoteId?: string): void {
-    const person = this.#library.people.find((one) => one.id === personId);
-    if (person && this.#on) void this.#show.quote(person, 'user', '', quoteId);
+  fireQuote(characterId: string, quoteId?: string): void {
+    const character = this.#library.characters.find((one) => one.id === characterId);
+    if (character && this.#on) void this.#show.quote(character, 'user', '', quoteId);
   }
 
   random(): void {
@@ -169,7 +166,7 @@ export class Engine {
     this.#show.stop();
   }
 
-  /** Reads settings, overrides, baseline, uploads or the list of people again. Applies at once. */
+  /** Reads settings, overrides, baseline, uploads or the list of characters again. Applies at once. */
   async refresh(what: 'settings' | 'library' | 'baseline'): Promise<void> {
     if (!this.#ready && !this.#booting) return; // read at the first hello anyway
     try {
@@ -192,8 +189,7 @@ export class Engine {
   /** A scene the renderer could not draw. */
   drop(scene: Scene, error: unknown): void {
     this.fail(error);
-    if (scene.type === 'bingo') this.#director.hideBingo();
-    else if (this.#director.current?.scene === scene) this.clear();
+    if (this.#director.current?.scene === scene) this.clear();
   }
 
   fail(error: unknown): void {
@@ -260,11 +256,12 @@ export class Engine {
     const library = await readLibrary(this.#o.source, this.#pack);
     if (mine !== this.#reload) return; // changed again meanwhile
     this.#library = library;
+    this.#o.sight.want(new Set(library.byGesture.keys()));
     this.#o.media.forgetUserFiles();
     this.#ears.configure(this.#settings, library, this.#pack);
 
     const shown = this.#director.current;
-    if (shown && !shown.id.startsWith('quote:')) {
+    if (shown) {
       const still = library.reactions.find((one) => one.id === shown.id);
       if (!still || (!still.enabled && shown.cause !== 'user')) this.clear();
     }
@@ -288,7 +285,6 @@ export class Engine {
     if (!before.enabled) this.#error = null; // off and on again is a fresh start
     const cause = this.#director.current?.cause;
     if ((!next.gestures && cause === 'gesture') || (!next.voice && cause === 'speech')) this.clear();
-    if (!next.voice || !next.bingo) this.#director.hideBingo();
     if (before.sounds && !next.sounds) this.#show.silence();
     if (this.live) sight.wake(this.#o.now());
     if (this.#ready && ((next.sounds && !before.sounds) || (next.voice && !before.voice))) this.#preload();
@@ -316,18 +312,14 @@ export class Engine {
   // ---- speech ----
 
   #answer(intent: Intent): void {
-    const { people, reactions } = this.#library;
+    const { characters, reactions } = this.#library;
     if (intent.kind === 'quote') {
-      const person = people.find((one) => one.id === intent.personId);
-      if (person) void this.#show.quote(person, 'speech', intent.context);
+      const character = characters.find((one) => one.id === intent.characterId);
+      if (character) void this.#show.quote(character, 'speech', intent.context);
       return;
     }
-    const reaction = reactions.find((one) =>
-      intent.kind === 'reaction'
-        ? one.id === intent.reactionId
-        : one.enabled && one.kind === 'effect' && one.effect === 'breaking-news',
-    );
-    if (reaction) void this.#show.reaction(reaction, 'speech', intent.kind === 'headline' ? intent.text : undefined);
+    const reaction = reactions.find((one) => one.id === intent.reactionId);
+    if (reaction) void this.#show.reaction(reaction, 'speech');
   }
 
   /** Sending can fail, for example when the page is already gone. */

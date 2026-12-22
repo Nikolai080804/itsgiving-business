@@ -177,11 +177,12 @@ function readFace(task: FaceLandmarker, source: ImageBitmap | OffscreenCanvas, t
 }
 
 function readHands(task: GestureRecognizer, source: ImageBitmap | OffscreenCanvas, ts: number): RawHand[] {
-  const { landmarks, handedness, gestures } = task.recognizeForVideo(source, ts);
+  const { landmarks, worldLandmarks, handedness, gestures } = task.recognizeForVideo(source, ts);
   return landmarks.map((points, i) => {
     const shape = gestures[i]?.[0];
     return {
       pts: toPixels(points, source),
+      space: (worldLandmarks[i] ?? []).map(({ x, y, z }) => ({ x: x * 100, y: y * 100, z: z * 100 })),
       // The picture is not mirrored, so MediaPipe's side is the person's own.
       side: handedness[i]?.[0]?.categoryName === 'Left' ? 'Left' : 'Right',
       shape: (shape?.categoryName || 'None') as HandShape,

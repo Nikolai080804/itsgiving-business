@@ -12,8 +12,6 @@ export interface Settings {
   volume: number;
   /** Also play the sound on this computer. */
   monitor: boolean;
-  /** Buzzword bingo card in the corner. Needs voice. */
-  bingo: boolean;
   sensitivity: Sensitivity;
   placement: Placement;
   /** Pause after the last word before a spoken request fires. */
@@ -32,7 +30,6 @@ export const DEFAULT_SETTINGS: Settings = {
   sounds: false,
   volume: 0.6,
   monitor: true,
-  bingo: false,
   sensitivity: 'normal',
   placement: 'auto',
   voiceDelayMs: 700,

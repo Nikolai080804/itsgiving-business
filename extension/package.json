@@ -1,6 +1,6 @@
 {
-  "name": "its-giving-business",
-  "version": "0.1.0",
+  "name": "this-couldve-been-a-meme",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Business memes for your video calls, triggered by gestures and speech.",

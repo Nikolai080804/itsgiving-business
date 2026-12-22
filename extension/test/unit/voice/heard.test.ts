@@ -20,21 +20,28 @@ interface Heard {
 }
 
 const { pack } = (await loadPack()) as { pack: Pack };
-/** Without the pictures in local/ the pack is smaller, and phrases change after a recording. */
-const phrases = new Set(pack.reactions.flatMap((one) => one.phrases));
-/** Schmidt alone could be anybody, so for Helmut Schmidt the first name is needed. */
-const asks = (person: Pack['people'][number], say: string) => [person.name, ...person.aliases, ...person.riskyAliases].some((name) => normalize(say).includes(normalize(name)));
-const possible = ({ want, say }: Heard) => want === 'headline' || phrases.has(say) || pack.people.some((one) => `quote:${one.id}` === want && asks(one, say));
+/**
+ * The recordings are older than the pack: politicians and several memes are gone and some phrases have
+ * moved to another meme. What a sentence should show is therefore read from today's pack.
+ */
+const owners = new Map(pack.reactions.flatMap((one) => one.phrases.map((phrase) => [phrase, `reaction:${one.id}`] as const)));
+/** Schmidt alone could be anybody, so for some characters the first name is needed. */
+const asks = (one: Pack['characters'][number], say: string) => [one.name, ...one.aliases, ...one.riskyAliases].some((name) => normalize(say).includes(normalize(name)));
+function wanted({ want, say }: Heard): string | null {
+  const phrase = owners.get(say);
+  if (phrase) return phrase;
+  return pack.characters.some((one) => `quote:${one.id}` === want && asks(one, say)) ? want : null;
+}
 const folder = join(import.meta.dirname, '../../fixtures');
 const TICK = 100;
 /** After a microphone that is completely silent between the sentences, Chrome often loses the last word. */
 const maxMissed = (file: string) => (file.includes('-quiet') ? 0.15 : 0.1);
 
-const name = (one: Intent) => (one.kind === 'quote' ? `quote:${one.personId}` : one.kind === 'reaction' ? `reaction:${one.reactionId}` : 'headline');
+const name = (one: Intent) => (one.kind === 'quote' ? `quote:${one.characterId}` : `reaction:${one.reactionId}`);
 
 /** One call from beginning to end, so that leftovers of one sentence can spoil the next. */
 function play(items: Heard[]): { item: Heard; got: string[]; early: boolean }[] {
-  const reader = new IntentReader({ people: pack.people, reactions: pack.reactions, requestPhrases: pack.requestPhrases, delayMs: DEFAULT_SETTINGS.voiceDelayMs });
+  const reader = new IntentReader({ characters: pack.characters, reactions: pack.reactions, requestPhrases: pack.requestPhrases, delayMs: DEFAULT_SETTINGS.voiceDelayMs });
   let start = 1000;
   return items.map((item) => {
     const got: string[] = [];
@@ -61,7 +68,7 @@ describe.each(readdirSync(folder).filter((one) => one.startsWith('heard-')))('%s
   const text = (item: Heard) => item.events.at(-1)?.[2] ?? '(nothing)';
 
   it('never shows the wrong thing', () => {
-    const wrong = calls.filter(({ item, got }) => got.some((one) => one !== item.want)).map(({ item, got }) => `${item.say} -> ${text(item)} -> ${got.join()}`);
+    const wrong = calls.filter(({ item, got }) => got.some((one) => one !== wanted(item))).map(({ item, got }) => `${item.say} -> ${text(item)} -> ${got.join()}`);
     expect(wrong).toEqual([]);
   });
 
@@ -71,8 +78,10 @@ describe.each(readdirSync(folder).filter((one) => one.startsWith('heard-')))('%s
   });
 
   it('understands nearly everything', () => {
-    const asked = calls.filter(({ item }) => possible(item));
-    const missed = asked.filter(({ item, got }) => !got.includes(item.want!)).map(({ item }) => `${item.say} -> ${text(item)}`);
+    const asked = calls.filter(({ item }) => wanted(item) !== null);
+    // Without a handful of sentences that still count, the share below would say nothing.
+    expect(asked.length).toBeGreaterThan(5);
+    const missed = asked.filter(({ item, got }) => !got.includes(wanted(item)!)).map(({ item }) => `${item.say} -> ${text(item)}`);
     if (process.env.SHOW) console.log(file, `${missed.length} of ${asked.length} missed\n  ${missed.join('\n  ')}`);
     expect(missed.length / asked.length).toBeLessThan(maxMissed(file));
   });

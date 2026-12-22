@@ -51,7 +51,7 @@ export function Popup() {
   return (
     <main class="popup" data-off={!settings.enabled}>
       <header>
-        <h1 class="os-wortmarke">it's giving business</h1>
+        <h1 class="os-wortmarke">This could've been a meme</h1>
         <Switch label="Extension on" checked={settings.enabled} onChange={(enabled) => change({ enabled })} />
       </header>
       <StatusBar enabled={settings.enabled} call={call} />

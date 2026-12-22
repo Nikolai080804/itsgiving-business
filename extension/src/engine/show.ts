@@ -1,6 +1,7 @@
 /** Starts and stops showings: loads the pictures, hands them to the director, sends the sound along. */
+import type { Library } from '../core/merge.ts';
 import type { Picker } from '../core/picker.ts';
-import type { Person, Reaction } from '../core/types.ts';
+import type { Character, Reaction } from '../core/types.ts';
 import type { EngineMessage, EngineStatus } from '../shared/protocol.ts';
 import type { Settings } from '../shared/settings.ts';
 import { pickQuote } from '../voice/quotes.ts';
@@ -14,6 +15,7 @@ export interface ShowParts {
   media: MediaStore;
   picker: Picker;
   settings(): Settings;
+  library(): Library;
   /** Never throws. */
   send(message: EngineMessage, transfer: Transferable[]): void;
   now(): number;
@@ -50,16 +52,27 @@ export class Show {
     return this.#loading;
   }
 
-  reaction(reaction: Reaction, cause: Cause, headline?: string): Promise<void> {
-    return this.#start(cause, () => this.#cast.reaction(reaction, cause, headline));
+  reaction(reaction: Reaction, cause: Cause): Promise<void> {
+    if (reaction.kind === 'effect' && reaction.effect === 'film') return this.#anyQuote(cause);
+    return this.#start(cause, () => this.#cast.reaction(reaction, cause));
   }
 
-  quote(person: Person, cause: Cause, context: string, quoteId?: string): Promise<void> {
-    return this.#start(cause, () => {
-      const quote = person.quotes.find((one) => one.id === quoteId) ?? pickQuote(person, context, this.#recentQuotes);
+  /** A line from this character, by default the one that fits best to what was just said. */
+  async quote(character: Character, cause: Cause, context: string, quoteId?: string): Promise<void> {
+    const film = this.#o.library().reactions.find((one) => one.kind === 'effect' && one.effect === 'film');
+    // Switched off means no film scenes, unless the user clicks on one.
+    if (!film || (!film.enabled && cause !== 'user')) return;
+    await this.#start(cause, () => {
+      const quote = character.quotes.find((one) => one.id === quoteId) ?? pickQuote(character, context, this.#recentQuotes);
       this.#recentQuotes = [...this.#recentQuotes, quote.id].slice(-REMEMBERED_QUOTES);
-      return this.#cast.quote(person, quote, cause);
+      return Promise.resolve(this.#cast.film(film, character, quote, cause));
     });
+  }
+
+  async #anyQuote(cause: Cause): Promise<void> {
+    const { library, picker } = this.#o;
+    const character = picker.character(library().characters.filter((one) => one.enabled && one.quotes.length > 0));
+    if (character) await this.quote(character, cause, '');
   }
 
   /** Takes everything off the screen, also what is still loading, and stops the sound. */

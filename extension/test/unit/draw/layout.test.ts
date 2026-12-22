@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { bingoSpot } from '../../../src/engine/draw/bingo.ts';
 import {
   facePx,
   fillFrame,
@@ -9,8 +8,6 @@ import {
   placeLower,
   placeNearHead,
   placeOnFace,
-  planQuote,
-  quadrantOf,
   roomierSide,
   rotatedSize,
 } from '../../../src/engine/draw/layout.ts';
@@ -121,25 +118,6 @@ describe('other places', () => {
     expect(used).toBeGreaterThan(200);
   });
 
-  it('the bingo card leaves the face alone', () => {
-    for (const c of cases(500)) {
-      const spot = bingoSpot(c.face, c.w, c.h, 0);
-      expect(inside(spot, c.w, c.h)).toBe(true);
-      expect(overlaps(shrunk(spot), c.face)).toBe(false);
-    }
-  });
-
-  it('the quote card leaves the face alone whenever there is room below or beside it', () => {
-    for (const c of cases(2000)) {
-      const { card } = planQuote(c.face, c.w, c.h);
-      expect(inside(card, c.w, c.h)).toBe(true);
-      const u = Math.min(c.h, c.w * 0.75);
-      const below = c.h - (c.face.y + c.face.h);
-      const beside = Math.max(c.face.x, c.w - c.face.x - c.face.w);
-      if (below > u * 0.36 || beside > u * 0.72) expect(overlaps(shrunk(card), c.face), JSON.stringify(c)).toBe(false);
-    }
-  });
-
   it('fills the frame or shows the picture whole', () => {
     for (const c of cases(500)) {
       const { image, seen, bars } = fillFrame(c.aspect, c.w, c.h);
@@ -180,14 +158,4 @@ describe('small helpers', () => {
     expect(flip(flip(r, 640), 640)).toEqual(r);
   });
 
-  it('knows the BCG matrix: high market share is on the left', () => {
-    expect(quadrantOf(0.2, 0.2, null)).toBe('star');
-    expect(quadrantOf(0.8, 0.2, null)).toBe('question');
-    expect(quadrantOf(0.2, 0.8, null)).toBe('cow');
-    expect(quadrantOf(0.8, 0.8, null)).toBe('dog');
-    // Near a line the last quadrant stays.
-    expect(quadrantOf(0.52, 0.2, 'star')).toBe('star');
-    expect(quadrantOf(0.48, 0.2, 'question')).toBe('question');
-    expect(quadrantOf(0.56, 0.2, 'star')).toBe('question');
-  });
 });

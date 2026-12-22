@@ -16,6 +16,15 @@ export function maskToAlpha(data: Float32Array, memory: Float32Array, out: Uint8
   }
 }
 
+/** How far back shapes can be asked for. */
+const REMEMBER_MS = 700;
+
+interface Past {
+  at: number;
+  mask: OffscreenCanvas;
+  tinted: Map<string, OffscreenCanvas>;
+}
+
 /** Cuts the person out of the current frame, only when somebody asks for it. */
 export class PersonLayer {
   #mask: OffscreenCanvas | null = null;
@@ -25,16 +34,19 @@ export class PersonLayer {
   #cut: OffscreenCanvas | null = null;
   #cutFrom: Picture | null = null;
   #has = false;
+  /** Oldest first. */
+  #past: Past[] = [];
 
   get ready(): boolean {
     return this.#has;
   }
 
-  setMask(data: Float32Array | null, width: number, height: number): void {
+  setMask(data: Float32Array | null, width: number, height: number, now = 0): void {
     this.#cutFrom = null;
     this.#has = !!data && width > 0 && height > 0 && data.length >= width * height;
     if (!data || !this.#has) {
       this.#memory = new Float32Array(0);
+      this.#past = [];
       return;
     }
     if (!this.#raw || !this.#mask || this.#raw.width !== width || this.#raw.height !== height) {
@@ -54,6 +66,46 @@ export class PersonLayer {
     g.filter = `blur(${Math.max(0.5, width / 320)}px)`;
     g.drawImage(this.#raw, 0, 0);
     g.filter = 'none';
+    this.#remember(this.#mask, now);
+  }
+
+  #remember(mask: OffscreenCanvas, now: number): void {
+    this.#past = this.#past.filter((one) => one.at < now && now - one.at <= REMEMBER_MS);
+    const copy = new OffscreenCanvas(mask.width, mask.height);
+    copy.getContext('2d')?.drawImage(mask, 0, 0);
+    this.#past.push({ at: now, mask: copy, tinted: new Map() });
+  }
+
+  /** The person as a flat shape in one colour, as they were `agoMs` ago. `place` moves the picture-sized shape. */
+  drawShape(
+    ctx: OffscreenCanvasRenderingContext2D,
+    { w, h }: { w: number; h: number },
+    mirrored: boolean,
+    colour: string,
+    agoMs: number,
+    place: (ctx: OffscreenCanvasRenderingContext2D) => void,
+  ): boolean {
+    const newest = this.#past.at(-1);
+    if (!newest) return false;
+    const past = this.#past.findLast((one) => newest.at - one.at >= agoMs) ?? this.#past[0]!;
+    let shape = past.tinted.get(colour);
+    if (!shape) {
+      shape = new OffscreenCanvas(past.mask.width, past.mask.height);
+      const g = shape.getContext('2d');
+      if (!g) return false;
+      g.drawImage(past.mask, 0, 0);
+      g.globalCompositeOperation = 'source-in';
+      g.fillStyle = colour;
+      g.fillRect(0, 0, shape.width, shape.height);
+      past.tinted.set(colour, shape);
+    }
+    ctx.save();
+    place(ctx);
+    if (mirrored) ctx.transform(-1, 0, 0, 1, w, 0);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(shape, 0, 0, w, h);
+    ctx.restore();
+    return true;
   }
 
   /** A new camera picture: the old cut-out is no longer valid. */

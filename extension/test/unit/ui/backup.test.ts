@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MemeReaction, SoundItem } from '../../../src/core/types.ts';
 import { deleteUserMeme, deleteUserSound, getFile, listUserMemes, listUserSounds, saveUserMeme, saveUserSound } from '../../../src/shared/library.ts';
-import { loadMutedPeople, loadOverrides, saveMutedPeople, saveOverrides } from '../../../src/shared/store.ts';
+import { loadMutedCharacters, loadOverrides, saveMutedCharacters, saveOverrides } from '../../../src/shared/store.ts';
 import { newMeme } from '../../../src/ui/studio/memes/draft.ts';
 import { exportBackup, importBackup, importedText, type Openers } from '../../../src/ui/studio/settings/backup.ts';
 
@@ -35,7 +35,7 @@ const openers = (): Openers & { opened: string[] } => {
   };
 };
 const file = (text: string) => ({ type: 'image/png', base64: btoa(text) });
-const backup = (content: object) => new Blob([JSON.stringify({ format: 'its-giving-business/library', version: 2, memes: [], sounds: [], files: {}, ...content })]);
+const backup = (content: object) => new Blob([JSON.stringify({ format: 'its-giving-business/library', version: 3, memes: [], sounds: [], files: {}, ...content })]);
 
 async function empty() {
   for (const { id } of await listUserMemes()) await deleteUserMeme(id);
@@ -49,7 +49,7 @@ describe('export and import', () => {
     await saveUserSound(boo, new Blob(['boo'], { type: 'audio/wav' }));
     await saveUserMeme(meme({ sound: boo.media, gesture: 'thumb_up', layout: 'full' }), new Blob(['picture'], { type: 'image/png' }));
     await saveOverrides({ drake: { sound: boo.media, captions: [] }, fine: { enabled: false } });
-    await saveMutedPeople(['peter-drucker']);
+    await saveMutedCharacters(['gordon-gekko']);
     const saved = await exportBackup();
     await empty();
 
@@ -60,9 +60,26 @@ describe('export and import', () => {
     expect(sound!.id).not.toBe('sound-1');
     expect(back).toEqual({ ...meme({ sound: sound!.media, gesture: 'thumb_up', layout: 'full' }), id: back!.id, media: { store: 'user', key: back!.id } });
     expect(await loadOverrides()).toEqual({ drake: { sound: sound!.media, captions: [] }, fine: { enabled: false } });
-    expect(await loadMutedPeople()).toEqual(['peter-drucker']);
+    expect(await loadMutedCharacters()).toEqual(['gordon-gekko']);
     expect(await (await getFile(back!.id))!.text()).toBe('picture');
     expect((await getFile(sound!.id))!.type).toBe('audio/wav');
+  });
+
+  it('writes version 3 with the characters that are switched off', async () => {
+    await saveMutedCharacters(['yoda']);
+    const content = JSON.parse(await (await exportBackup()).text()) as Record<string, unknown>;
+    expect(content).toMatchObject({ version: 3, mutedCharacters: ['yoda'] });
+    expect(content).not.toHaveProperty('mutedPeople');
+  });
+
+  it.each([
+    ['version 1, without changes to shipped memes', { version: 1 }, 0],
+    ['version 2, with people instead of film characters', { version: 2, overrides: { fine: { enabled: false } }, mutedPeople: ['peter-drucker'] }, 1],
+  ])('still reads a backup of %s', async (_, old, changes) => {
+    const result = await importBackup(backup({ ...old, memes: [{ title: 'Old', media: { key: 'a' } }], files: { a: file('a') } }), openers());
+    expect(result).toEqual({ memes: 1, sounds: 0, changes, skipped: 0 });
+    expect((await listUserMemes()).map((one) => one.title)).toEqual(['Old']);
+    expect(await loadMutedCharacters()).toEqual([]);
   });
 
   it('keeps what the user has changed here already', async () => {
@@ -78,7 +95,7 @@ describe('export and import', () => {
         memes: [null, 7, { title: 'No file', media: { key: 'gone' } }, { title: 'Bad', media: { key: 'b' } }, { title: 'Not text', media: { key: 'c' } }, { title: 'Good', media: { key: 'a' }, captions: 'x', gesture: 5, durationMs: 9e9 }],
         sounds: [{ title: 'Song', media: { key: 'd' } }, 'x'],
         overrides: { drake: null, fine: { layout: 'nowhere' }, __proto__x: 1 },
-        mutedPeople: [null, 'peter-drucker'],
+        mutedCharacters: [null, 'gordon-gekko'],
         files: { a: file('good'), b: file('broken'), c: { type: 'image/png', base64: '%%%' }, d: file('long') },
       }),
       openers(),

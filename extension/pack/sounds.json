@@ -234,5 +234,35 @@
    "author": "Its Giving Business",
    "license": "MIT"
   }
+ },
+ {
+  "id": "disco",
+  "title": "Disco",
+  "media": "disco.mp3",
+  "durationMs": 6820,
+  "credit": {
+   "author": "Made for this project with scripts/sounds.py",
+   "license": "MIT"
+  }
+ },
+ {
+  "id": "rainbow",
+  "title": "Rainbow chime",
+  "media": "rainbow.mp3",
+  "durationMs": 3240,
+  "credit": {
+   "author": "Made for this project with scripts/sounds.py",
+   "license": "MIT"
+  }
+ },
+ {
+  "id": "ta-da",
+  "title": "Ta-da",
+  "media": "ta-da.mp3",
+  "durationMs": 1730,
+  "credit": {
+   "author": "Made for this project with scripts/sounds.py",
+   "license": "MIT"
+  }
  }
 ]

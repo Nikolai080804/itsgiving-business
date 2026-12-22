@@ -1,6 +1,6 @@
 import { useRef, useState } from 'preact/hooks';
 import { deleteUserMeme, deleteUserSound } from '../../../shared/library.ts';
-import { saveBaseline, saveMutedPeople, saveOverrides } from '../../../shared/store.ts';
+import { saveBaseline, saveMutedCharacters, saveOverrides } from '../../../shared/store.ts';
 import { Button } from '../../components/controls.tsx';
 import { Confirm, type Question } from '../../components/dialogs.tsx';
 import { toast, toastError } from '../../components/toast.tsx';
@@ -12,7 +12,7 @@ import { BACKUP_NAME, count, exportBackup, importBackup, importedText } from './
 /** "This deletes 3 memes, 1 sound, ..." without the things there are none of. */
 function whatGoes(memes: number, sounds: number, canExport: boolean): string {
   const own = [memes && count(memes, 'meme'), sounds && count(sounds, 'sound')].filter(Boolean);
-  const all = [...own, 'your changes to the included memes', 'your choice of people'];
+  const all = [...own, 'your changes to the included memes', 'your choice of movie characters'];
   const copy = canExport ? ' Export first if you want a copy of everything except the resting face.' : '';
   return `This deletes ${all.join(', ')} and your resting face. It cannot be undone.${copy}`;
 }
@@ -23,7 +23,7 @@ export function OwnData({ library, reload }: { library: Library; reload: () => P
   const [busy, setBusy] = useState<'export' | 'import' | null>(null);
   const memes = library.reactions.filter((r) => r.origin === 'user');
   const sounds = library.sounds.filter((s) => s.origin === 'user');
-  const nothing = !memes.length && !sounds.length && !Object.keys(library.overrides).length && library.people.every((p) => p.enabled);
+  const nothing = !memes.length && !sounds.length && !Object.keys(library.overrides).length && library.characters.every((c) => c.enabled);
 
   const save = async () => {
     setBusy('export');
@@ -54,7 +54,7 @@ export function OwnData({ library, reload }: { library: Library; reload: () => P
   const deleteAll = async () => {
     for (const meme of memes) await deleteUserMeme(meme.id);
     for (const sound of sounds) await deleteUserSound(sound.id);
-    await Promise.all([saveOverrides({}), saveMutedPeople([]), saveBaseline(null)]);
+    await Promise.all([saveOverrides({}), saveMutedCharacters([]), saveBaseline(null)]);
     await reload();
     void libraryChanged();
     toast('Everything of yours is deleted');

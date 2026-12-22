@@ -6,8 +6,8 @@ import type { Library } from '../../lib/library.ts';
 import { intentOf, outcome } from './speech.ts';
 
 export function SpeechTest({ library, settings, onSay }: { library: Library; settings: Settings; onSay: ((text: string) => void) | null }) {
-  const person = library.people.find((p) => p.enabled)?.name ?? 'Christian Lindner';
-  const example = `What would ${person} say right now?`;
+  const name = library.characters.find((c) => c.enabled)?.name ?? 'Gordon Gekko';
+  const example = `What would ${name} say?`;
   const [sentence, setSentence] = useState('');
   const [tested, setTested] = useState<string | null>(null);
   const result = useMemo(() => tested && outcome(intentOf(tested, library, settings.voiceDelayMs), library), [tested, library, settings.voiceDelayMs]);

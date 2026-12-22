@@ -3,12 +3,10 @@ import { useMediaUrl } from '../lib/library.ts';
 import { Icon, type IconName } from './Icon.tsx';
 
 const EFFECT_ICONS: Record<EffectId, IconName> = {
-  'money-rain': 'money',
-  'air-chart': 'chart',
-  'breaking-news': 'news',
-  'bcg-matrix': 'matrix',
   'meeting-cost': 'clock',
-  'im-out': 'exit',
+  party: 'party',
+  rainbow: 'rainbow',
+  film: 'film',
 };
 
 /** Puts the first picture of a moving GIF in its place, for people who asked for less motion. */

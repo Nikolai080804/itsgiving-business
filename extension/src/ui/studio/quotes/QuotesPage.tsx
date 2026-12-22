@@ -1,30 +1,27 @@
 import { useState } from 'preact/hooks';
-import type { Person, Quote } from '../../../core/types.ts';
-import { saveMutedPeople } from '../../../shared/store.ts';
+import type { Character, Quote } from '../../../core/types.ts';
+import { saveMutedCharacters } from '../../../shared/store.ts';
 import { Switch } from '../../components/controls.tsx';
 import { Icon } from '../../components/Icon.tsx';
 import { toastError } from '../../components/toast.tsx';
-import { packUrl } from '../../lib/library.ts';
 import { PageHead, type PageProps } from '../page.tsx';
 
-const Portrait = ({ person }: { person: Person }) => <img class="portrait" src={packUrl(person.portrait, 'portraits')} alt="" loading="lazy" decoding="async" />;
-
 export function QuotesPage({ settings, change, library, reload }: PageProps) {
-  const { people } = library;
-  const [chosenId, setChosenId] = useState(people[0]?.id);
-  const chosen = people.find((p) => p.id === chosenId) ?? people[0];
+  const { characters } = library;
+  const [chosenId, setChosenId] = useState(characters[0]?.id);
+  const chosen = characters.find((c) => c.id === chosenId) ?? characters[0];
 
-  const setEnabled = async (person: Person, on: boolean) => {
-    const muted = people.filter((p) => (p.id === person.id ? !on : !p.enabled)).map((p) => p.id);
-    await saveMutedPeople(muted);
+  const setEnabled = async (character: Character, on: boolean) => {
+    const muted = characters.filter((c) => (c.id === character.id ? !on : !c.enabled)).map((c) => c.id);
+    await saveMutedCharacters(muted);
     await reload();
   };
 
   return (
     <>
-      <PageHead title="Quotes." more="Real ones, with the source." />
+      <PageHead title="Movie quotes." more="Your camera turns into the film." />
       <p class="page-lead">
-        Say "What would {chosen?.name ?? 'Christian Lindner'} say right now?" and pause. The quote appears as soon as you have finished.
+        Say "What would {chosen?.name ?? 'Gordon Gekko'} say?" and pause. For any of them, say "Give me a movie quote".
         {!settings.voice && (
           <>
             {' '}
@@ -37,17 +34,16 @@ export function QuotesPage({ settings, change, library, reload }: PageProps) {
       </p>
       {chosen ? (
         <div class="quotes">
-          <ul class="people" aria-label="People">
-            {people.map((person) => (
-              <li key={person.id} class="os-zeile" data-chosen={person.id === chosen.id} data-off={!person.enabled}>
-                <button type="button" aria-pressed={person.id === chosen.id} onClick={() => setChosenId(person.id)}>
-                  <Portrait person={person} />
-                  <span>
-                    <span class="os-zeile-name">{person.name}</span>
-                    <span class="os-zeile-sub">{person.role}</span>
+          <ul class="characters" aria-label="Characters">
+            {characters.map((character) => (
+              <li key={character.id} class="os-zeile" data-chosen={character.id === chosen.id} data-off={!character.enabled}>
+                <button type="button" aria-pressed={character.id === chosen.id} onClick={() => setChosenId(character.id)}>
+                  <span class="os-zeile-name">{character.name}</span>
+                  <span class="os-zeile-sub">
+                    {character.film}, {character.year}
                   </span>
                 </button>
-                <Switch label={`Quotes by ${person.name}`} checked={person.enabled} onChange={(on) => void setEnabled(person, on).catch(toastError)} />
+                <Switch label={`Quotes by ${character.name}`} checked={character.enabled} onChange={(on) => void setEnabled(character, on).catch(toastError)} />
               </li>
             ))}
           </ul>
@@ -67,9 +63,7 @@ export function QuotesPage({ settings, change, library, reload }: PageProps) {
 const QuoteItem = ({ quote }: { quote: Quote }) => (
   <figure>
     <blockquote>"{quote.text}"</blockquote>
-    {quote.translated && quote.original && <p class="os-notiz">Our translation of "{quote.original}"</p>}
     <figcaption class="os-notiz">
-      {quote.occasion}, {quote.year}
       <a href={quote.sourceUrl} target="_blank" rel="noreferrer">
         Source <Icon name="external" size={14} />
       </a>

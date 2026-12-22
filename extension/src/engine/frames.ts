@@ -44,7 +44,6 @@ const PAUSE_SPEECH_MS = 150;
 const PAUSE_POPUP_MS = 250;
 /** No picture for this long: the camera is off. */
 const CAMERA_GONE_MS = 2500;
-const HAND_EFFECTS = new Set(['money-rain', 'air-chart']);
 
 export class Frames {
   #o: FrameParts;
@@ -103,7 +102,8 @@ export class Frames {
 
     this.#look(message, now);
     listen(now);
-    const scenes = director.scenes(now);
+    const running = director.active(now);
+    const scenes = running ? [running] : [];
     const active = director.activeId(now);
     if (!message.compose || !active) return { active, scenes, anchors };
     const fresh = sight.anchors(now);
@@ -115,7 +115,7 @@ export class Frames {
     try {
       if (renderer.needsPerson(scenes) && now - this.#lastMaskAt >= gapWhileDrawing(sight.averageMs, true)) {
         this.#lastMaskAt = now;
-        const found = sight.person(bitmap, now, (data, width, height) => renderer.setMask(data, width, height));
+        const found = sight.person(bitmap, now, (data, width, height) => renderer.setMask(data, width, height, now));
         if (!found) renderer.setMask(null, 0, 0);
       }
       return renderer.compose(bitmap, scenes, anchors);
@@ -155,8 +155,7 @@ export class Frames {
 
   /** What the picture on screen hangs on. */
   #follows(): Omit<Parts, 'body'> | null {
-    const scene = this.#o.director.current?.scene;
-    return scene ? { face: true, hands: scene.type === 'effect' && HAND_EFFECTS.has(scene.effect) } : null;
+    return this.#o.director.current ? { face: true, hands: false } : null;
   }
 
   /** How long the page may wait before the next picture. Undefined keeps its own rhythm. */

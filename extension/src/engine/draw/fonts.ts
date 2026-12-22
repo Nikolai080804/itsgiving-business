@@ -24,7 +24,7 @@ export async function loadFonts(resolve: ResolveUrl): Promise<void> {
         await face.load();
         (set as unknown as Set<FontFace>).add(face);
       } catch (error) {
-        console.warn(`[its giving business] font ${file} did not load`, error);
+        console.warn(`[business memes] font ${file} did not load`, error);
       }
     }),
   );

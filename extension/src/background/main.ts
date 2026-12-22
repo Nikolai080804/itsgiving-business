@@ -10,7 +10,7 @@ async function showState(): Promise<void> {
   // Whoever switches speech on with the keyboard should see that somebody listens now.
   await chrome.action.setBadgeText({ text: !enabled ? 'off' : voice ? 'mic' : '' });
   await chrome.action.setBadgeBackgroundColor({ color: '#55658c' });
-  await chrome.action.setTitle({ title: `it's giving business${!enabled ? ' (off)' : voice ? ' (speech is on)' : ''}` });
+  await chrome.action.setTitle({ title: `This could've been a meme${!enabled ? ' (off)' : voice ? ' (speech is on)' : ''}` });
 }
 
 chrome.commands.onCommand.addListener((command) => {
