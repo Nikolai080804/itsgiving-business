@@ -2,7 +2,7 @@
 import { Arming } from '../core/arming.ts';
 import { Baseline } from '../core/baseline.ts';
 import type { GestureId } from '../core/gestures/catalog.ts';
-import type { RawFrame, Sensitivity } from '../core/types.ts';
+import type { Pt, RawFrame, Sensitivity } from '../core/types.ts';
 import type { Anchors } from '../shared/protocol.ts';
 import type { StoredBaseline } from '../shared/settings.ts';
 import { gapWhileDrawing, type Detector, type Parts } from './pace.ts';
@@ -34,6 +34,26 @@ const EVERYTHING: Parts = { face: true, hands: true, body: true };
 const ANCHORS_LAST_MS = 1000;
 const GIVE_UP_AFTER = 3;
 const RETRY_MS = 15_000;
+
+const READING_WIDTH = 640;
+
+/**
+ * The same look at a picture 640 pixels wide. The page sends small pictures while nothing is shown and
+ * full ones while something is. Without this, every hand would seem to jump at each change.
+ */
+export function atReadingWidth(frame: RawFrame): RawFrame {
+  if (frame.w === READING_WIDTH) return frame;
+  const k = READING_WIDTH / frame.w;
+  const scaled = <T extends { pts: Pt[] }>(part: T): T => ({ ...part, pts: part.pts.map(({ x, y }) => ({ x: x * k, y: y * k })) });
+  return {
+    ts: frame.ts,
+    w: READING_WIDTH,
+    h: frame.h * k,
+    face: frame.face && scaled(frame.face),
+    hands: frame.hands.map(scaled),
+    body: frame.body && scaled(frame.body),
+  };
+}
 
 export const noAnchors = (ts: number): Anchors => ({ ts, face: null, index: null, palms: [] });
 
@@ -109,7 +129,7 @@ export class Sight {
     }
     this.#anchors = this.#o.anchorsOf(frame);
     if (!o.read) return NOTHING;
-    const { fired, held, progress } = this.#arming.update(this.#o.reader.read(frame).gesture, frame.ts);
+    const { fired, held, progress } = this.#arming.update(this.#o.reader.read(atReadingWidth(frame)).gesture, frame.ts);
     this.gesture = held && { id: held, progress };
     return { read: true, fired, held: progress >= 1 ? held : null };
   }

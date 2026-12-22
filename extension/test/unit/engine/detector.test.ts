@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MediaPipeDetector } from '../../../src/engine/detector.ts';
 import { gapWhileDrawing, Pace, pauseFor } from '../../../src/engine/pace.ts';
+import { atReadingWidth } from '../../../src/engine/sight.ts';
 import { fakeBitmap } from './helpers.ts';
 
 const calls: { task: string; ts: number }[] = [];
@@ -140,4 +141,13 @@ describe('Pace', () => {
     expect(gapWhileDrawing(30, true)).toBe(45);
     expect(gapWhileDrawing(10, false)).toBe(90);
   });
+});
+
+it('gives the gesture reader the same numbers for a small and a full picture', async () => {
+  const detector = await loaded();
+  const small = detector.look(picture, 5000, everything);
+  const full = detector.look(fakeBitmap('full', 1280, 720), 5000, everything);
+  expect(full.hands[0]?.pts[0]).toEqual({ x: 640, y: 180 });
+  expect({ ...atReadingWidth(full), ts: 0 }).toEqual({ ...small, ts: 0 });
+  expect(atReadingWidth(small)).toBe(small);
 });
