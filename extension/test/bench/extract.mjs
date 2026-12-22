@@ -24,6 +24,7 @@ const ffmpeg = [join(homedir(), '.local/bin/ffmpeg'), 'ffmpeg'].find((path) => p
 const [what = 'talking', only] = process.argv.slice(2);
 const HELD = 14;
 const PER_SECOND = 14;
+const PER_PAGE = 700;
 const folders = (path) => readdirSync(path, { withFileTypes: true }).filter((one) => one.isDirectory() && (!only || one.name === only)).map((one) => one.name);
 
 const folder = mkdtempSync(join(tmpdir(), 'igb-bench-'));
@@ -40,9 +41,15 @@ await new Promise((resolve) => server.once('listening', resolve));
 
 const browser = await chromium.launch({ channel: 'chromium', headless: true });
 try {
-  const page = await browser.newPage();
-  page.on('pageerror', (error) => console.error(error.message));
-  await page.goto(`http://127.0.0.1:${server.address().port}/`);
+  let page;
+  /** A new page now and then: one that has looked at a few thousand pictures breaks down. */
+  const openPage = async () => {
+    await page?.close();
+    page = await browser.newPage();
+    page.on('pageerror', (error) => console.error(error.message));
+    await page.goto(`http://127.0.0.1:${server.address().port}/`);
+  };
+  await openPage();
   const out = join(BENCH, 'frames', what);
   mkdirSync(out, { recursive: true });
   const see = (pictures, stepMs = 100) => page.evaluate(([list, step]) => window.extract(list, step), [pictures, stepMs]);
@@ -52,7 +59,12 @@ try {
     mkdirSync(join(folder, name));
     execFileSync(ffmpeg, ['-v', 'error', '-i', file, '-vf', "scale='if(gt(iw,ih),min(960,iw),-2)':'if(gt(iw,ih),-2,min(960,ih))'", '-r', String(PER_SECOND), '-q:v', '3', join(folder, name, '%04d.jpg')]);
     const pictures = readdirSync(join(folder, name)).sort().map((one) => `/${name}/${one}`);
-    const frames = await see(pictures, 1000 / PER_SECOND);
+    const frames = [];
+    for (let i = 0; i < pictures.length; i += PER_PAGE) {
+      await openPage();
+      frames.push(...(await see(pictures.slice(i, i + PER_PAGE), 1000 / PER_SECOND)));
+    }
+    frames.forEach((one, i) => (one.ts = Math.round((i * 1000) / PER_SECOND)));
     rmSync(join(folder, name), { recursive: true });
     console.log(basename(file), frames.length, 'pictures, face in', frames.filter((one) => one.face).length, 'hands in', frames.filter((one) => one.hands.length).length, `${Math.round(await page.evaluate(() => window.averageMs()))} ms each`);
     return frames;

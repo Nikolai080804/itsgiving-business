@@ -177,7 +177,9 @@ export function fingerGuns(s: Scene, head: Head): number {
     // Two fingers that point at each other point at the person: "me?"
     const notAtSelf = any(atLeast(right.p[8]!.x - left.p[8]!.x, 0.5 * (right.palm.x - left.palm.x), 0.5), atLeast(Math.max(atCamera(left), atCamera(right)), 0.6, 0.3));
     const bothAtCamera = atLeast(Math.min(atCamera(pair[0]), atCamera(pair[1])), 0.55, 0.3);
-    const place = all(both(pair, high), atLeast(dist(pair[0].palm, pair[1].palm), 0.8, 0.4), notAtSelf);
+    // Fingers that end at the chin hold a small microphone.
+    const awayFromChin = both(pair, (h) => atLeast(dist(h.f[8]!, head.at.chin), 0.4, 0.2));
+    const place = all(both(pair, high), atLeast(dist(pair[0].palm, pair[1].palm), 0.8, 0.4), notAtSelf, awayFromChin);
     const thumbs = any(bothAtCamera, atLeast(Math.min(left.thumbOut, right.thumbOut), -0.1, 0.5));
     two = all(clear, any(weak + 0.1, all(bothAtCamera, both(pair, (h) => -openHand(h, 4)))), thumbs, place);
     rough = all(both(pair, pistolRoughly), place, atMost(Math.abs(left.palm.y - right.palm.y), 1.1, 0.4));

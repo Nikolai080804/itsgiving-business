@@ -103,7 +103,11 @@ export const compilePhrase = words;
 
 const SMALL = new Set('a an the this that it is are was be to of in on at for and so my our your we i you have'.split(' '));
 
+/** Too short for the comparison below, but they sound the same: "by high, sell low". */
+const SAME_SOUND = new Map([['by', 'buy'], ['bye', 'buy'], ['hi', 'high'], ['lo', 'low'], ['cell', 'sell']]);
+
 function misheard(heard: string, wanted: string): boolean {
+  if (SAME_SOUND.get(heard) === wanted) return true;
   if (Math.min(heard.length, wanted.length) < 5 || heard[0] !== wanted[0]) return false;
   return soundKey(heard) === soundKey(wanted) || editDistance(heard, wanted) <= 1;
 }

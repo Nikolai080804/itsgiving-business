@@ -229,13 +229,15 @@ describe('phrases', () => {
 });
 
 describe('what the recogniser makes of a phrase', () => {
-  const known = [meme('pika', ['surprised pikachu']), meme('dump', ['he bought dump it']), meme('out', ["i'mma head out"]), meme('round', ['we just raised a round']), meme('fine', ['this is fine'])];
+  const known = [meme('pika', ['surprised pikachu']), meme('dump', ['he bought dump it']), meme('out', ["i'mma head out"]), meme('round', ['we just raised a round']), meme('fine', ['this is fine']), meme('rainbow', ['buy high sell low'])];
   test.each([
     ['Surprise Pikachu', 'pika'],
     ['He bought dumped it', 'dump'],
     ["I'm a head out", 'out'],
     ["I'm my head out", 'out'],
     ['We just raised around', 'round'],
+    ['By high sell low', 'rainbow'],
+    ['Buy high cell low', 'rainbow'],
   ])('%s', (text, id) => {
     expect(names(play([[0, text, 'final']], reader({ reactions: known })))).toEqual([`reaction:${id}`]);
   });

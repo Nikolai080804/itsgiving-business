@@ -46,7 +46,11 @@ export function point(s: Scene, head: Head): number {
   return alone(s, head, 'point', (h) => all(
     indexAlone(h),
     // A finger that goes up is a remark, one that goes down points at the desk.
-    any(atLeast(atCamera(h), 0.5, 0.25), all(atLeast(aside(h), 0.8, 0.2), atMost(Math.abs(up(pointing(h, 'index'))), 0.55, 0.2))),
+    any(atLeast(atCamera(h), 0.5, 0.25), all(
+      atLeast(aside(h), 0.8, 0.2), atMost(Math.abs(up(pointing(h, 'index'))), 0.55, 0.2),
+      // One that ends in front of the own neck points at nothing. It holds a small microphone.
+      atLeast(Math.abs(h.f[8]!.x), 0.6, 0.3),
+    )),
     atMost(h.palm.y, head.at.chin.y + 1.5, 0.4), awayFromFace(h, 0.75), still(h, 0.8),
     // A finger on the lips asks for silence. It goes up, not toward the camera.
     any(atLeast(dist(h.f[8]!, head.at.mouth), 0.5, 0.3), all(atLeast(dist(h.f[8]!, head.at.mouth), 0.32, 0.12), atLeast(atCamera(h), 0.5, 0.2))),

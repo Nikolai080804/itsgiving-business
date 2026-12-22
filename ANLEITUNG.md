@@ -55,6 +55,8 @@ Die anderen Sätze stehen im Studio unter **Memes** bei jedem Meme. Hinterlegt s
 
 Damit nichts mitten im normalen Gespräch aufpoppt, zählt ein kurzer Satz wie „this is fine“ nur, wenn er fast allein steht. „For the budget this is fine as long as we stay below ten percent“ löst nichts aus. Ab vier Wörtern darf davor beliebig viel kommen: „My strategy is simple: buy high, sell low“ klappt. Danach muss immer eine Pause sein.
 
+Vornamen und Filmtitel zählen nur in genau dieser Frage: „What would Harvey say?“ oder „What do they say in Wall Street?“. Sprichst du über eine Kollegin („What did Hannah say about the contract?“), bleibt alles ruhig. Mit vollem Namen geht es auch in anderen Sätzen, etwa „Let's ask Gordon Gekko“.
+
 Die Erkennung läuft auf deinem Rechner. Beim ersten Mal lädt Chrome dafür ein Sprachpaket. Chrome erlaubt das nur direkt nach einem Klick auf der Seite, deshalb steht im Popup dann „Click once anywhere in the call“.
 
 Zugehört wird nur, solange der Mikrofon-Knopf der Seite anzeigt, dass du offen bist. Bist du stumm, hört auch die Erweiterung nichts. Diesen Knopf kann sie in Google Meet und Teams lesen. Auf allen anderen Seiten bleibt die Sprache deshalb aus, Gesten und Klicks gehen dort trotzdem.
