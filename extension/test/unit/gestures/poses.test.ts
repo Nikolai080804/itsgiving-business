@@ -1,0 +1,61 @@
+import { describe, expect, it } from 'vitest';
+import { Arming } from '../../../src/core/arming.ts';
+import { Baseline } from '../../../src/core/baseline.ts';
+import type { GestureId } from '../../../src/core/gestures/catalog.ts';
+import { GestureReader } from '../../../src/core/gestures/classify.ts';
+import type { RawFrame, Sensitivity } from '../../../src/core/types.ts';
+import { FAR, NEAR, film, frameOf } from '../../fixtures/people.ts';
+import { MOVING, POSES, STILLS, VARIANTS, type Motion } from '../../fixtures/poses.ts';
+
+const SCALES = [['near', NEAR], ['far', FAR]] as const;
+const IDS = Object.keys(POSES) as GestureId[];
+const NEEDS_HISTORY: GestureId[] = ['money_rub', 'chest_thump', 'left_frame', 'shrug'];
+
+/** What fires while the film runs. */
+function fired(frames: RawFrame[], sensitivity: Sensitivity = 'normal'): GestureId[] {
+  const reader = new GestureReader(Baseline.from(null), sensitivity);
+  const arming = new Arming(sensitivity);
+  return frames.flatMap((frame) => arming.update(reader.read(frame).gesture, frame.ts).fired ?? []);
+}
+const once = (frame: RawFrame, sensitivity: Sensitivity = 'normal') => {
+  const { gesture, debug } = new GestureReader(Baseline.from(null), sensitivity).read(frame);
+  return gesture ?? (debug.nearest ? `null (nearest ${debug.nearest}, off ${debug.off})` : null);
+};
+
+describe.each(SCALES)('seen from %s', (_, view) => {
+  it.each(IDS.filter((id) => !NEEDS_HISTORY.includes(id)))('%s is recognised in a single frame', (id) => {
+    expect(once(frameOf(POSES[id] as never, view))).toBe(id);
+  });
+
+  it.each(IDS)('%s fires once, and nothing else does', (id) => {
+    for (const sensitivity of ['calm', 'normal', 'lively'] as const) {
+      expect(fired(film(POSES[id], 7500, { view }), sensitivity), sensitivity).toEqual([id]);
+    }
+  });
+
+  it.each(VARIANTS)('%s %s', (id, _name, motion) => {
+    expect(fired(film(motion, 4000, { view }))).toEqual([id]);
+  });
+
+  it.each(Object.entries(STILLS))('%s fires nothing', (_name, pose) => {
+    expect(fired(film(pose, 5000, { view }))).toEqual([]);
+    expect(fired(film(pose, 5000, { view, seed: 5 }), 'lively')).toEqual([]);
+  });
+
+  it.each(Object.entries(MOVING))('%s for a minute fires nothing', (_name, motion) => {
+    expect(fired(film(motion as Motion, 60_000, { view }))).toEqual([]);
+  });
+});
+
+describe('leaving the picture', () => {
+  it('needs somebody to have been there for three seconds', () => {
+    expect(fired(film((ms) => (ms > 1500 && ms < 3500 ? {} : { face: null, body: null }), 9000))).toEqual([]);
+  });
+});
+
+describe('with a hand that comes and goes', () => {
+  it('two different signs in a row both fire', () => {
+    const show = (ms: number) => (ms < 1200 ? POSES.thumb_up : ms < 2200 ? {} : POSES.victory);
+    expect(fired(film((ms) => show(ms) as never, 4500))).toEqual(['thumb_up', 'victory']);
+  });
+});
