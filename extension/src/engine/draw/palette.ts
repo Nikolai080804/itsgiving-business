@@ -13,6 +13,9 @@ export const C = {
   /** Darkest tone. Pure black is never used. */
   night: '#070d1f',
 
+  /** Dims the room behind the person. */
+  deep: '#0b1f57',
+
   blue: '#1f5eff',
   blueDeep: '#1746c4',
   ice: '#eaf1ff',

@@ -86,6 +86,15 @@ export function cardLine(g: Ctx, text: string, x: number, y: number, size: numbe
   return Math.min(width, maxW);
 }
 
+/** Card text over several lines, as large as fits. Returns the height used. `y` is the top. */
+export function cardBlock(g: Ctx, text: string, r: Rect, size: number, weight: number, colour: string, maxLines: number): number {
+  const fit = fitText(text, { w: r.w, h: r.h, maxLines, maxSize: size, measure: cardMeasure(weight), first: 1, pitch: 1.16 });
+  setCardFont(g, weight, fit.size);
+  g.fillStyle = colour;
+  fit.lines.forEach((line, i) => g.fillText(line, r.x, r.y + fit.size * (0.84 + i * 1.16)));
+  return fit.height;
+}
+
 export function fitMeme(text: string, w: number, h: number, maxLines: number, maxSize: number, outlined: boolean): Fitted {
   return fitText(text.toUpperCase(), {
     w,
@@ -127,5 +136,3 @@ export function memeTextSprite(text: string, size: number, colour: string | null
   const w = (memeMeasure()(text.toUpperCase()) / 100) * size + (colour ? 0 : size * OUTLINE);
   return sprite(`meme:${colour}:${text}`, w, fit.height, 2, (g) => memeText(g, fit, w / 2, 0, colour));
 }
-
-export const inset = (r: Rect, by: number): Rect => ({ x: r.x + by, y: r.y + by, w: r.w - 2 * by, h: r.h - 2 * by });

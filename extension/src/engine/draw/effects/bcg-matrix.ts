@@ -1,10 +1,10 @@
 import type { ActiveScene, EffectScene } from '../types.ts';
 import type { Quadrant, Rect } from '../layout.ts';
-import { quadrantOf } from '../layout.ts';
+import { overlaps, quadrantOf } from '../layout.ts';
 import type { Pass } from '../pass.ts';
-import { cardLine, cardMeasure, card, shadowPad } from '../paint.ts';
+import { card, cardLine, cardMeasure, roundRect, shadowPad } from '../paint.ts';
 import { C, fade } from '../palette.ts';
-import { posed } from '../pass.ts';
+import { glide, posed } from '../pass.ts';
 import { clamp, LEAVE_MS, outBack, outCubic } from '../motion.ts';
 import { sprite, stamp } from '../sprites.ts';
 
@@ -35,7 +35,7 @@ interface Memory {
 function grid(c: Pass, area: Rect) {
   const { w, h, u, mirrored } = c;
   return sprite(`bcg:${mirrored}`, w, h, 0, (g) => {
-    g.fillStyle = fade(C.night, 0.46);
+    g.fillStyle = fade(C.deep, 0.62);
     g.fillRect(0, 0, w, h);
     const size = u * 0.044;
     g.strokeStyle = C.onNight;
@@ -60,9 +60,7 @@ function grid(c: Pass, area: Rect) {
       cardLine(g, cell.name, x, y, size, 600, C.onNight);
     }
 
-    const across = 'Relative market share';
     const base = area.y + area.h + size * 1.12;
-    cardLine(g, across, cx - measure(across, 600) / 2, base, size, 600, C.onNight);
     const ends = mirrored ? ['Low', 'High'] : ['High', 'Low'];
     cardLine(g, ends[0] ?? '', area.x, base, size, 500, C.onNight2);
     cardLine(g, ends[1] ?? '', area.x + area.w - measure(ends[1] ?? '', 500), base, size, 500, C.onNight2);
@@ -108,14 +106,31 @@ export function bcgMatrix(c: Pass, scene: EffectScene, { elapsed, remaining }: A
   ctx.globalAlpha = 1;
   c.drawPerson();
 
+  // The person sits in the middle of the lower edge, so this name goes in front of them.
+  const share = 'Relative market share';
+  const shareSize = u * 0.044;
+  const tw = (cardMeasure(600)(share) / 100) * shareSize + u * 0.05;
+  const th = shareSize * 1.6;
+  const plate = sprite('bcg-share', tw, th, 0, (g) => {
+    g.fillStyle = C.deep;
+    roundRect(g, 0, 0, tw, th, u * 0.012);
+    g.fill();
+    cardLine(g, share, u * 0.025, th / 2 + shareSize * 0.36, shareSize, 600, C.onNight);
+  });
+  ctx.globalAlpha = come * leave;
+  stamp(ctx, plate, area.x + area.w / 2 - tw / 2, h - th - u * 0.006);
+  ctx.globalAlpha = 1;
+
   if (!cell) return;
   // In front of the person, at the outer edge of the quadrant, so the verdict can always be read.
-  const size = u * 0.1;
-  const small = u * 0.05;
-  const padX = u * 0.034;
-  const width = Math.max((cardMeasure(700)(cell.name) / 100) * size, (cardMeasure(500)(cell.advice) / 100) * small);
-  const cw = width + 2 * padX;
-  const ch = u * 0.215;
+  const widest = Math.max(cardMeasure(700)(cell.name) / 1000, cardMeasure(500)(cell.advice) / 2000) + 0.068;
+  // "Question mark" would be wider than its quadrant in narrow pictures.
+  const k = Math.min(u, (area.w * 0.46) / widest);
+  const size = k * 0.1;
+  const small = k * 0.05;
+  const padX = k * 0.034;
+  const cw = widest * k;
+  const ch = k * 0.215;
   const label = sprite(`bcg-label:${cell.name}`, cw, ch, shadowPad(u), (g) => {
     card(g, cw, ch, u);
     cardLine(g, cell.name, padX, ch * 0.52, size, 700, cell.ink);
@@ -123,12 +138,13 @@ export function bcgMatrix(c: Pass, scene: EffectScene, { elapsed, remaining }: A
   });
   const onLeft = cell.left !== c.mirrored;
   const inset = u * 0.022;
-  const at: Rect = {
-    x: onLeft ? area.x + inset : area.x + area.w - inset - cw,
-    y: cell.top ? area.y + inset : area.y + area.h - inset - ch,
-    w: cw,
-    h: ch,
-  };
+  const x = onLeft ? area.x + inset : area.x + area.w - inset - cw;
+  const corner = cell.top ? area.y + inset : area.y + area.h - inset - ch;
+  // In the outer corner, or below the chin when the face is there. Slides when the head moves in or out.
+  const chin = Math.min(h - ch - inset, face.y + face.h + u * 0.03);
+  const free = !overlaps({ x, y: corner, w: cw, h: ch }, c.box(face));
+  const [y = corner] = glide(scene.memory, `label ${cell.name}`, [free ? corner : chin], elapsed, 90);
+  const at: Rect = { x, y, w: cw, h: ch };
   const pose = { scale: 0.7 + 0.3 * outBack(since / 220), alpha: clamp(since / 80) * come * leave };
   posed(ctx, at, pose, () => stamp(ctx, label, at.x, at.y));
 }

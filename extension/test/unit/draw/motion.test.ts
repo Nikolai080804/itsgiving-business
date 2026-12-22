@@ -69,7 +69,7 @@ describe('movement', () => {
 describe('person and mirror', () => {
   it('turns confidence into opacity with a soft edge', () => {
     const out = new Uint8ClampedArray(12);
-    maskToAlpha(new Float32Array([0, 0.52, 1]), new Float32Array(3), out, 1);
+    maskToAlpha(new Float32Array([0, 0.6, 1]), new Float32Array(3), out, 1);
     expect(out[3]).toBe(0);
     expect(out[7]).toBeGreaterThan(80);
     expect(out[7]).toBeLessThan(175);

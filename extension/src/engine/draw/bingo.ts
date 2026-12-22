@@ -42,15 +42,12 @@ function square(word: string, look: Look, w: number, h: number) {
     g.lineWidth = Math.max(1, h * 0.012);
     g.stroke();
     const weight = look === 'open' ? 500 : 600;
-    const fit = fitText(word, {
-      w: w * 0.88,
-      h: h * 0.84,
-      maxLines: 3,
-      maxSize: h * 0.27,
-      measure: cardMeasure(weight),
-      first: 1,
-      pitch: 1.12,
-    });
+    const measure = cardMeasure(weight);
+    const room = { w: w * 0.9, h: h * 0.86, maxLines: 3, maxSize: h * 0.27, measure, first: 1, pitch: 1.12 };
+    let fit = fitText(word, room);
+    // "low-hanging" may break after the hyphen when that allows larger letters.
+    const split = fitText(word.replace(/-(?=\S)/g, '- '), room);
+    if (split.size > fit.size * 1.1 && !split.lines.some((line) => line.includes('- '))) fit = split;
     setCardFont(g, weight, fit.size);
     g.textAlign = 'center';
     g.fillStyle = ink;
@@ -147,7 +144,7 @@ export function drawBingo(c: Pass, scene: BingoScene, { elapsed, remaining, seed
     if (won && memory.lineAt !== undefined) {
       const t = clamp((elapsed - memory.lineAt - GROW_MS * 0.7) / 180);
       if (t > 0) {
-        const text = memeTextSprite('Bingo', u * 0.4, null);
+        const text = memeTextSprite('Bingo', u * 0.35, null);
         const at = { x: r.x + (r.w - text.w) / 2, y: r.y + (r.h - text.h) / 2, w: text.w, h: text.h };
         posed(ctx, at, { scale: lerp(2, 1, outCubic(t)), alpha: clamp(t * 2.5), tilt: -0.1 }, () => stamp(ctx, text, at.x, at.y));
       }

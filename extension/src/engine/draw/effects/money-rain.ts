@@ -49,11 +49,11 @@ function note(value: number, u: number): Sprite {
     g.clip();
     // Coloured field on the left third and a strip on the right edge.
     g.fillStyle = mid;
-    g.fillRect(0, 0, w * 0.4, h);
+    g.fillRect(0, 0, w * 0.42, h);
     g.fillRect(w * 0.93, 0, w * 0.07, h);
     // The bridge: a deck and three arches cut out of a block.
-    const bx = w * 0.45;
-    const bw = w * 0.44;
+    const bx = w * 0.47;
+    const bw = w * 0.42;
     const by = h * 0.62;
     g.fillStyle = mid;
     g.fillRect(bx, by, bw, h * 0.24);
@@ -74,10 +74,10 @@ function note(value: number, u: number): Sprite {
     g.fillStyle = ink;
     g.textBaseline = 'alphabetic';
     g.textAlign = 'center';
-    const size = h * (text.length === 3 ? 0.5 : 0.68);
+    const size = h * (text.length === 3 ? 0.41 : text.length === 2 ? 0.58 : 0.7);
     g.font = cardFont(700, size);
     g.letterSpacing = `${-0.04 * size}px`;
-    g.fillText(text, w * 0.2, h * 0.5 + size * 0.36);
+    g.fillText(text, w * 0.21, h * 0.5 + size * 0.36);
     g.letterSpacing = '0px';
     g.font = cardFont(700, h * 0.3);
     g.textAlign = 'right';

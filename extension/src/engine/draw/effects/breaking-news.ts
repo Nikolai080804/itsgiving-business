@@ -48,6 +48,7 @@ export function breakingNews(c: Pass, scene: EffectScene, { elapsed, remaining, 
   const tagH = u * 0.082;
   const tagSize = u * 0.056;
   const left = u * 0.045;
+  const rule = u * 0.009;
   const barY = h - tickerH - barH;
   const tagW = (cardMeasure(700)('BREAKING') / 100) * tagSize + u * 0.05;
 
@@ -81,9 +82,12 @@ export function breakingNews(c: Pass, scene: EffectScene, { elapsed, remaining, 
     const bar = sprite(`headline:${text}`, w, barH, 0, (g) => {
       g.fillStyle = C.white;
       g.fillRect(0, 0, w, barH);
+      // Holds the bar together in front of a white wall.
+      g.fillStyle = C.red;
+      g.fillRect(0, 0, w, rule);
       const fit = fitText(text, {
         w: w - 2 * left,
-        h: barH * 0.84,
+        h: (barH - rule) * 0.86,
         maxLines: 2,
         maxSize: u * 0.095,
         measure: cardMeasure(700),
@@ -92,7 +96,7 @@ export function breakingNews(c: Pass, scene: EffectScene, { elapsed, remaining, 
       });
       setCardFont(g, 700, fit.size);
       g.fillStyle = C.navy;
-      const top = (barH - fit.height) / 2 + fit.size * 0.86;
+      const top = rule + (barH - rule - fit.height) / 2 + fit.size * 0.86;
       fit.lines.forEach((line, i) => g.fillText(line, left, top + i * fit.size * 1.1));
     });
     ctx.save();

@@ -12,7 +12,7 @@ export function maskToAlpha(data: Float32Array, memory: Float32Array, out: Uint8
   for (let i = 0; i < data.length; i++) {
     const v = clamp(data[i] ?? 0) * fresh + (memory[i] ?? 0) * (1 - fresh);
     memory[i] = v;
-    out[i * 4 + 3] = smooth(0.32, 0.72, v) * 255;
+    out[i * 4 + 3] = smooth(0.4, 0.8, v) * 255;
   }
 }
 
@@ -70,7 +70,7 @@ export class PersonLayer {
       const g = this.#cut.getContext('2d');
       if (!g) return;
       g.globalCompositeOperation = 'copy';
-      g.imageSmoothingQuality = 'high';
+      g.imageSmoothingQuality = 'low';
       g.drawImage(this.#mask, 0, 0, w, h);
       g.globalCompositeOperation = 'source-in';
       g.drawImage(frame, 0, 0);

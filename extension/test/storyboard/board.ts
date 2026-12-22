@@ -165,6 +165,7 @@ async function tiles(set: string): Promise<Tile[]> {
     { name: 'bingo, line', scene: bingo([0, 4, 5, 8], 8, [0, 4, 8]), at: 1700 },
   ];
   if (set === 'main') return main;
+  if (set === 'large') return ['side, small box', 'quote', 'money 1900 ms', 'news', 'bingo, tick', "I'm out", 'chart, result', 'cost'].flatMap((name) => main.find((t) => t.name === name) ?? []);
 
   // Other shapes of picture, the mirrored preview, no mask, no face.
   const tall: [number, number] = [720, 1280];
@@ -172,7 +173,7 @@ async function tiles(set: string): Promise<Tile[]> {
   return [
     { name: '4:3 quote', scene: draghi, at: 2000, size: old },
     { name: '4:3 side', scene: await meme('monkey-puppet.jpg', 'side', 'When they ask who broke the build'), at: 900, size: old },
-    { name: '4:3 bcg', scene: effect('bcg-matrix'), at: 900, size: old, seat: { h: 0.3, x: 0.7, y: 0.36 } },
+    { name: '4:3 bcg', scene: effect('bcg-matrix'), at: 900, size: old, seat: { h: 0.3, x: 0.72, y: 0.36 } },
     { name: '4:3 news', scene: news, at: 2000, size: old },
     { name: '9:16 quote', scene: draghi, at: 2000, size: tall, seat: { h: 0.22, x: 0.5, y: 0.35 } },
     { name: '9:16 side', scene: await meme('stonks.png', 'side', 'STONKS', stonksBox), at: 900, size: tall, seat: { h: 0.22, x: 0.5, y: 0.35 } },
@@ -193,8 +194,6 @@ async function tiles(set: string): Promise<Tile[]> {
   ];
 }
 
-const W = 400;
-const COLUMNS = 4;
 
 declare global {
   interface Window {
@@ -203,6 +202,9 @@ declare global {
 }
 
 window.storyboard = async ({ set, time }) => {
+  // 'large' is for looking at details, the others show what people in the call get to see.
+  const W = set === 'large' ? 800 : 400;
+  const COLUMNS = set === 'large' ? 2 : 4;
   const person = (await (await fetch('/person/person.json')).json()) as Person;
   const studio = new Studio(person, await load(`/person/${person.photo}`), person.mask ? await load(`/person/${person.mask}`) : null);
   const errors: string[] = [];
@@ -229,11 +231,13 @@ window.storyboard = async ({ set, time }) => {
       const [w, h] = tile.size ?? [1280, 720];
       const shot = studio.shot(tile.seat ?? NORMAL, w, h);
       const seed = tile.seed ?? r * 10 + i + 1;
+      // Every tile is a showing of its own.
+      const scene: Scene = tile.scene.type === 'effect' ? { ...tile.scene, memory: {} } : tile.scene;
       const moments = tile.finger ? Array.from({ length: Math.ceil(tile.at / 80) }, (_, k) => k * 80) : [0, tile.at * 0.5];
       const end = tile.at + (tile.remaining ?? 3000);
       let out: ImageBitmap | null = null;
       for (const t of [...moments, tile.at]) {
-        const active: ActiveScene[] = [{ scene: tile.scene, elapsed: t, remaining: end - t, seed }];
+        const active: ActiveScene[] = [{ scene, elapsed: t, remaining: end - t, seed }];
         renderer.setMask(tile.noMask || !renderer.needsPerson(active) ? null : shot.mask, 256, Math.round((256 * h) / w));
         const anchors = { ...shot.anchors, ts: t, index: tile.finger ? tile.finger(t) : null };
         out?.close();

@@ -1,7 +1,7 @@
 /**
  * Contact sheet of everything the renderer can draw.
  *
- *   node test/storyboard/storyboard.mjs [main|shapes] [--time] [--gpu]
+ *   node test/storyboard/storyboard.mjs [main|shapes|large] [--time] [--gpu]
  *
  * Needs local/storyboard/person.json (photo, mask, face and palms as shares of the photo) and the
  * pictures in local/memes and local/portraits. Nothing of that is part of the repository.

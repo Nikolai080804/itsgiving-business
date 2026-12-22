@@ -79,6 +79,7 @@ function drawFramed(c: Pass, scene: MemeScene, elapsed: number, r: Rect, baked: 
   });
   stamp(ctx, base, r.x, r.y, r.w, r.h);
   if (still) return;
+  ctx.imageSmoothingQuality = 'medium';
   ctx.drawImage(frame, r.x, r.y, r.w, r.h);
   if (!scene.caption.trim()) return;
   const text = sprite(`caption:${id}`, w, h, 0, (g) => paintCaption(g, { scene, image: whole, seen: whole, u }));
@@ -105,7 +106,7 @@ function drawFull(c: Pass, scene: MemeScene, { elapsed, remaining }: ActiveScene
         cover(s, first, -8, -8, small.width + 16, small.height + 16);
         g.drawImage(small, 0, 0, w, h);
       }
-      g.fillStyle = fade(C.night, 0.45);
+      g.fillStyle = fade(C.night, 0.6);
       g.fillRect(0, 0, w, h);
       shadow(g, u);
       g.fillStyle = C.night;
@@ -122,6 +123,7 @@ function drawFull(c: Pass, scene: MemeScene, { elapsed, remaining }: ActiveScene
   posed(ctx, { x: 0, y: 0, w, h }, { scale: lerp(1.12, 1, come), alpha: clamp(elapsed / 100) * leave }, () => {
     stamp(ctx, base, 0, 0);
     if (still) return;
+    ctx.imageSmoothingQuality = 'medium';
     ctx.drawImage(frame, image.x, image.y, image.w, image.h);
     if (scene.caption.trim()) {
       stamp(ctx, sprite(`full-caption:${id}`, w, h, 0, (g) => paintCaption(g, { scene, image, seen, u })), 0, 0);

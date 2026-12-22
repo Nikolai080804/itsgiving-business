@@ -78,7 +78,7 @@ function record(c: Pass, memory: Memory, elapsed: number, remaining: number, are
 function board(c: Pass, area: Rect) {
   const { w, h, u } = c;
   return sprite('chart-board', w, h, 0, (g) => {
-    g.fillStyle = fade(C.night, 0.5);
+    g.fillStyle = fade(C.deep, 0.66);
     g.fillRect(0, 0, w, h);
     g.strokeStyle = fade(C.nightBlue, 0.28);
     g.lineWidth = Math.max(1, u * 0.002);
@@ -204,11 +204,11 @@ export function airChart(c: Pass, scene: EffectScene, { elapsed, remaining, seed
     cardLine(g, change.verdict, pad, ch * 0.86, u * 0.056, 600, C.navy2, cw - 2 * pad);
   });
   const face = c.box(c.face);
-  // Next to the end of the line; when the face is there, in the free corner.
+  // On the right in the half the line has not ended in; when the face is there, in a free corner.
   const under = tip.y < h * 0.5;
   let at: Rect = {
     x: area.x + area.w - cw,
-    y: clamp(under ? tip.y + u * 0.06 : tip.y - u * 0.06 - ch, h * 0.03, h * 0.97 - ch),
+    y: under ? area.y + area.h - ch - u * 0.03 : area.y - u * 0.05,
     w: cw,
     h: ch,
   };

@@ -9,7 +9,8 @@ import { drawMeme } from './meme.ts';
 import type { Pass } from './pass.ts';
 import { glide } from './pass.ts';
 import { PersonLayer } from './person.ts';
-import { drawQuote } from './quote.ts';
+import { drawQuote, forgetBreaks } from './quote.ts';
+import { clearSprites } from './sprites.ts';
 
 type Ctx = OffscreenCanvasRenderingContext2D;
 type Picture = ImageBitmap | OffscreenCanvas;
@@ -71,8 +72,11 @@ export class CanvasRenderer implements Renderer {
     this.#options = options;
   }
 
-  init(): Promise<void> {
-    return loadFonts(this.#options.resolveUrl ?? ((path) => chrome.runtime.getURL(path)));
+  async init(): Promise<void> {
+    await loadFonts(this.#options.resolveUrl ?? ((path) => chrome.runtime.getURL(path)));
+    // Anything painted before that has the wrong letters.
+    clearSprites();
+    forgetBreaks();
   }
 
   needsPerson(scenes: ActiveScene[]): boolean {

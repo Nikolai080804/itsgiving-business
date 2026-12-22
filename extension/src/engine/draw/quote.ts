@@ -1,7 +1,7 @@
 import type { ActiveScene, QuoteScene } from './types.ts';
 import { planQuote } from './layout.ts';
 import type { Rect } from './layout.ts';
-import { card, cardLine, cardMeasure, cover, noShadow, roundRect, setCardFont, shadow, shadowPad } from './paint.ts';
+import { card, cardBlock, cardLine, cardMeasure, cover, noShadow, roundRect, setCardFont, shadow, shadowPad } from './paint.ts';
 import { C } from './palette.ts';
 import { posed } from './pass.ts';
 import type { Pass } from './pass.ts';
@@ -32,9 +32,14 @@ interface TextBlock {
   words: Word[];
   w: number;
   h: number;
+  /** How far the lines are indented past the opening mark. */
+  hang: number;
 }
 
-const blocks = new Map<string, Omit<TextBlock, 'sprite'> & { size: number; lines: string[]; hang: number }>();
+const blocks = new Map<string, Omit<TextBlock, 'sprite'> & { size: number; lines: string[] }>();
+
+/** Breaks were measured with the font there was; once the real one has loaded they are stale. */
+export const forgetBreaks = (): void => blocks.clear();
 
 /** The quote with hanging opening mark: the first line's letters stand flush with the others. */
 function textBlock(text: string, w: number, h: number, maxLines: number, maxSize: number): TextBlock {
@@ -70,7 +75,7 @@ function textBlock(text: string, w: number, h: number, maxLines: number, maxSize
     g.fillStyle = C.navy;
     lines.forEach((line, i) => g.fillText(line, i === 0 ? 0 : hang, size * PITCH * i + size * BASE));
   });
-  return { sprite: made, words: b.words, w: b.w, h: b.h };
+  return { sprite: made, words: b.words, w: b.w, h: b.h, hang };
 }
 
 function drawWords(c: Pass, block: TextBlock, x: number, y: number, elapsed: number): void {
@@ -130,7 +135,7 @@ export function drawQuote(c: Pass, scene: QuoteScene, { elapsed, remaining }: Ac
   const plan = (c.memo['plan'] ??= planQuote(face, w, h)) as ReturnType<typeof planQuote>;
   const box = plan.kind === 'beside' ? c.box(plan.card) : plan.card;
   const pad = u * 0.035;
-  const name = u * 0.044;
+  const name = u * 0.049;
   const id = `${idOf(scene.portrait)}:${scene.name}:${scene.source}:${plan.kind}`;
 
   let portrait: Rect;
@@ -148,23 +153,31 @@ export function drawQuote(c: Pass, scene: QuoteScene, { elapsed, remaining }: Ac
     text = { x, y: box.y + pad * 0.6, w: box.x + box.w - pad * 0.8 - x, h: box.h - pad * 1.4 - foot };
     lines = stacked ? 7 : 4;
   } else {
-    stacked = true;
-    const foot = name * 2.3;
-    const ph = box.h * 0.36;
-    portrait = { x: box.x + pad, y: box.y + pad, w: Math.min(ph * 0.9, box.w - 2 * pad), h: ph };
-    const y = portrait.y + ph + pad * 0.7;
-    text = { x: box.x + pad * 0.8, y, w: box.w - 1.6 * pad, h: box.y + box.h - pad * 0.9 - foot - y };
+    // Portrait on top with the name next to it, the quote gets the rest of the column.
+    stacked = false;
+    const ph = box.h * 0.34;
+    portrait = { x: box.x + pad, y: box.y + pad, w: Math.min(ph * 0.86, box.w * 0.42), h: ph };
+    const y = portrait.y + ph + pad * 0.8;
+    text = { x: box.x + pad * 0.8, y, w: box.w - 1.6 * pad, h: box.y + box.h - pad - y };
     lines = 8;
   }
 
+  const block = textBlock(scene.text, text.w, text.h, lines, plan.kind === 'lower' ? u * 0.088 : u * 0.08);
   const leave = clamp(remaining / LEAVE_MS);
   const come = outBack(elapsed / 240, 1.4);
   const alpha = clamp(elapsed / 90) * leave;
   const slide = plan.kind === 'lower' ? lerp(box.h * 0.5, 0, come) + (1 - leave) * u * 0.03 : 0;
   posed(ctx, box, { alpha, dy: slide, scale: plan.kind === 'lower' ? 1 : lerp(0.8, 1, come) }, () => {
-    const base = sprite(`quote-card:${id}`, box.w, box.h, shadowPad(u), (g) => {
+    const base = sprite(`quote-card:${id}:${Math.round(block.hang)}`, box.w, box.h, shadowPad(u), (g) => {
       card(g, box.w, box.h, u);
-      const x = text.x - box.x + (plan.kind === 'lower' ? name * 0.42 : name * 0.2);
+      if (plan.kind === 'beside') {
+        const left = portrait.x - box.x + portrait.w + pad * 0.8;
+        const room = { x: left, y: pad * 1.3, w: box.w - left - pad * 0.8, h: portrait.h * 0.5 };
+        const used = cardBlock(g, scene.name, room, name * 1.15, 600, C.navy, 2);
+        cardBlock(g, scene.source, { ...room, y: room.y + used + name * 0.35, h: portrait.h * 0.42 }, name * 0.86, 500, C.navy3, 3);
+        return;
+      }
+      const x = text.x - box.x + block.hang;
       const y = box.h - pad * 0.95 - (stacked ? name * 1.12 : 0);
       byline(g, scene, x, y, text.x - box.x + text.w - x, name, stacked);
     });
@@ -176,8 +189,7 @@ export function drawQuote(c: Pass, scene: QuoteScene, { elapsed, remaining }: Ac
       stamp(ctx, face2, portrait.x, portrait.y),
     );
 
-    const block = textBlock(scene.text, text.w, text.h, lines, plan.kind === 'lower' ? u * 0.088 : u * 0.07);
     const free = text.h - block.h;
-    drawWords(c, block, text.x, text.y + Math.max(0, free) * (plan.kind === 'lower' ? 0.5 : 0.25), elapsed);
+    drawWords(c, block, text.x, text.y + Math.max(0, free) * (plan.kind === 'lower' ? 0.5 : 0.3), elapsed);
   });
 }

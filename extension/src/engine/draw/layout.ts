@@ -34,7 +34,7 @@ export function facePx(face: Box | null, w: number, h: number): Rect {
 
 /** The face with hair and ears. */
 export function headOf(face: Rect): Rect {
-  const dx = face.w * 0.16;
+  const dx = face.w * 0.11;
   const top = face.h * 0.24;
   return { x: face.x - dx, y: face.y - top, w: face.w + 2 * dx, h: face.h + top + face.h * 0.04 };
 }
@@ -85,8 +85,8 @@ const other = (side: Side): Side => (side === 'left' ? 'right' : 'left');
  */
 export function placeNearHead(q: SpotQuery): Placed {
   const { w, h, face, aspect } = q;
-  const margin = unitOf(w, h) * 0.035;
-  const gap = unitOf(w, h) * 0.02;
+  const margin = unitOf(w, h) * 0.028;
+  const gap = unitOf(w, h) * 0.018;
   const unit = rotatedSize(aspect, 1, q.tilt ?? 0);
   const head = headOf(face);
 

@@ -24,7 +24,7 @@ function stampArt(w: number, h: number, seed: number) {
     g.lineWidth = h * 0.016;
     roundRect(g, h * 0.095, h * 0.095, w - h * 0.19, h - h * 0.19, h * 0.07);
     g.stroke();
-    const fit = fitMeme("I'm out", w - h * 0.42, h * 0.62, 1, h, false);
+    const fit = fitMeme("I'm out", w - h * 0.36, h * 0.66, 1, h, false);
     memeText(g, fit, w / 2, (h - fit.height) / 2, C.red);
     g.globalCompositeOperation = 'destination-out';
     g.fillStyle = C.night;
@@ -63,7 +63,7 @@ export function imOut(c: Pass, scene: EffectScene, { elapsed, remaining, seed }:
       stamp(ctx, paper, at.x, at.y);
       const t = clamp((elapsed - HIT + 130) / 130);
       if (t <= 0) return;
-      const m = spot.h * 0.1;
+      const m = spot.h * 0.085;
       const inner = { x: at.x + m, y: at.y + m, w: spot.w - 2 * m, h: spot.h - 2 * m };
       const art = stampArt(inner.w, inner.h, seed);
       // Falls faster and faster, as something heavy does.

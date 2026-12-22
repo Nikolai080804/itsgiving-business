@@ -62,9 +62,18 @@ export function clearSprites(): void {
   for (const [key, old] of [...store]) drop(key, old);
 }
 
-/** Draws a sprite so that its content fills the box. */
+/**
+ * Draws a sprite so that its content fills the box. At its own size it lands on whole pixels, which
+ * keeps small letters crisp. Plain bilinear scaling: sprites are painted close to the size they are
+ * shown at, and the better filters cost several milliseconds per card without a graphics card.
+ */
 export function stamp(ctx: OffscreenCanvasRenderingContext2D, s: Sprite, x: number, y: number, w = s.w, h = s.h): void {
   const kx = w / s.w;
   const ky = h / s.h;
+  ctx.imageSmoothingQuality = 'low';
+  if (Math.abs(kx - 1) < 0.002 && Math.abs(ky - 1) < 0.002) {
+    ctx.drawImage(s.image, Math.round(x - s.pad), Math.round(y - s.pad));
+    return;
+  }
   ctx.drawImage(s.image, x - s.pad * kx, y - s.pad * ky, s.image.width * kx, s.image.height * ky);
 }
