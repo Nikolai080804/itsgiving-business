@@ -1,7 +1,7 @@
 # it's giving business: design
 
-Date: 2026-12-22. Asked for by Nikolai, who handed over all open decisions for this first version.
-Lines marked **[call]** are decisions the builder made, not things Nikolai said.
+Date: 2026-12-22. The owner handed over all open decisions for this first version.
+Lines marked **[call]** are decisions the builder made, not things the owner said.
 
 ## Intent
 
@@ -45,23 +45,36 @@ invented quotes, accounts or servers.
 ```
 page (Meet)                                        extension origin
 ┌──────────────────────────────┐   MessagePort   ┌─────────────────────────────┐
-│ stage.js   MAIN world        │ frames 12/s →   │ engine.html  hidden iframe  │
-│  wraps getUserMedia          │ ← anchors       │  MediaPipe, gesture logic   │
-│  draws memes into the video  │ ← show/sound    │  picks memes, decodes media │
+│ page.js    MAIN world        │ frames →        │ engine.html  hidden iframe  │
+│  wraps getUserMedia          │ ← drawn frames  │  MediaPipe, gesture logic   │
+│  swaps frames in the video   │ ← sounds        │  picks and draws memes      │
 │  mixes sounds into the mic   │                 │  reads settings and uploads │
 ├──────────────────────────────┤                 └─────────────▲───────────────┘
-│ bridge.js  isolated world    │  runtime messages             │
+│ bridge.js  isolated world    │  own MessagePort              │
 │  inserts the iframe          │ ──────────────────────────────┘
-│  speech recognition          │        popup.html, studio.html, service worker
+│  mute button, speech         │        popup.html, studio.html, service worker
 └──────────────────────────────┘
 ```
 
 Why this split: Meet, Zoom and Teams restrict what scripts on their page may load. The iframe belongs to the
 extension, so MediaPipe's WebAssembly runs there under our own rules and in its own process. The page only
-draws. While nothing is shown, camera frames pass through unchanged, so there is no quality loss.
+swaps pictures. While nothing is shown, camera frames pass through unchanged, so there is no quality loss.
 
-The studio page runs the same stage and engine without a call. It is the place to practise, calibrate, record
-and upload.
+The studio page runs the same engine without a call. It is the place to practise, calibrate, record and upload.
+
+**Changed while building**
+
+- Drawing moved from the page into the engine. The page gets finished pictures and sounds, never the files.
+- Meet applies blur and backgrounds after our hook. The page follows the tracks Meet makes itself and draws behind that step.
+- Speech opens the call's own microphone a second time and hands that track to the recogniser. Without a track
+  Chrome listens to the computer's default microphone, also while you are muted in the call. Meet and Teams keep the
+  mic open while muted, so the bridge listens only while the site's own mute button says it is open. On sites
+  whose button we cannot read (all but Meet and Teams) speech stays off.
+- The engine starts only for a caller with a one-time key. Otherwise any script on a meeting site could put up a
+  second frame and take the user's uploads out of it.
+- A phrase such as "this is fine" only counts when it stands nearly alone. Requests with a name work anywhere.
+- Chrome closes a sentence only when it hears some room noise. On a silent microphone the recogniser is asked to
+  finish after 1.5 s and starts again.
 
 ## Behaviour
 
@@ -97,4 +110,4 @@ be reselected or the call rejoined, and the popup says so.
 
 Pure logic with unit tests. Gesture recognition against real photos and real talking footage (false alarms per
 minute). End to end in Chromium with a fake camera, a page that sends Meet's real security headers, and a
-WebRTC loopback. Not testable here: a real Meet call with other people. That is the first thing Nikolai does.
+WebRTC loopback. Not testable here: a real Meet call with other people. That is the first thing to do by hand.

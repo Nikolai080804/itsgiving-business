@@ -10,6 +10,9 @@
 
 **Spec:** docs/superpowers/specs/2026-12-22-its-giving-business-design.md
 
+> **As built:** the folder called `src/stage` below became `src/page` (hook in the page) and `src/engine/draw` (drawing).
+> `check-pack` became a unit test, `fetch-memes` was a one-time step. The spec lists what changed and why.
+
 ## Global Constraints
 
 - Never edit upstream files: `its_giving.py`, `its_giving_v2.py`, `assets/`, `models/`, `README.md`, `requirements.txt`, `calibration.json`, `LICENSE`.
