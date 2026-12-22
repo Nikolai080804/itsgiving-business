@@ -56,6 +56,7 @@ dialog::backdrop { background: var(--os-schleier); }
 .drawer-inside { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
 .drawer-inside > header { display: flex; align-items: center; gap: var(--os-3); padding: var(--os-4) var(--os-4) var(--os-4) var(--os-6); border-bottom: 1px solid var(--os-linie); }
 .drawer-inside > header h2 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.drawer-inside > header h2:focus { box-shadow: none; }
 .drawer-inside > header .icon-button { margin-left: auto; }
 .drawer-body { overflow-y: auto; padding: var(--os-6); display: grid; gap: var(--os-5); align-content: start; }
 .drawer-inside > footer { display: flex; align-items: center; gap: var(--os-2); padding: var(--os-3) var(--os-6); border-top: 1px solid var(--os-linie); }

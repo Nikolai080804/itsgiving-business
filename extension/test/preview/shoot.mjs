@@ -2,7 +2,7 @@
  * Looks at popup and studio without Chrome's extension system: bundles them, serves the files from
  * memory and puts the pictures on one contact sheet.
  *
- *   node test/preview/shoot.mjs <out folder> <scene set>      sets: see scenes.mjs
+ *   node test/preview/shoot.mjs <out folder> <scene set> [first] [count]      sets: see scenes.mjs
  *
  * One browser, closed at once, killed after 35 seconds. The laptop is in use at the same time.
  */
@@ -16,7 +16,7 @@ import { previewPack } from './pack.mjs';
 import { SETS } from './scenes.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const [out, setName] = process.argv.slice(2);
+const [out, setName, first = '0', count = '99'] = process.argv.slice(2);
 const set = SETS[setName];
 if (!out || !set) throw new Error(`usage: shoot.mjs <out folder> <${Object.keys(SETS).join('|')}>`);
 mkdirSync(out, { recursive: true });
@@ -42,6 +42,11 @@ bundles.set('pack/pack.json', JSON.stringify(previewPack(root)));
 const TYPES = { wasm: 'application/wasm', html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', woff2: 'font/woff2', png: 'image/png', jpg: 'image/jpeg', mp3: 'audio/mpeg' };
 function fileFor(name) {
   if (bundles.has(name)) return Buffer.from(bundles.get(name));
+  const found = lookUp(name);
+  if (found) bundles.set(name, found);
+  return found;
+}
+function lookUp(name) {
   const places = [
     path.join(root, 'public', name),
     path.join(root, name),
@@ -52,6 +57,10 @@ function fileFor(name) {
   const found = places.find((p) => existsSync(p));
   return found && readFileSync(found);
 }
+
+const started = performance.now();
+const seconds = () => ((performance.now() - started) / 1000).toFixed(1);
+const NO_NEW_SCENE_AFTER_S = 24;
 
 const browser = await chromium.launch({
   args: [
@@ -68,7 +77,12 @@ const killer = setTimeout(() => {
 
 const shots = [];
 try {
-  for (const scene of set.scenes) {
+  console.log(`browser up after ${seconds()} s`);
+  for (const scene of set.scenes.slice(Number(first), Number(first) + Number(count))) {
+    if (seconds() > NO_NEW_SCENE_AFTER_S) {
+      console.error(`no time left for: ${scene.name}`);
+      continue;
+    }
     const context = await browser.newContext({
       viewport: scene.size,
       colorScheme: scene.dark ? 'dark' : 'light',
@@ -100,6 +114,7 @@ try {
       console.error(`${scene.name}: ${String(error).split('\n')[0]}`);
     }
     await context.close();
+    console.log(`${seconds()} s  ${scene.name}`);
   }
   const sheet = await browser.newPage({ viewport: { width: set.width, height: 100 } });
   await sheet.setContent(
@@ -107,8 +122,9 @@ try {
       shots.map((s) => `<img style="width:100%;display:block" alt="" src="data:image/png;base64,${s.png.toString('base64')}">`).join(''),
   );
   await sheet.waitForTimeout(200);
-  writeFileSync(path.join(out, `${setName}.png`), await sheet.screenshot({ fullPage: true }));
-  console.log(path.join(out, `${setName}.png`), shots.map((s) => s.name).join(', '));
+  const file = path.join(out, `${setName}-${first}.png`);
+  writeFileSync(file, await sheet.screenshot({ fullPage: true }));
+  console.log(`${file} after ${seconds()} s`);
 } finally {
   clearTimeout(killer);
   await browser.close();

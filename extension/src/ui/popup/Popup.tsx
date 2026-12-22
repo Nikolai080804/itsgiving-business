@@ -56,7 +56,7 @@ export function Popup() {
       </header>
       <StatusBar enabled={settings.enabled} call={call} />
       <Switches settings={settings} change={change} status={call.status} />
-      <Board live={settings.enabled && call.status?.video === 'live'} />
+      <Board on={settings.enabled} live={settings.enabled && call.status?.video === 'live'} />
       <footer>
         <button type="button" class="link" onClick={() => void chrome.runtime.openOptionsPage().then(() => window.close())}>
           Open studio

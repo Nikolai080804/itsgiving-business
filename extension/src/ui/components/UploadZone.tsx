@@ -66,7 +66,7 @@ export function UploadZone(p: Props) {
 
   return (
     <section class="upload" data-over={over} aria-label={p.title}>
-      {p.children ?? <Icon name="upload" size={24} />}
+      {p.children || <Icon name="upload" size={24} />}
       <div class="upload-text">
         <h2>{over ? 'Drop to add' : p.title}</h2>
         <p>{p.hint}</p>

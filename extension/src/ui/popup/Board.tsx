@@ -9,9 +9,10 @@ import { tell } from '../lib/messages.ts';
 
 const HINT = 'Click a meme to show it now';
 const NOT_LIVE = 'Memes show up once your camera is on in a call';
+const OFF = 'Turn the extension on to show memes';
 
 /** All memes to click. What fires a meme otherwise stands in the fixed line below, so nothing jumps. */
-export function Board({ live }: { live: boolean }) {
+export function Board({ on, live }: { on: boolean; live: boolean }) {
   const { library, error } = useLibrary();
   const [search, setSearch] = useState('');
   const [looking, setLooking] = useState<Reaction | null>(null);
@@ -26,7 +27,7 @@ export function Board({ live }: { live: boolean }) {
   const all = library?.reactions ?? [];
   const found = all.filter((r) => matches(r, search));
   const fire = (reaction: Reaction) => {
-    if (!live) return setFired(NOT_LIVE);
+    if (!live) return setFired(on ? NOT_LIVE : OFF);
     void tell({ m: 'fire', reactionId: reaction.id });
     setFired(`${reaction.title} is on screen`);
   };
@@ -75,7 +76,7 @@ export function Board({ live }: { live: boolean }) {
             <strong>{looking.title}</strong> <span>{howToFire(looking)}</span>
           </>
         ) : (
-          <span aria-live="polite">{fired ?? (live ? HINT : NOT_LIVE)}</span>
+          <span aria-live="polite">{fired ?? (live ? HINT : on ? NOT_LIVE : OFF)}</span>
         )}
       </p>
     </section>

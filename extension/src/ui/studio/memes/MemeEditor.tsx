@@ -130,7 +130,7 @@ export function MemeEditor({ reaction, upload, library, volume, onSave, onDelete
       {reaction.kind === 'meme' && (
         <Field label="Captions" hint="One per line. Each time another one is picked. Leave empty for none.">
           {(id, note) => (
-            <textarea id={id} class="os-feld" rows={3} value={draft.captions} aria-describedby={note} onInput={(e) => set({ captions: e.currentTarget.value })} />
+            <textarea id={id} class="os-feld" rows={Math.min(6, Math.max(3, draft.captions.split('\n').length))} value={draft.captions} aria-describedby={note} onInput={(e) => set({ captions: e.currentTarget.value })} />
           )}
         </Field>
       )}

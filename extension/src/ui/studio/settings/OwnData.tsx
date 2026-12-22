@@ -10,6 +10,14 @@ import { Section } from '../page.tsx';
 
 const count = (n: number, one: string): string => `${n} ${one}${n === 1 ? '' : 's'}`;
 
+/** "This deletes 3 memes, 1 sound, ..." without the things there are none of. */
+function whatGoes(memes: number, sounds: number): string {
+  const own = [memes && count(memes, 'meme'), sounds && count(sounds, 'sound')].filter(Boolean);
+  const all = [...own, 'your changes to the included memes', 'your choice of people'];
+  const copy = own.length ? 'It cannot be undone, so export first if you want a copy.' : 'It cannot be undone.';
+  return `This deletes ${all.join(', ')} and your resting face. ${copy}`;
+}
+
 export function OwnData({ library, reload }: { library: Library; reload: () => Promise<void> }) {
   const input = useRef<HTMLInputElement>(null);
   const [question, setQuestion] = useState<Question | null>(null);
@@ -63,7 +71,7 @@ export function OwnData({ library, reload }: { library: Library; reload: () => P
           onClick={() =>
             setQuestion({
               title: 'Delete everything of yours?',
-              text: `This deletes ${count(memes.length, 'meme')}, ${count(sounds.length, 'sound')}, your changes to the included memes, your choice of people and your resting face. It cannot be undone, so export first if you want a copy.`,
+              text: whatGoes(memes.length, sounds.length),
               confirm: 'Delete all',
               onConfirm: () => deleteAll().catch(toastError),
             })

@@ -20,8 +20,8 @@ a.os-wortmarke { color: var(--os-zeichen); border-radius: var(--os-1); }
 
 /* Settings: name of the group on the left, controls on the right, hairlines between. */
 .section { display: grid; grid-template-columns: 260px minmax(0, 640px); gap: var(--os-8); padding: var(--os-8) 0; border-top: 1px solid var(--os-linie); }
-.section h2 { font-size: 15px; }
-.section h2 + .os-notiz { margin-top: var(--os-1); }
+.section > div > h2 { font-size: 15px; }
+.section > div > h2 + .os-notiz { margin-top: var(--os-1); }
 .section-body { display: grid; gap: var(--os-5); }
 .section-body > p { color: var(--os-tinte-2); }
 .section-body > p.os-notiz { color: var(--os-tinte-3); }

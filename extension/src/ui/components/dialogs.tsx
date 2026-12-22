@@ -81,7 +81,10 @@ export function Drawer(p: { title: string; note?: string; onClose: () => void; f
     >
       <div class="drawer-inside">
         <header>
-          <h2 class="os-zwischentitel">{p.title}</h2>
+          {/* Gets the focus on opening, so that nothing is pressed by accident and readers start here. */}
+          <h2 class="os-zwischentitel" tabIndex={-1} autofocus>
+            {p.title}
+          </h2>
           {p.note && <span class="os-notiz">{p.note}</span>}
           <IconButton icon="close" label="Close" onClick={p.onClose} />
         </header>

@@ -27,7 +27,7 @@ export function pickStatus(answers: (EngineStatus | null | undefined)[]): Engine
 }
 
 export function statusLine(o: { enabled: boolean; status: EngineStatus | null; activeSite: string | null }): Line {
-  if (!o.enabled) return { text: 'Switched off. Your camera goes through as it is.', tone: 'quiet' };
+  if (!o.enabled) return { text: 'Switched off. Your camera is untouched.', tone: 'quiet' };
   const { status } = o;
   if (!status) {
     // The engine starts with the camera. Whether the tab is older than the extension cannot be told from here.
@@ -59,7 +59,7 @@ export function speechNote(settings: Pick<Settings, 'enabled' | 'voice'>, voice:
     case 'listening':
       return { text: voice.where === 'device' ? 'Listening on this computer.' : 'Listening through Google.', tone: 'quiet' };
     case 'blocked':
-      return { text: `Speech is blocked: ${asSentence(voice.reason)}`, tone: 'problem' };
+      return { text: `Speech cannot start. ${asSentence(voice.reason)}`, tone: 'problem' };
     case 'unsupported':
       return { text: 'This version of Chrome cannot recognise speech. Update Chrome.', tone: 'problem' };
     default:
@@ -68,7 +68,7 @@ export function speechNote(settings: Pick<Settings, 'enabled' | 'voice'>, voice:
 }
 
 function asSentence(reason: string): string {
-  const text = reason.trim() || 'no reason given';
+  const text = reason.trim() || 'Chrome gave no reason';
   return /[.!?]$/.test(text) ? text : `${text}.`;
 }
 

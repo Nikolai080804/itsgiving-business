@@ -70,8 +70,8 @@ describe('speech and sound notes', () => {
   });
 
   it('passes on why speech is blocked', () => {
-    expect(speechNote(on, { state: 'blocked', reason: 'the site has no microphone access' })).toEqual({
-      text: 'Speech is blocked: the site has no microphone access.',
+    expect(speechNote(on, { state: 'blocked', reason: 'Allow the microphone for this site' })).toEqual({
+      text: 'Speech cannot start. Allow the microphone for this site.',
       tone: 'problem',
     });
   });
