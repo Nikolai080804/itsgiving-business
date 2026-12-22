@@ -17,8 +17,8 @@ Rückmeldung von Nikolai am 22.12.2026 nach eigenem Test. Sein Urteil: zu viele 
 | Beide Hände auf den Kopf | This Is Fine | bleibt, neue Geste |
 | Mit dem Finger auf den Bildschirm zeigen | Leo zeigt auf den Fernseher | bleibt, neue Geste |
 | T-Zeichen | Was dieser Call kostet | bleibt |
-| Beide Arme hoch | Party: Disco, tanzende Silhouetten, Geldscheine | neu |
-| Regenbogen mit beiden Händen, oder „buy high, sell low“ | Regenbogen um den Kopf mit BUY HIGH, SELL LOW | neu |
+| Beide Arme hoch oder „let's celebrate“ | Party: Disco, Bulle und Bär tanzen, Geldscheine | neu |
+| „Buy high, sell low“ oder ein Klick, keine Geste | Regenbogen um den Kopf mit BUY HIGH, SELL LOW | neu |
 | „What would Gordon Gekko say?“ oder „movie quote“ | Dein Bild wird zum Filmbild mit Untertitel | neu, ersetzt die Zitatkarte |
 
 Es gehen: 22 Memes, Geldregen als eigener Effekt, I'm out, Breaking News, Luft-Diagramm, BCG-Matrix, Bingo, alle Politiker und Unternehmer mit ihren Porträts. Der Code dazu wird gelöscht, nicht abgeschaltet. Im Git-Verlauf bleibt er.
@@ -38,4 +38,4 @@ Es gehen: 22 Memes, Geldregen als eigener Effekt, I'm out, Breaking News, Luft-D
 - Keine Filmbilder im öffentlichen Repo, wie bisher (`local/`).
 - Zitate nur mit geöffneter Quelle.
 - Tests hören nie auf das echte Mikrofon.
-- Silhouetten bei der Party sind einfarbig und klar als Effekt erkennbar.
+- Party: Die Silhouetten hinter dem Menschen sind einfarbig und klar als Effekt erkennbar, der Mensch selbst wird nicht verändert.

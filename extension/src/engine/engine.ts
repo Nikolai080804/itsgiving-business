@@ -156,7 +156,9 @@ export class Engine {
   }
 
   random(): void {
-    const reaction = this.#picker.any(this.#library.reactions.filter((one) => one.enabled));
+    const { reactions, characters } = this.#library;
+    const silent = !characters.some((one) => one.enabled);
+    const reaction = this.#picker.any(reactions.filter((one) => one.enabled && !(silent && one.kind === 'effect' && one.effect === 'film')));
     if (reaction && this.#on) void this.#show.reaction(reaction, 'user');
   }
 

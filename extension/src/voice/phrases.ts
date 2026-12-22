@@ -41,7 +41,7 @@ const GAP = 2;
 
 /**
  * "what would x say" also stands for "what x would say", as in "I wonder what
- * Merkel would say". That order appears in ordinary sentences, so it is strict.
+ * Yoda would say". That order appears in ordinary sentences, so it is strict.
  */
 function swapped(p: RequestPattern): RequestPattern[] {
   return p.before.length > 1 && p.before.at(-1) === 'would' ? [{ before: p.before.slice(0, -1), after: ['would', ...p.after], strict: true }] : [];

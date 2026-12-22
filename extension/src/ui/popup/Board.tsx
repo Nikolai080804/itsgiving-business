@@ -11,6 +11,7 @@ import { tell } from '../lib/messages.ts';
 const HINT = 'Click a meme to show it now';
 const NOT_LIVE = 'Memes show up once your camera is on in a call';
 const OFF = 'Turn the extension on to show memes';
+const NOBODY = 'Every film character is switched off. Turn one on in the studio.';
 /** With fewer memes than this nobody has to search. */
 const SEARCH_FROM = 19;
 const OTHER_TAB = 'Switch to the call tab, then click again.';
@@ -37,6 +38,12 @@ export function Board({ on, live }: { on: boolean; live: boolean }) {
   const say = (text: string) => {
     setLooking(null); // the pointer is still on the meme, and its line would hide the message
     setFired(text);
+  };
+  const fire = (reaction: Reaction) => {
+    if (!live) return say(idle);
+    const isFilm = reaction.kind === 'effect' && reaction.effect === 'film';
+    if (isFilm && !library?.characters.some((one) => one.enabled)) return say(NOBODY);
+    void show({ m: 'fire', reactionId: reaction.id }, `${reaction.title} is on screen`);
   };
   const show = async (message: RuntimeMessage, done: string) => {
     const answer = await tell<FireAnswer>(message);
@@ -73,7 +80,7 @@ export function Board({ on, live }: { on: boolean; live: boolean }) {
               type="button"
               aria-label={`${reaction.title}. ${howToFire(reaction)}${reaction.enabled ? '' : '. Switched off.'}`}
               data-off={!reaction.enabled}
-              onClick={() => (live ? void show({ m: 'fire', reactionId: reaction.id }, `${reaction.title} is on screen`) : say(idle))}
+              onClick={() => fire(reaction)}
               onMouseEnter={() => setLooking(reaction)}
               onFocus={() => setLooking(reaction)}
               onBlur={() => setLooking(null)}

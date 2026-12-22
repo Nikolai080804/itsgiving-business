@@ -5,7 +5,7 @@ import { C, fade, FILM } from './palette.ts';
 import { clamp, LEAVE_MS, lerp, outCubic, smooth } from './motion.ts';
 import { cardMeasure, setCardFont } from './paint.ts';
 import { sprite, stamp } from './sprites.ts';
-import { fitText } from './text.ts';
+import { fitText, type Fitted } from './text.ts';
 
 /** Width by height of a cinema picture. */
 const CINEMA = 2.39;
@@ -54,7 +54,12 @@ function grain(c: Pass, elapsed: number, on: number): void {
   ctx.globalCompositeOperation = 'overlay';
   ctx.globalAlpha = 0.16 * on;
   const [dx, dy] = [(turn * 97) % GRAIN, (turn * 61) % GRAIN];
-  for (let y = -dy; y < h; y += GRAIN) for (let x = -dx; x < w; x += GRAIN) ctx.drawImage(noise.image, x, y);
+  const tiles = ctx.createPattern(noise.image, 'repeat');
+  if (tiles) {
+    ctx.translate(-dx, -dy);
+    ctx.fillStyle = tiles;
+    ctx.fillRect(dx, dy, w, h);
+  }
   ctx.restore();
 }
 
@@ -62,7 +67,8 @@ function grain(c: Pass, elapsed: number, on: number): void {
 function subtitle(c: Pass, text: string, bottom: number, alpha: number): void {
   const { ctx, w, h, u } = c;
   const measure = cardMeasure(WEIGHT);
-  const fit = fitText(text, { w: w * 0.84, h: h * 0.27, maxLines: 3, maxSize: u * 0.082, measure, first: 1, pitch: 1.22, outline: 0.16 });
+  // Finding the size takes hundreds of measurements, so it is done once per showing and picture size.
+  const fit = (c.memo[`fit:${w}x${h}`] ??= fitText(text, { w: w * 0.84, h: h * 0.27, maxLines: 3, maxSize: u * 0.082, measure, first: 1, pitch: 1.22, outline: 0.16 })) as Fitted;
   const wide = Math.max(...fit.lines.map((line) => measure(line))) / 100 * fit.size;
   const pad = fit.size * 0.3;
   const made = sprite(`subtitle:${text}`, wide, fit.height, pad, (g) => {

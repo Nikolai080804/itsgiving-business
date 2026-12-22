@@ -34,8 +34,9 @@ export class PersonLayer {
   #cut: OffscreenCanvas | null = null;
   #cutFrom: Picture | null = null;
   #has = false;
-  /** Oldest first. */
+  /** Oldest first. Kept only while somebody draws shapes. */
   #past: Past[] = [];
+  #shapesDrawn = false;
 
   get ready(): boolean {
     return this.#has;
@@ -66,7 +67,8 @@ export class PersonLayer {
     g.filter = `blur(${Math.max(0.5, width / 320)}px)`;
     g.drawImage(this.#raw, 0, 0);
     g.filter = 'none';
-    this.#remember(this.#mask, now);
+    if (this.#shapesDrawn) this.#remember(this.#mask, now);
+    this.#shapesDrawn = false;
   }
 
   #remember(mask: OffscreenCanvas, now: number): void {
@@ -85,6 +87,7 @@ export class PersonLayer {
     agoMs: number,
     place: (ctx: OffscreenCanvasRenderingContext2D) => void,
   ): boolean {
+    this.#shapesDrawn = true;
     const newest = this.#past.at(-1);
     if (!newest) return false;
     const past = this.#past.findLast((one) => newest.at - one.at >= agoMs) ?? this.#past[0]!;

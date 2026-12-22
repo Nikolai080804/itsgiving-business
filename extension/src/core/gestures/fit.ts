@@ -3,7 +3,7 @@
  * 0 exactly at the limit, up to 1 comfortably inside, down to -1 far outside.
  * A gesture is as good as its worst check. That keeps one scale for "passes",
  * "how far off" in the debug view and the sensitivity setting, which moves the
- * line all checks have to reach (see SLACK in classify.ts).
+ * line all checks have to reach (see LINE in classify.ts).
  */
 import { clamp } from '../geometry.ts';
 

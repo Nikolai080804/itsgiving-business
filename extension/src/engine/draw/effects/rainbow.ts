@@ -151,17 +151,14 @@ export function rainbow(c: Pass, _scene: EffectScene, { elapsed, remaining, seed
 
   c.drawPerson();
 
-  // As big as the space beside the head allows, but never over the face.
-  const roomLeft = face.x - face.w * 0.2;
-  const roomRight = w - face.x - face.w * 1.2;
-  const big = (room: number) => clamp(room * 0.42, u * 0.1, u * 0.2);
-  const leftIsBuy = !c.mirrored;
+  // As big as the space beside the head allows, but never over the face. Fixed like the bow.
+  const room = (c.memo['room'] ??= { left: face.x - face.w * 0.2, right: w - face.x - face.w * 1.2 }) as { left: number; right: number };
   const place = (left: boolean) => {
-    const room = left ? roomLeft : roomRight;
-    return { x: c.px(left ? room / 2 : w - room / 2), size: big(room) };
+    const space = left ? room.left : room.right;
+    return { x: c.px(left ? space / 2 : w - space / 2), size: clamp(space * 0.42, u * 0.1, u * 0.2) };
   };
-  const buy = place(leftIsBuy);
-  const sell = place(!leftIsBuy);
+  const buy = place(!c.mirrored);
+  const sell = place(c.mirrored);
   sign(c, ['Buy', 'high'], buy.x, h * 0.045, buy.size, C.nightGreen, 1, elapsed - BUY_AT, leave, -4 * DEG);
   sign(c, ['Sell', 'low'], sell.x, h * 0.955 - sell.size * 2.96, sell.size, C.nightRed, -1, elapsed - SELL_AT, leave, 3 * DEG);
 }

@@ -105,6 +105,11 @@ export class Frames {
     const running = director.active(now);
     const scenes = running ? [running] : [];
     const active = director.activeId(now);
+    if (!active && this.#lastMaskAt > -Infinity) {
+      // The cut-out person is only good for the showing it was made for.
+      this.#lastMaskAt = -Infinity;
+      this.#o.renderer.setMask(null, 0, 0);
+    }
     if (!message.compose || !active) return { active, scenes, anchors };
     const fresh = sight.anchors(now);
     return { active, scenes, anchors: fresh, picture: this.#compose(message.bitmap, scenes, fresh, now) };

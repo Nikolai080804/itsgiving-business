@@ -142,7 +142,24 @@ describe('speech with the business pack', () => {
       'and then he bought one',
       'okay let us dump it',
       'we just raised prices',
+      'did you get the quote for the office',
+      'what does Wall Street think',
+      'yes the timeline you sent yesterday sounds good to me',
+      'I think we should give them a hand with the migration',
+      "I have to say that's a good one",
     ];
     expect(talk.filter((line) => says(line) !== null)).toEqual([]);
+  });
+
+  it('stays silent when colleagues are mentioned', () => {
+    const names = `Anna Hannah Hanna Harvey Miranda Blake Brody Tilda Toby Jordan Gordon Jerry Sean Shawn Vito Michael Mike John Jon Mark Marc Don Dawn Jim Jimmy Martin
+      Jack Jessica Judy Yara Yoda-san Max Paul Leon Jonas Lukas Luca Finn Felix Ben Emma Mia Lena Lea Laura Julia Sarah Lisa Katharina Sophie Marie Johanna Clara Nina Eva
+      Thomas Andreas Stefan Christian Peter Klaus Jan Tim Tom Tobias Alex Daniel David Philipp Florian Simon Sebastian Nico Marco Matteo Olivia Emily Chloe Grace Alice
+      James William Oliver George Harry Charlie Jacob Alfie Oscar Archie Henry Leo Joshua Freddie Ethan Isaac Edward Samuel Joe Adam Ryan Kevin Brian Eric Scott Parker
+      Burt Terry Terence Dawson Draper Joel Joan Hans Tuld-Meyer Wolfgang Gerhard Holger Jesper Jasper Jesse`.split(/\s+/).filter((name) => !name.includes('-'));
+    const lines = names.flatMap((name) => [
+      `what did ${name} say about the contract`, `what does ${name} think`, `let's ask ${name}`, `what would ${name} say if we moved the deadline`, `as ${name} once said we need a plan`,
+    ]);
+    expect(lines.filter((line) => says(line) !== null)).toEqual([]);
   });
 });

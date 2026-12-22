@@ -2,6 +2,7 @@
  * What the user added or changed as one JSON file, and back. The file may come from somebody else, so
  * pictures and sounds pass the same checks as an upload, and no value is trusted to have the right type.
  */
+import { gestureToday } from '../../../core/gestures/catalog.ts';
 import type { Layout, MediaRef, MemeReaction, SoundItem } from '../../../core/types.ts';
 import { getFile, listUserMemes, listUserSounds, newId, saveUserMeme, saveUserSound } from '../../../shared/library.ts';
 import type { Overrides, ReactionOverride } from '../../../shared/settings.ts';
@@ -151,7 +152,10 @@ export async function importBackup(backup: Blob, open: Openers = { picture: prep
   function fieldsFrom(entry: Json): ReactionOverride {
     const out: ReactionOverride = {};
     if (typeof entry.enabled === 'boolean') out.enabled = entry.enabled;
-    if (entry.gesture === null || isText(entry.gesture, 40)) out.gesture = entry.gesture;
+    if (entry.gesture === null) out.gesture = null;
+    // The backup may be from a version with other gestures.
+    const gesture = isText(entry.gesture, 40) && gestureToday(entry.gesture);
+    if (gesture) out.gesture = gesture;
     const phrases = linesFrom(entry.phrases, LIMITS.phrase);
     if (phrases) out.phrases = phrases.map((phrase) => phrase.toLowerCase());
     const captions = linesFrom(entry.captions, LIMITS.caption);

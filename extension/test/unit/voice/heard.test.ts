@@ -25,13 +25,14 @@ const { pack } = (await loadPack()) as { pack: Pack };
  * moved to another meme. What a sentence should show is therefore read from today's pack.
  */
 const owners = new Map(pack.reactions.flatMap((one) => one.phrases.map((phrase) => [phrase, `reaction:${one.id}`] as const)));
-/** Schmidt alone could be anybody, so for some characters the first name is needed. */
-const asks = (one: Pack['characters'][number], say: string) => [one.name, ...one.aliases, ...one.riskyAliases].some((name) => normalize(say).includes(normalize(name)));
-function wanted({ want, say }: Heard): string | null {
-  const phrase = owners.get(say);
-  if (phrase) return phrase;
-  return pack.characters.some((one) => `quote:${one.id}` === want && asks(one, say)) ? want : null;
+/** The longest name in the sentence says who is meant: Corleone alone is Michael, never his father. */
+function asked(say: string): string | null {
+  const said = ` ${normalize(say)} `;
+  const names = pack.characters.flatMap((one) => [one.name, ...one.aliases, ...one.riskyAliases].map((alias) => ({ id: one.id, alias: normalize(alias) })));
+  const found = names.filter(({ alias }) => said.includes(` ${alias} `)).sort((a, b) => b.alias.length - a.alias.length)[0];
+  return found ? `quote:${found.id}` : null;
 }
+const wanted = ({ want, say }: Heard): string | null => owners.get(say) ?? (want?.startsWith('quote:') ? asked(say) : null);
 const folder = join(import.meta.dirname, '../../fixtures');
 const TICK = 100;
 /** After a microphone that is completely silent between the sentences, Chrome often loses the last word. */

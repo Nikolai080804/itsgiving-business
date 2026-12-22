@@ -17,13 +17,15 @@ interface Hit extends CharacterMatch {
 const TIE = 0.05;
 const MAX_WINDOW = 3;
 
+/** `safe` names can only mean the character. The others are also colleagues, companies or everyday words. */
 const spelled = new WeakMap<Character, { safe: string[]; all: string[] }>();
 
 function names(character: Character, risky: boolean): string[] {
   let known = spelled.get(character);
   if (!known) {
-    const safe = [character.name, ...character.aliases].flatMap(spellings);
-    known = { safe: [...new Set(safe)], all: [...new Set([...safe, ...character.riskyAliases.flatMap(spellings)])] };
+    const all = new Set([character.name, ...character.aliases, ...character.riskyAliases].flatMap(spellings));
+    const doubtful = new Set(character.riskyAliases.flatMap(spellings));
+    known = { safe: [...all].filter((name) => !doubtful.has(name)), all: [...all] };
     spelled.set(character, known);
   }
   return risky ? known.all : known.safe;
@@ -42,7 +44,7 @@ function exactHits(words: string[], character: Character, risky: boolean): Hit[]
 
 /**
  * Surname without a first name to back it up. Short names have too many
- * neighbours (Merz, merch, March), so they must sound exactly right.
+ * neighbours, so they must sound exactly right.
  */
 function surnameAlone(heard: string, name: string): number {
   const c = closeness(heard, name);
@@ -55,7 +57,7 @@ function surnameAlone(heard: string, name: string): number {
   return ok ? c.score : 0;
 }
 
-/** First name and surname support each other, so the surname may be further off: "Christian Linda". */
+/** First name and surname support each other, so the surname may be further off: "Gordon Gecker". */
 function fullName(heardFirst: string, heardLast: string, first: string, last: string): number {
   const f = closeness(heardFirst, first);
   const l = closeness(heardLast, last);
@@ -89,7 +91,7 @@ function similarHits(words: string[], character: Character): Hit[] {
 
 const overlaps = (a: Hit, b: Hit) => a.start < b.start + b.length && b.start < a.start + a.length;
 
-/** "Bernd Schmitz" also contains the "Schmitz" of somebody else. The longer name counts. */
+/** "Michael Corleone" also contains the "Corleone" of somebody else. The longer name counts. */
 function winner(hits: Hit[]): Hit | null {
   const left = hits.filter((h) => !hits.some((o) => o.character !== h.character && o.length > h.length && o.score >= h.score && overlaps(o, h)));
   const best = left.reduce<Hit | null>((a, b) => (!a || b.score > a.score ? b : a), null);
@@ -98,16 +100,15 @@ function winner(hits: Hit[]): Hit | null {
 }
 
 /**
- * Finds the film character somebody named.
+ * Finds the film character somebody named in a request.
  *
- * @param inRequest true when `words` come from a request such as "what would X
- * say". Only then risky aliases and names that merely sound right count.
+ * @param asked true when somebody plainly asks "what would X say?". Only then risky aliases count: "what
+ * did Hannah say about the contract" is about a colleague.
  */
-export function matchCharacter(words: string, characters: Character[], inRequest: boolean): CharacterMatch | null {
+export function matchCharacter(words: string, characters: Character[], asked: boolean): CharacterMatch | null {
   const said = normalize(words).split(' ').filter(Boolean);
   const active = characters.filter((p) => p.enabled);
-  const exact = active.flatMap((p) => exactHits(said, p, inRequest));
-  const hits = exact.length > 0 || !inRequest ? exact : active.flatMap((p) => similarHits(said, p));
-  const hit = winner(hits);
+  const exact = active.flatMap((p) => exactHits(said, p, asked));
+  const hit = winner(exact.length > 0 ? exact : active.flatMap((p) => similarHits(said, p)));
   return hit && { character: hit.character, score: hit.score };
 }

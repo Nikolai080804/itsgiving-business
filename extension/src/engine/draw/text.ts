@@ -84,15 +84,6 @@ export function captionParts(caption: string, boxes: number): string[] {
   return [...parts.slice(0, boxes - 1), parts.slice(boxes - 1).join(' ')];
 }
 
-export function shorten(text: string, limit: number): string {
-  if (text.length <= limit) return text;
-  const cut = text.slice(0, limit - 1);
-  const space = cut.lastIndexOf(' ');
-  return `${(space > limit * 0.6 ? cut.slice(0, space) : cut).replace(/[\s.,;:!?-]+$/, '')}…`;
-}
-
-/** The quote without the quotation marks it may already carry. */
-export const bare = (text: string): string => text.trim().replace(/^["'“”„«»]+|["“”„«»]+$/g, '').trim();
 
 const MEME = 'Anton, Impact, "Arial Narrow", sans-serif';
 const CARD = 'Inter, "Helvetica Neue", Arial, sans-serif';

@@ -17,7 +17,7 @@ execFileSync('node', [join(ROOT, 'scripts/build.mjs'), '--free'], { stdio: 'inhe
 // The build has already left them out. This looks at the folder itself, because a mistake here is public.
 const { files } = await loadPack({ free: true });
 const allowed = new Set(files.map((one) => one.to));
-const extra = ['media', 'portraits', 'sounds'].flatMap((shelf) => readdirSync(join(FOLDER, 'pack', shelf)).map((name) => join(shelf, name))).filter((name) => !allowed.has(name));
+const extra = ['media', 'sounds'].flatMap((shelf) => readdirSync(join(FOLDER, 'pack', shelf)).map((name) => join(shelf, name))).filter((name) => !allowed.has(name));
 if (extra.length) {
   console.error(`Not packed. These files may not be given away: ${extra.join(', ')}`);
   process.exit(1);

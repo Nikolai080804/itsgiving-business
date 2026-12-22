@@ -7,9 +7,8 @@ import type { Sprite } from './sprites.ts';
 
 type Ctx = OffscreenCanvasRenderingContext2D;
 
-/** Capital height of Anton and Inter, share of the font size. */
+/** Capital height of Anton, share of the font size. */
 const MEME_CAP = 0.86;
-export const CARD_CAP = 0.73;
 /** Outline of meme text, both sides together. */
 const OUTLINE = 0.17;
 
@@ -84,15 +83,6 @@ export function cardLine(g: Ctx, text: string, x: number, y: number, size: numbe
   g.fillStyle = colour;
   g.fillText(text, x, y);
   return Math.min(width, maxW);
-}
-
-/** Card text over several lines, as large as fits. Returns the height used. `y` is the top. */
-export function cardBlock(g: Ctx, text: string, r: Rect, size: number, weight: number, colour: string, maxLines: number): number {
-  const fit = fitText(text, { w: r.w, h: r.h, maxLines, maxSize: size, measure: cardMeasure(weight), first: 1, pitch: 1.16 });
-  setCardFont(g, weight, fit.size);
-  g.fillStyle = colour;
-  fit.lines.forEach((line, i) => g.fillText(line, r.x, r.y + fit.size * (0.84 + i * 1.16)));
-  return fit.height;
 }
 
 export function fitMeme(text: string, w: number, h: number, maxLines: number, maxSize: number, outlined: boolean): Fitted {

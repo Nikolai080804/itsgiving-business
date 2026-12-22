@@ -41,6 +41,10 @@ const gun = (at: [number, number], change: Partial<HandSpec> = {}): HandSpec => 
 const LAUGH = { shapes: { ...both('mouthSmile', 0.75), ...both('eyeSquint', 0.4), jawOpen: 0.3 } };
 const glass: HandSpec = { side: 'Right', at: [-1.15, 0.75], curl: { index: 0.42, middle: 0.46, ring: 0.5, pinky: 0.55 }, thumb: 'opposed', roll: 10, yaw: 60 };
 
+/** What the other hand does meanwhile. */
+const chinOnFist: HandSpec = { side: 'Left', at: [0.05, 1.05], curl: 1, thumb: 'tucked', roll: -10, yaw: 180 };
+const atHeadset: HandSpec = { side: 'Left', at: [0.72, 0.22], curl: 0.45, roll: -8, yaw: 150 };
+
 export const POSES: Record<GestureId, Motion> = {
   time_out: { hands: [
     { side: 'Right', anchor: 12, at: [0, 1.3], yaw: 75, thumb: 'along' },
@@ -108,6 +112,10 @@ export const VARIANTS: [GestureId, string, Motion][] = [
   ['victory', 'with a tilted hand', { hands: [{ side: 'Left', at: [1.1, 0.7], curl: { ring: 1, pinky: 1 }, thumb: 'tucked', spread: 14, roll: 20 }] }],
   ['thumb_up', 'with the other hand', { hands: [{ side: 'Left', at: [0.9, 1.2], curl: 1, thumb: 'side', roll: -90, yaw: 180 }] }],
   ['thumb_up', 'close to the face, like Mr. Bean', { hands: [{ side: 'Right', at: [-0.62, 0.35], curl: 1, thumb: 'side', roll: 90, yaw: 180 }] }],
+  ['thumb_up', 'with the chin on the other hand', { hands: [...(POSES.thumb_up as PoseSpec).hands!, chinOnFist] }],
+  ['thumb_up', 'with the other hand at the headset', { hands: [atHeadset, ...(POSES.thumb_up as PoseSpec).hands!] }],
+  ['thumb_down', 'with the chin on the other hand', { hands: [...(POSES.thumb_down as PoseSpec).hands!, chinOnFist] }],
+  ['point', 'with the other hand at the headset', { hands: [...(POSES.point as PoseSpec).hands!, atHeadset] }],
   ['side_eye', 'to the other side', { face: { shapes: gaze('Right', 0.85) } }],
   ['shrug', 'when the shoulders are not visible', { hands: pair({ side: 'Right', at: [-1.6, 1.45], roll: -60, yaw: 20, pitch: 25, spread: 9 }), body: null }],
 ];

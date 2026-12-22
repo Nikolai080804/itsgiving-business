@@ -128,16 +128,22 @@ export class Claps {
   }
 }
 
+/** Longer than the slowest pace of the detector. */
+const FORGET_MS = 800;
+
 /** How long a condition has been true without a break. */
 export class Dwell {
-  private readonly since = new Map<string, number>();
+  private readonly runs = new Map<string, { since: number; asked: number }>();
 
   ms(key: string, on: boolean, ts: number): number {
     if (!on) {
-      this.since.delete(key);
+      this.runs.delete(key);
       return 0;
     }
-    if (!this.since.has(key)) this.since.set(key, ts);
-    return ts - this.since.get(key)!;
+    const run = this.runs.get(key);
+    // Nobody asks while the head is out of the picture.
+    const since = run && ts - run.asked <= FORGET_MS ? run.since : ts;
+    this.runs.set(key, { since, asked: ts });
+    return ts - since;
   }
 }

@@ -6,8 +6,8 @@
   "media": "mr-bean-thumbs-up.jpg",
   "gesture": "thumb_up",
   "phrases": [
-   "looks good to me",
-   "sounds good to me"
+   "thumbs up from me",
+   "that gets a thumbs up"
   ],
   "sound": "ta-da",
   "layout": "side",
@@ -124,7 +124,7 @@
   "gesture": "clap",
   "phrases": [
    "round of applause",
-   "give them a hand"
+   "slow clap"
   ],
   "sound": "applause",
   "layout": "side",
@@ -148,7 +148,7 @@
   "media": "django-laugh.jpg",
   "gesture": "cheers",
   "phrases": [
-   "that's a good one",
+   "I'll drink to that",
    "cheers to that"
   ],
   "sound": "champagne-pop",

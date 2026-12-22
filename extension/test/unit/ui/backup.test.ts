@@ -139,3 +139,18 @@ it('says what an import did', () => {
   expect(importedText({ ...none, skipped: 1 })).toBe('Nothing could be read from this file.');
   expect(importedText(none)).toBe('Nothing new in this file.');
 });
+
+describe('memes and changes from version 1', () => {
+  it('move to the gesture that took over, or lose the one that has gone', async () => {
+    for (const [id, gesture] of [['a', 'hands_up'], ['b', 'chest_thump'], ['c', 'money_rub'], ['d', 'heart'], ['e', null]] as const) await saveUserMeme(meme({ id, gesture }));
+    expect((await listUserMemes()).map((one) => one.gesture)).toEqual(['arms_up', 'fist_on_chest', null, 'heart', null]);
+    await saveOverrides({ one: { gesture: 'hands_behind_head' }, two: { gesture: 'asleep', captions: ['mine'] }, three: { gesture: null }, four: { enabled: false } });
+    expect(await loadOverrides()).toEqual({ one: { gesture: 'hands_on_head' }, two: { captions: ['mine'] }, three: { gesture: null }, four: { enabled: false } });
+  });
+
+  it('are understood in a backup too', async () => {
+    const entry = { title: 'Old', media: { key: 'a' }, gesture: 'hands_up' };
+    await importBackup(backup({ memes: [entry, { ...entry, gesture: 'phone' }], files: { a: file('ok') } }), openers());
+    expect((await listUserMemes()).map((one) => one.gesture).sort()).toEqual(['arms_up', null]);
+  });
+});

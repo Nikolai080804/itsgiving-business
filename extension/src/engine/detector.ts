@@ -18,9 +18,12 @@ import { Pace, type Detector, type Parts } from './pace.ts';
 
 type Delegate = 'GPU' | 'CPU';
 const WARM_UP = { width: 640, height: 360 };
+/** Twice what the person model looks at. */
+const PERSON_WIDTH = 512;
 
 export class MediaPipeDetector implements Detector {
   #url: (path: string) => string;
+  #shrunk: OffscreenCanvas | null = null;
   #face: FaceLandmarker | null = null;
   #hands: GestureRecognizer | null = null;
   #body: PoseLandmarker | null = null;
@@ -77,13 +80,23 @@ export class MediaPipeDetector implements Detector {
   ): boolean {
     if (!this.#person) return false;
     let used = false;
-    this.#person.segmentForVideo(source, this.#timestamp(now), (result) => {
+    this.#person.segmentForVideo(this.#small(source), this.#timestamp(now), (result) => {
       const mask = result.confidenceMasks?.[0];
       if (!mask) return;
       use(mask.getAsFloat32Array(), mask.width, mask.height);
       used = true;
     });
     return used;
+  }
+
+  /** The mask comes back as large as the picture, and every pixel of it costs time. The model itself sees even less. */
+  #small(source: ImageBitmap | OffscreenCanvas): ImageBitmap | OffscreenCanvas {
+    if (source.width <= PERSON_WIDTH) return source;
+    const [w, h] = [PERSON_WIDTH, Math.round((source.height * PERSON_WIDTH) / source.width)];
+    const small = this.#shrunk?.width === w && this.#shrunk.height === h ? this.#shrunk : new OffscreenCanvas(w, h);
+    this.#shrunk = small;
+    small.getContext('2d')?.drawImage(source, 0, 0, w, h);
+    return small;
   }
 
   close(): void {

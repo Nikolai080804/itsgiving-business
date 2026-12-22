@@ -1,7 +1,7 @@
 import { GESTURES, type GestureId } from './gestures/catalog.ts';
 import type { Sensitivity } from './types.ts';
 
-/** A pose may be lost this long and goes on where it was. After that its time runs backwards. */
+/** A pose may be lost this long, or for one picture, and goes on where it was. After that its time runs backwards. */
 const DROPOUT_MS = 160;
 /** After firing, the pose must be gone this long before it can fire again. */
 const RELEASE_MS = 400;
@@ -66,7 +66,7 @@ export class Arming {
     this.lastTs = ts;
     // Detectors lose a hand now and then. A pose seen in two of three pictures still gets there.
     for (const [id, run] of this.runs) {
-      if (id === gesture || ts - run.seenAt <= DROPOUT_MS) continue;
+      if (id === gesture || ts - run.seenAt <= Math.max(DROPOUT_MS, step)) continue;
       run.heldMs -= LOSS * step;
       if (run.heldMs <= 0) this.runs.delete(id);
     }
@@ -76,7 +76,9 @@ export class Arming {
       this.runs.set(gesture, { heldMs: 0, seenAt: ts });
       return;
     }
-    run.heldMs += Math.min(Math.max(ts - run.seenAt, 0), MAX_STEP_MS);
+    // After a longer gap nobody knows what the hand did in between, so only the last step counts.
+    const gap = Math.max(ts - run.seenAt, 0);
+    run.heldMs += gap <= DROPOUT_MS ? gap : step;
     run.seenAt = ts;
   }
 

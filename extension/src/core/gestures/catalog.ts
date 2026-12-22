@@ -41,3 +41,12 @@ export interface GestureInfo {
 }
 
 export const GESTURES: readonly GestureInfo[] = LIST;
+
+/** Gestures of version 1 that have a successor. The others are gone. */
+const RENAMED = new Map<string, GestureId>([['hands_up', 'arms_up'], ['fist_pump', 'arms_up'], ['chest_thump', 'fist_on_chest'], ['hands_behind_head', 'hands_on_head']]);
+
+/** A stored gesture as it is called today, null when it no longer exists. */
+export function gestureToday(stored: string | null): GestureId | null {
+  if (stored === null) return null;
+  return RENAMED.get(stored) ?? LIST.find((one) => one.id === stored)?.id ?? null;
+}

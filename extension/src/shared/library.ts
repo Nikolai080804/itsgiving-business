@@ -4,6 +4,7 @@
  * happen in the studio before saving, see ui/studio/upload.ts. Export and import: ui/studio/settings/backup.ts.
  */
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
+import { gestureToday } from '../core/gestures/catalog.ts';
 import type { MemeReaction, SoundItem } from '../core/types.ts';
 
 interface Schema extends DBSchema {
@@ -25,7 +26,9 @@ const db = (): Promise<IDBPDatabase<Schema>> =>
 export const newId = (prefix: string): string => `${prefix}-${crypto.randomUUID().slice(0, 8)}`;
 
 export const getFile = async (key: string): Promise<Blob | null> => (await (await db()).get('files', key)) ?? null;
-export const listUserMemes = async (): Promise<MemeReaction[]> => (await db()).getAll('memes');
+/** Memes from an older version may hang on a gesture that has gone since. Then they come by click and speech only. */
+export const listUserMemes = async (): Promise<MemeReaction[]> =>
+  (await (await db()).getAll('memes')).map((meme) => ({ ...meme, gesture: gestureToday(meme.gesture) }));
 export const listUserSounds = async (): Promise<SoundItem[]> => (await db()).getAll('sounds');
 
 /** Saves a meme. Pass the file when it is new or has changed. */

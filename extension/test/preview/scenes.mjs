@@ -58,11 +58,11 @@ export const SETS = {
     scenes: [
       popup('live', { stored: settings(), status: status() }),
       popup('pose', { stored: settings({ voice: false, sounds: false }), status: status({ voice: { state: 'off' }, gesture: { id: 'thumb_up', progress: 0.6 } }) }, { act: (p) => p.hover('.board-grid button') }),
-      popup('needs pack', { stored: settings({ bingo: true }), status: status({ mic: 'raw', voice: { state: 'needs-language-pack' } }) }),
+      popup('needs pack', { stored: settings(), status: status({ mic: 'raw', voice: { state: 'needs-language-pack' } }) }),
       popup('fresh, reload', { stored: {}, status: undefined }),
       popup('live dark', { stored: settings(), status: status({ detector: 'failed' }) }, { dark: true }),
       popup('off dark', { stored: settings({ enabled: false }), status: status() }, { dark: true }),
-      popup('no site', { stored: settings({ voice: false, bingo: true, sounds: false }), tabUrl: undefined }, { act: (p) => p.fill('input[type=search]', 'zzz') }),
+      popup('no site', { stored: settings({ voice: false, sounds: false }), tabUrl: undefined }),
       popup('blocked', { stored: settings(), status: status({ voice: { state: 'blocked', reason: 'Allow the microphone for this site, then switch speech on again.' } }) }, { dark: true }),
     ],
   },

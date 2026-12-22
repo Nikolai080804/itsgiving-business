@@ -51,9 +51,9 @@ Sag einen englischen Satz und mach eine Pause. Erst dann passiert etwas.
 | „Let's celebrate“ | Party |
 | „Stonks“, „this is fine“, „rookie numbers“ | das jeweilige Meme |
 
-Die anderen Sätze stehen im Studio unter **Memes** bei jedem Meme. Hinterlegt sind @@CHARACTERS@@ Figuren mit @@QUOTES@@ Zitaten, darunter Michael Scott, Jordan Belfort, Jerry Maguire, der Pate, der Joker und Darth Vader. Die Liste steht unter **Quotes**, dort schaltest du Figuren auch einzeln ab.
+Die anderen Sätze stehen im Studio unter **Memes** bei jedem Meme. Hinterlegt sind 22 Figuren mit 26 Zitaten, darunter Michael Scott, Jordan Belfort, Jerry Maguire, der Pate, der Joker und Darth Vader. Die Liste steht unter **Quotes**, dort schaltest du Figuren auch einzeln ab.
 
-Damit nichts mitten im normalen Gespräch aufpoppt, zählt eine Phrase nur, wenn sie fast allein steht. „For the budget this is fine as long as we stay below ten percent“ löst nichts aus.
+Damit nichts mitten im normalen Gespräch aufpoppt, zählt ein kurzer Satz wie „this is fine“ nur, wenn er fast allein steht. „For the budget this is fine as long as we stay below ten percent“ löst nichts aus. Ab vier Wörtern darf davor beliebig viel kommen: „My strategy is simple: buy high, sell low“ klappt. Danach muss immer eine Pause sein.
 
 Die Erkennung läuft auf deinem Rechner. Beim ersten Mal lädt Chrome dafür ein Sprachpaket. Chrome erlaubt das nur direkt nach einem Klick auf der Seite, deshalb steht im Popup dann „Click once anywhere in the call“.
 

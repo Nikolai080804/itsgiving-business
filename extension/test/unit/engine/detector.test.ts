@@ -6,6 +6,8 @@ import { fakeBitmap } from './helpers.ts';
 
 const calls: { task: string; ts: number }[] = [];
 const made: { task: string; delegate: string; path: string }[] = [];
+/** How wide the last picture for each task was. */
+const widths = new Map<string, number>();
 let gpuWorks = true;
 
 vi.mock('@mediapipe/tasks-vision', () => {
@@ -15,8 +17,9 @@ vi.mock('@mediapipe/tasks-vision', () => {
       made.push({ task: name, delegate: o.baseOptions.delegate, path: o.baseOptions.modelAssetPath });
       if (o.baseOptions.delegate === 'GPU' && !gpuWorks) throw new Error('no GPU');
       return {
-        [method]: (_source: unknown, ts: number, callback?: (r: object) => void) => {
+        [method]: (source: { width: number }, ts: number, callback?: (r: object) => void) => {
           calls.push({ task: name, ts });
+          widths.set(name, source.width);
           callback?.(result);
           return result;
         },
@@ -46,7 +49,7 @@ vi.mock('@mediapipe/tasks-vision', () => {
 const everything = { face: true, hands: true, body: true };
 const picture = fakeBitmap('frame', 640, 360);
 
-beforeAll(() => vi.stubGlobal('OffscreenCanvas', class { width = 640; height = 360; getContext() { return { fillRect() {} }; } }));
+beforeAll(() => vi.stubGlobal('OffscreenCanvas', class { constructor(readonly width: number, readonly height: number) {} getContext() { return { fillRect() {}, drawImage() {} }; } }));
 afterAll(() => vi.unstubAllGlobals());
 beforeEach(() => {
   calls.length = made.length = 0;
@@ -113,6 +116,14 @@ describe('MediaPipeDetector', () => {
     const use = vi.fn();
     expect((await loaded()).person(picture, 5000, use)).toBe(true);
     expect(use).toHaveBeenCalledWith(new Float32Array([1, 0]), 2, 1);
+  });
+
+  it('cuts the person out of a small copy, because the mask is as large as the picture', async () => {
+    const detector = await loaded();
+    detector.person(fakeBitmap('large', 1280, 720), 5000, () => {});
+    expect(widths.get('person')).toBe(512);
+    detector.look(fakeBitmap('large', 1280, 720), 5100, everything);
+    expect(widths.get('face')).toBe(1280);
   });
 });
 

@@ -38,6 +38,7 @@ export function MemeEditor({ reaction, upload, library, volume, onSave, onDelete
   const name = useRef<HTMLInputElement>(null);
   const set = (change: Partial<Draft>) => setDraft((now) => ({ ...now, ...change }));
 
+  const isFilm = reaction.kind === 'effect' && reaction.effect === 'film';
   const shipped = library.original.get(reaction.id);
   const dirty = Boolean(upload) || isChanged(reaction, draft);
   const problem = problemWith(draft);
@@ -161,8 +162,9 @@ export function MemeEditor({ reaction, upload, library, volume, onSave, onDelete
         )}
       </Field>
       <SoundSelect value={draft.sound} sounds={library.sounds} volume={volume} onChange={(sound) => set({ sound })} />
-      <Slider label="Stays for" value={draft.durationMs / 1000} min={1} max={15} step={0.5} shown={seconds(draft.durationMs)} onChange={(s) => set({ durationMs: s * 1000 })} />
-      <p class="os-notiz">Counts for speech and clicks. With a gesture it stays while you hold the pose, up to 6 seconds.</p>
+      {/* A quote stays as long as it takes to read it. */}
+      {!isFilm && <Slider label="Stays for" value={draft.durationMs / 1000} min={1} max={15} step={0.5} shown={seconds(draft.durationMs)} onChange={(s) => set({ durationMs: s * 1000 })} />}
+      {reaction.kind === 'meme' && <p class="os-notiz">Counts for speech and clicks. With a gesture it stays while you hold the pose, up to 6 seconds.</p>}
       {question && <Confirm question={question} onClose={() => setQuestion(null)} />}
     </Drawer>
   );

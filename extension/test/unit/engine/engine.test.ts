@@ -348,6 +348,17 @@ describe('pictures', () => {
     rig.t += 100;
     rig.frame({ compose: true });
     expect(rig.masks).toBe(1);
+    expect(rig.masked).toBe(true);
+    rig.engine.clear();
+    rig.t += 100;
+    rig.frame();
+    expect(rig.masked).toBe(false);
+  });
+
+  it('never picks the movie quote at random when every character is switched off', async () => {
+    rig = await new Rig({}, pack({ reactions: [movie], characters: [{ ...gekko, enabled: false }] })).start();
+    rig.engine.random();
+    expect((await rig.run(300)).active).toBeNull();
   });
 
   it('asks a slow computer for fewer pictures', async () => {

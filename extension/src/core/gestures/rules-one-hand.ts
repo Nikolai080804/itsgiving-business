@@ -1,6 +1,6 @@
 // Parts adapted from Overreact (MIT, Taradepan R and contributors)
 /** Signs of one hand. Distances in face widths, y grows downward from the eyes. */
-import { depthInside, dist, dot } from '../geometry.ts';
+import { clamp, depthInside, dist, dot } from '../geometry.ts';
 import { all, any, atLeast, atMost, holds } from './fit.ts';
 import { fist, folded, openHand, out, pointing, still, up, type HandView } from './hand.ts';
 import type { Head } from './head.ts';
@@ -21,39 +21,38 @@ function otherArmUp(s: Scene, h: HandView, head: Head): boolean {
   return s.body.wrists[h.side === 'Left' ? 1 : 0].y < head.at.chin.y + 1.3;
 }
 
-/** Gives the second hand a moment to appear. */
-const alone = (s: Scene, h: HandView, head: Head, sign: string, fit: number): number => (
-  otherArmUp(s, h, head) ? all(fit, atLeast(s.dwell(`${sign}-alone`, fit > -0.15), 500, 500)) : fit
-);
+/** The hand that fits best. If the other arm is up as well, the second hand gets a moment to make the same sign. */
+function alone(s: Scene, head: Head, sign: string, rule: (h: HandView) => number): number {
+  const fits = s.hands.map(rule);
+  const fit = any(...fits);
+  const hand = s.hands[fits.indexOf(fit)];
+  // Asked once per picture, whatever the hands do. Otherwise the second hand would stop the clock of the first.
+  const waited = s.dwell(`${sign}-alone`, fit > -0.15);
+  return hand && otherArmUp(s, hand, head) ? all(fit, atLeast(waited, 500, 500)) : fit;
+}
 
 function thumb(s: Scene, head: Head, way: 1 | -1): number {
-  return best(s, (h) => {
-    const fit = all(
-      thumbSign(h, head, way), awayFromFace(h, 0.55),
-      // A thumb at the chin may belong to a hand that strokes it.
-      any(atLeast(dist(h.f[4]!, head.at.chin), 0.35, 0.3), atLeast(fist(h), 0.95, 0.3)),
-    );
-    return alone(s, h, head, way === 1 ? 'thumb-up' : 'thumb-down', fit);
-  });
+  return alone(s, head, way === 1 ? 'thumb-up' : 'thumb-down', (h) => all(
+    thumbSign(h, head, way), awayFromFace(h, 0.55),
+    // A thumb at the chin may belong to a hand that strokes it.
+    any(atLeast(dist(h.f[4]!, head.at.chin), 0.35, 0.3), atLeast(fist(h), 0.95, 0.3)),
+  ));
 }
 export const thumbUp = (s: Scene, head: Head): number => thumb(s, head, 1);
 export const thumbDown = (s: Scene, head: Head): number => thumb(s, head, -1);
 
 /** Leo in front of the TV: the index finger at the camera or to the side, the arm raised. */
 export function point(s: Scene, head: Head): number {
-  return best(s, (h) => {
-    const fit = all(
-      indexAlone(h),
-      // A finger that goes up is a remark, one that goes down points at the desk.
-      any(atLeast(atCamera(h), 0.5, 0.25), all(atLeast(aside(h), 0.8, 0.2), atMost(Math.abs(up(pointing(h, 'index'))), 0.55, 0.2))),
-      atMost(h.palm.y, head.at.chin.y + 1.5, 0.4), awayFromFace(h, 0.75), still(h, 0.8),
-      // A finger on the lips asks for silence. It goes up, not toward the camera.
-      any(atLeast(dist(h.f[8]!, head.at.mouth), 0.5, 0.3), all(atLeast(dist(h.f[8]!, head.at.mouth), 0.32, 0.12), atLeast(atCamera(h), 0.5, 0.2))),
-      // Two fingers are pistols, or they point at the person.
-      ...s.hands.map((other) => (other === h ? 1 : -indexAlone(other))),
-    );
-    return alone(s, h, head, 'point', fit);
-  });
+  return alone(s, head, 'point', (h) => all(
+    indexAlone(h),
+    // A finger that goes up is a remark, one that goes down points at the desk.
+    any(atLeast(atCamera(h), 0.5, 0.25), all(atLeast(aside(h), 0.8, 0.2), atMost(Math.abs(up(pointing(h, 'index'))), 0.55, 0.2))),
+    atMost(h.palm.y, head.at.chin.y + 1.5, 0.4), awayFromFace(h, 0.75), still(h, 0.8),
+    // A finger on the lips asks for silence. It goes up, not toward the camera.
+    any(atLeast(dist(h.f[8]!, head.at.mouth), 0.5, 0.3), all(atLeast(dist(h.f[8]!, head.at.mouth), 0.32, 0.12), atLeast(atCamera(h), 0.5, 0.2))),
+    // Two fingers are pistols, or they point at the person.
+    ...s.hands.map((other) => (other === h ? 1 : -indexAlone(other))),
+  ));
 }
 
 export function pointUp(s: Scene, head: Head): number {
@@ -137,7 +136,7 @@ export function stopPalm(s: Scene, head: Head): number {
 
 export function victory(s: Scene, head: Head): number {
   return best(s, (h) => {
-    const angle = Math.acos(Math.min(1, dot(pointing(h, 'index'), pointing(h, 'middle')))) * (180 / Math.PI);
+    const angle = Math.acos(clamp(dot(pointing(h, 'index'), pointing(h, 'middle')), -1, 1)) * (180 / Math.PI);
     return all(
       // Half bent fingers are a guess of the detector, not a sign.
       atLeast(out(h, 'index', 'middle'), 0.3, 0.5) + agrees(h, 'Victory'), folded(h, 'ring', 'pinky'),

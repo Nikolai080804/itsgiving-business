@@ -1,4 +1,5 @@
 /** Settings and small state in chrome.storage.local. Uploads live in IndexedDB, see library.ts. */
+import { gestureToday } from '../core/gestures/catalog.ts';
 import { DEFAULT_SETTINGS, type Overrides, type Settings, type StoredBaseline } from './settings.ts';
 
 interface Stored {
@@ -31,7 +32,14 @@ export function withDefaults(stored: Partial<Settings>): Settings {
 }
 
 export const loadSettings = async (): Promise<Settings> => withDefaults(await read('settings'));
-export const loadOverrides = (): Promise<Overrides> => read('overrides');
+/** A change to a gesture that has gone since is dropped, so the meme is back on its own gesture. */
+export const loadOverrides = async (): Promise<Overrides> => {
+  const stored = Object.entries(await read('overrides'));
+  return Object.fromEntries(stored.map(([id, { gesture, ...rest }]) => {
+    const today = gesture === undefined ? undefined : gestureToday(gesture);
+    return [id, today || gesture === null ? { ...rest, gesture: today ?? null } : rest];
+  }));
+};
 export const loadBaseline = (): Promise<StoredBaseline | null> => read('baseline');
 export const loadMutedCharacters = (): Promise<string[]> => read('mutedCharacters');
 export const loadOnboarded = (): Promise<boolean> => read('onboarded');

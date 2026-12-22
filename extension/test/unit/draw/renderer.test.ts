@@ -91,6 +91,23 @@ describe('renderer', () => {
     expect(errors).toEqual([]);
   });
 
+  it('keeps old shapes of the person only while the party draws them', () => {
+    const made = (scene: Scene): number => {
+      clearSprites();
+      const renderer = createRenderer();
+      const mask = new Float32Array(16 * 9).fill(1);
+      for (let t = 0; t < 1500; t += 100) {
+        renderer.setMask(mask, 16, 9, 1000 + t);
+        renderer.compose(frame, [show(scene, t, 5, 5000)], anchors);
+      }
+      canvases = [];
+      renderer.setMask(mask, 16, 9, 2600);
+      return canvases.length;
+    };
+    expect(made(effect('rainbow'))).toBe(0);
+    expect(made(effect('party'))).toBe(1);
+  });
+
   it('draws the same thing twice for the same moment', () => {
     for (const scene of ALL) {
       const run = (): string[] => {

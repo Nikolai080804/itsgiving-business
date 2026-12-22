@@ -30,6 +30,8 @@ export class Rig {
   scenes: ActiveScene[] = [];
   looks: Parts[] = [];
   masks = 0;
+  /** Whether the renderer still has a mask. */
+  masked = false;
   /** The gestures the engine last asked the reader to look for. */
   wanted: ReadonlySet<string> = new Set();
   fails: { look?: boolean; compose?: boolean; mirrored?: boolean; sendPicture?: boolean; load?: boolean; pack?: boolean } = {};
@@ -77,7 +79,9 @@ export class Rig {
     const renderer: Renderer = {
       init: async () => {},
       needsPerson: () => this.needsPerson,
-      setMask: () => {},
+      setMask: (data) => {
+        this.masked = data !== null;
+      },
       compose: (_frame, scenes) => {
         if (this.fails.compose) throw new Error('compose failed');
         this.scenes = scenes;

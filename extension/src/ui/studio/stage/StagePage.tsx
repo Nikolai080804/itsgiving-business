@@ -83,7 +83,7 @@ export function StagePage({ settings, library }: PageProps) {
             <p class="os-notiz">
               {learning.made
                 ? `Learned on ${new Date(learning.made).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}. Do it again when faces fire by mistake.`
-                : 'Takes 7 seconds. Side eye and laughing are read against your resting face.'}
+                : 'Takes 7 seconds. Side eye is read against your resting face.'}
             </p>
           </div>
           <ShowMeme library={library} onShow={engine && engine.fire} />

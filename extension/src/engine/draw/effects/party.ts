@@ -137,7 +137,7 @@ function shapes(c: Pass, elapsed: number, on: number): void {
     const hop = hopping ? Math.sin(phase * Math.PI) : 0;
     // Squashed a little on landing, which is what makes a hop look heavy.
     const squash = hopping ? 1 : 1 - 0.05 * Math.sin(phase * Math.PI);
-    const lean = (hopping ? 1 : -1) * Math.sin(phase * Math.PI) * 7 * DEG * (d.turn ? 1 : -1);
+    const lean = (hopping ? 1 : -1) * Math.sin(phase * Math.PI) * 7 * DEG * (d.turn ? 1 : -1) * (c.mirrored ? -1 : 1);
     const faces = Math.floor(half / 2) % 2 === 0 ? 1 : -1;
     const x = c.px(clamp(middle + d.x * w, w * 0.1, w * 0.9));
     const drop = (1 - come) * h * 0.7 + h * 0.05;

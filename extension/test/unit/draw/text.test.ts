@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { costOf, money } from '../../../src/engine/draw/effects/meeting-cost.ts';
-import { balance, bare, captionParts, fitText, shorten, wrap } from '../../../src/engine/draw/text.ts';
+import { balance, captionParts, fitText, wrap } from '../../../src/engine/draw/text.ts';
 
 /** Every letter 50 wide at size 100, spaces 25. */
 const measure = (text: string): number => [...text].reduce((sum, ch) => sum + (ch === ' ' ? 25 : 50), 0);
@@ -45,19 +45,6 @@ describe('small text helpers', () => {
     expect(captionParts(' SALES | FINANCE ', 1)).toEqual(['SALES FINANCE']);
     expect(captionParts('JUST ONE', 2)).toEqual(['JUST ONE']);
     expect(captionParts('a|b|c', 2)).toEqual(['a', 'b c']);
-  });
-
-  it('shortens at a word', () => {
-    expect(shorten('short', 20)).toBe('short');
-    const cut = shorten('We are moving the deadline because nobody read the email', 30);
-    expect(cut).toBe('We are moving the deadline…');
-  });
-
-  it('takes quotation marks off, inner ones stay', () => {
-    expect(bare('“Whatever it takes.”')).toBe('Whatever it takes.');
-    expect(bare('„Schwach wie Flasche leer!“')).toBe('Schwach wie Flasche leer!');
-    expect(bare('He said "no" to me')).toBe('He said "no" to me');
-    expect(bare("Don't panic")).toBe("Don't panic");
   });
 });
 

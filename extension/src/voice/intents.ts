@@ -1,7 +1,7 @@
 import type { Character, Reaction } from '../core/types.ts';
 import { matchCharacter } from './names.ts';
 import { tokenize } from './normalize.ts';
-import { compilePhrase, compileRequest, findPhrase, findRequests } from './phrases.ts';
+import { compilePhrase, compileRequest, findPhrase, findRequests, type Span } from './phrases.ts';
 import { type Heard, Transcript } from './transcript.ts';
 
 export type Intent =
@@ -112,9 +112,9 @@ export class IntentReader {
   }
 
   private readRequest(tokens: Heard[]): Reading | null {
-    const hits = findRequests(words(tokens.filter((t) => !t.filler)), this.requests);
-    for (const hit of hits.reverse()) {
-      const match = matchCharacter(hit.slot, this.characters, true);
+    const said = words(tokens.filter((t) => !t.filler));
+    for (const hit of findRequests(said, this.requests).reverse()) {
+      const match = matchCharacter(hit.slot, this.characters, plainlyAsked(said, hit));
       if (match) return { kind: 'quote', id: match.character.id };
     }
     return null;
@@ -128,6 +128,12 @@ export class IntentReader {
     }
     return best && { kind: 'reaction', id: best.id };
   }
+}
+
+/** "What would Harvey say?" or "What do they say in Wall Street?" and then nothing more, in exactly these words. */
+function plainlyAsked(said: string[], { start, end }: Span): boolean {
+  const request = said.slice(start, end);
+  return end === said.length && request[0] === 'what' && request.includes('say') && (request.includes('would') || request.includes('they'));
 }
 
 /** Position of the phrase in `tokens`, fillers included. */

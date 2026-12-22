@@ -51,6 +51,16 @@ describe('Arming', () => {
     expect(run(new Arming('normal'), (ts) => (ts % 560 < 140 ? 'thumb_up' : null), 0, 6000, 70)).toEqual([]);
   });
 
+  it('does not count the time between two rare glimpses of a pose', () => {
+    // Five pictures in a row, after that one of seven.
+    expect(run(new Arming('normal'), (ts) => (ts <= 132 || ts % 231 === 0 ? 'thumb_up' : null), 0, 4000, 33)).toEqual([]);
+  });
+
+  it('still fires on a slow computer', () => {
+    expect(run(new Arming('normal'), () => 'thumb_up', 0, 3000, 350)).toHaveLength(1);
+    expect(run(new Arming('normal'), (ts) => (ts % 600 < 400 ? 'thumb_up' : null), 0, 4000, 200)).toHaveLength(1);
+  });
+
   it('fires once per pose, again only after a release', () => {
     const arming = new Arming('normal');
     expect(run(arming, () => 'thumb_up', 0, 8000)).toHaveLength(1);

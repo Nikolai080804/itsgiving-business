@@ -2,7 +2,9 @@ import { describe, expect, test } from 'vitest';
 import { matchCharacter } from '../../../src/voice/names.ts';
 import { CHARACTERS, character } from './fixture.ts';
 
+/** Asked plainly: "what would X say?" */
 const inRequest = (said: string) => matchCharacter(said, CHARACTERS, true)?.character.id ?? null;
+/** Any other request: "what did X say about the contract" */
 const inPassing = (said: string) => matchCharacter(said, CHARACTERS, false)?.character.id ?? null;
 
 describe('exact names', () => {
@@ -15,15 +17,16 @@ describe('exact names', () => {
     expect(inPassing('merkelesque scholzen')).toBeNull();
   });
 
-  test('risky aliases count only inside a request', () => {
+  test('risky aliases count only when somebody plainly asks', () => {
     expect(inPassing('new jobs in Berlin')).toBeNull();
     expect(inRequest('jobs')).toBe('jobs');
     expect(inRequest('canes')).toBe('keynes');
   });
 
-  test('misspellings count only inside a request', () => {
-    expect(inPassing('christian lintner')).toBeNull();
-    expect(inRequest('christian lintner')).toBe('lindner');
+  test('a name that is an everyday first name is as risky as an alias', () => {
+    const blake = [character('blake', 'Blake', [], ['blake'])];
+    expect(matchCharacter('blake', blake, false)).toBeNull();
+    expect(matchCharacter('blake', blake, true)?.character.id).toBe('blake');
   });
 
   test('umlauts in every spelling', () => {

@@ -3,6 +3,7 @@
  * keeps the result as test data: test/fixtures/heard-<voice>.json. macOS only, needs Google Chrome.
  *
  *   node test/speech/record.mjs Daniel Rishi Samantha:quiet
+ *   node test/speech/record.mjs --new Daniel Rishi     only sentences that are not in the file yet
  *
  * ":quiet" is a microphone that is completely silent between the sentences, as after strong noise removal.
  *
@@ -20,7 +21,8 @@ import { loadPack } from '../../scripts/pack.mjs';
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const CACHE = process.env.IGB_SPEECH_PROFILE ?? join(homedir(), '.cache/igb-speech-profile');
 const HERE = import.meta.dirname;
-const voices = process.argv.slice(2);
+const onlyNew = process.argv.includes('--new');
+const voices = process.argv.slice(2).filter((one) => one !== '--new');
 const { pack } = await loadPack();
 const recogniser = await build({ entryPoints: [join(HERE, '../../src/voice/recognizer.ts')], bundle: true, format: 'iife', globalName: 'igb', write: false });
 
@@ -38,7 +40,7 @@ const TALK = [
   'What does Linda think? And what would Karl say?',
 ];
 const lastName = (name) => name.split(' ').at(-1);
-const items = [
+const everything = [
   ...pack.characters.map((one) => ({ want: `quote:${one.id}`, say: `So, what would ${one.name} say right now?` })),
   ...pack.characters.map((one) => ({ want: `quote:${one.id}`, say: `What would ${lastName(one.name)} say?` })),
   ...pack.reactions.flatMap((one) => one.phrases.map((say) => ({ want: `reaction:${one.id}`, say }))),
@@ -73,6 +75,9 @@ try {
   await page.addScriptTag({ content: recogniser.outputFiles[0].text });
   for (const one of voices) {
     const [voice, quiet] = one.split(':');
+    const file = join(HERE, `../fixtures/heard-${voice.toLowerCase()}${quiet ? '-quiet' : ''}.json`);
+    const known = new Map(onlyNew ? JSON.parse(readFileSync(file, 'utf8')).map((one) => [one.say, one.events]) : []);
+    const items = everything.filter(({ say }) => !known.has(say));
     for (const [i, { say }] of items.entries()) {
       execFileSync('say', ['-v', voice, '-o', join(folder, `${i}.aiff`), say]);
       execFileSync('afconvert', ['-f', 'WAVE', '-d', 'LEI16@48000', '-c', '1', join(folder, `${i}.aiff`), join(folder, `${i}.wav`)]);
@@ -114,8 +119,9 @@ try {
       recogniser.stop();
       return { all, states };
     }, [items.length, hints, !quiet]);
-    const seen = items.map((item, i) => ({ ...item, events: heard.all[i] }));
-    writeFileSync(join(HERE, `../fixtures/heard-${voice.toLowerCase()}${quiet ? '-quiet' : ''}.json`), `[\n${seen.map((one) => JSON.stringify(one)).join(',\n')}\n]\n`);
+    items.forEach(({ say }, i) => known.set(say, heard.all[i]));
+    const seen = everything.map((item) => ({ ...item, events: known.get(item.say) }));
+    writeFileSync(file, `[\n${seen.map((one) => JSON.stringify(one)).join(',\n')}\n]\n`);
     console.log(voice, seen.length, 'sentences,', seen.filter((one) => !one.events.length).length, 'not heard,', 'states:', heard.states.join(' '));
   }
 } finally {
