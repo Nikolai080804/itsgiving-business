@@ -1,5 +1,5 @@
 /** First run: camera check, resting face, what is on. Every step can be skipped. */
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { saveOnboarded } from '../../../shared/store.ts';
 import { Button, SwitchRow } from '../../components/controls.tsx';
 import { Toasts } from '../../components/toast.tsx';
@@ -19,6 +19,11 @@ export function Welcome({ settings, change }: PageProps) {
   const stage = useStage();
   const learning = useLearnFace(stage, () => setStep(2));
   const { title, text } = STEPS[step]!;
+  const heading = useRef<HTMLHeadingElement>(null);
+  // Screen readers and keyboards start at the top of each step.
+  useEffect(() => {
+    if (step > 0) heading.current?.focus();
+  }, [step]);
 
   const next = () => {
     if (step === 1) stage.stop();
@@ -41,7 +46,7 @@ export function Welcome({ settings, change }: PageProps) {
         <p class="os-notiz os-zahl">
           Step {step + 1} of {STEPS.length}
         </p>
-        <h1 class="os-titel-klein" tabIndex={-1}>
+        <h1 class="os-titel-klein" tabIndex={-1} ref={heading}>
           {title}
         </h1>
         <p class="page-lead">{text}</p>

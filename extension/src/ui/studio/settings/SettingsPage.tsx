@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import { Choice, Field, Slider, SwitchRow } from '../../components/controls.tsx';
 import type { Settings } from '../../../shared/settings.ts';
 import { seconds } from '../../lib/describe.ts';
@@ -118,7 +119,7 @@ export function SettingsPage({ settings, change, library, reload }: PageProps) {
   );
 }
 
-const Setting = ({ label, hint, children }: { label: string; hint?: string; children: preact.ComponentChildren }) => (
+const Setting = ({ label, hint, children }: { label: string; hint?: string; children: ComponentChildren }) => (
   <div class="setting">
     <span class="os-text-klein">{label}</span>
     {children}

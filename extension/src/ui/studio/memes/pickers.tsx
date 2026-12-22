@@ -54,6 +54,7 @@ export function SoundSelect(p: { value: MediaRef | null; sounds: SoundItem[]; vo
         </option>
       ));
   const own = list('user');
+  const included = list('pack');
   const playing = chosen ? player.isPlaying(chosen.media) : false;
   return (
     <Field label="Sound" hint="Plays in the call only while Sounds are switched on.">
@@ -62,7 +63,7 @@ export function SoundSelect(p: { value: MediaRef | null; sounds: SoundItem[]; vo
           <select id={id} class="os-feld" aria-describedby={note} value={chosen?.id ?? ''} onChange={(e) => p.onChange(p.sounds.find((s) => s.id === e.currentTarget.value)?.media ?? null)}>
             <option value="">None</option>
             {own.length > 0 && <optgroup label="Mine">{own}</optgroup>}
-            <optgroup label="Included">{list('pack')}</optgroup>
+            {included.length > 0 && <optgroup label="Included">{included}</optgroup>}
           </select>
           <Button icon={playing ? 'stop' : 'play'} disabled={!chosen} onClick={() => chosen && player.toggle(chosen.media)}>
             {playing ? 'Stop' : 'Play'}

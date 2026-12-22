@@ -53,6 +53,7 @@ summary { cursor: pointer; border-radius: var(--os-1); }
 }
 
 /* First run */
+.welcome h1:focus { box-shadow: none; }
 .welcome > main { max-width: 720px; margin: 0 auto; padding: var(--os-10) var(--os-rand); display: grid; gap: var(--os-3); }
 .welcome .camera, .welcome-switches { margin-top: var(--os-3); }
 .welcome-switches .switch-row { padding: var(--os-4) 0; border-bottom: 1px solid var(--os-linie); }

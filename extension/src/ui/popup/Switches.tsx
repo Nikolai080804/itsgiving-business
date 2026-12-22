@@ -7,6 +7,9 @@ import type { ChangeSettings } from '../lib/settings.ts';
 import { tell } from '../lib/messages.ts';
 import { soundsNeedRejoin, speechNote } from '../lib/status.ts';
 
+/** The answer to a click on download takes a moment. Only after that can we say that nothing has started. */
+const DOWNLOAD_ANSWER_MS = 2500;
+
 export function Switches({ settings, change, status }: { settings: Settings; change: ChangeSettings; status: EngineStatus | null }) {
   const [asked, setAsked] = useState(false);
   const speech = speechNote(settings, status?.voice ?? null, asked);
@@ -22,7 +25,7 @@ export function Switches({ settings, change, status }: { settings: Settings; cha
                 type="button"
                 class="link"
                 onClick={() => {
-                  setAsked(true);
+                  setTimeout(() => setAsked(true), DOWNLOAD_ANSWER_MS);
                   void tell({ m: 'install-language' });
                 }}
               >
