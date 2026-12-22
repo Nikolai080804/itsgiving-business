@@ -220,6 +220,21 @@ describe('phrases', () => {
   });
 });
 
+describe('a word that the recogniser writes twice', () => {
+  const twins = [meme('up', ['stonks']), meme('down', ['not stonks']), meme('win', ['win win situation'])];
+  const hear = (text: string) => names(play([[0, text, 'final']], reader({ reactions: twins })));
+
+  test('does not turn "not stonks" into "stonks"', () => {
+    expect(hear('Not stonks stonks')).toEqual(['reaction:down']);
+    expect(hear('Stonks stonks')).toEqual(['reaction:up']);
+  });
+
+  test('still counts where the phrase has it twice', () => {
+    expect(hear('a win-win situation')).toEqual(['reaction:win']);
+    expect(hear('win situation')).toEqual([]);
+  });
+});
+
 describe('breaking news', () => {
   test('the rest of the sentence becomes the headline', () => {
     expect(said('Breaking news, we are pivoting to AI.')).toEqual(['headline:We are pivoting to AI']);

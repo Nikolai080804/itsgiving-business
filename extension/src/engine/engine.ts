@@ -182,10 +182,11 @@ export class Engine {
     }
   }
 
-  /** Once a second: notices that the camera or the mic is gone. */
+  /** Once a second: notices that the camera is gone. */
   beat(): void {
     this.#director.tick(this.#o.now());
     this.#checkLive();
+    if (this.#on && this.live) this.#o.sight.wake(this.#o.now()); // tries again after the detector has failed
   }
 
   /** A scene the renderer could not draw. */
@@ -303,7 +304,7 @@ export class Engine {
   }
 
   #checkLive(): void {
-    this.#ears.setLive(this.live || this.#mic !== 'none');
+    this.#ears.setLive(this.live);
   }
 
   #cameraIsBack(now: number): void {

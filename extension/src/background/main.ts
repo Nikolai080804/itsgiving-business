@@ -6,10 +6,11 @@ import { loadSettings, onStoreChange, saveSettings } from '../shared/store.ts';
 const broadcast = (message: RuntimeMessage) => chrome.runtime.sendMessage(message).catch(() => {});
 
 async function showState(): Promise<void> {
-  const { enabled } = await loadSettings();
-  await chrome.action.setBadgeText({ text: enabled ? '' : 'off' });
+  const { enabled, voice } = await loadSettings();
+  // Whoever switches speech on with the keyboard should see that somebody listens now.
+  await chrome.action.setBadgeText({ text: !enabled ? 'off' : voice ? 'mic' : '' });
   await chrome.action.setBadgeBackgroundColor({ color: '#55658c' });
-  await chrome.action.setTitle({ title: enabled ? "it's giving business" : "it's giving business (off)" });
+  await chrome.action.setTitle({ title: `it's giving business${!enabled ? ' (off)' : voice ? ' (speech is on)' : ''}` });
 }
 
 chrome.commands.onCommand.addListener((command) => {

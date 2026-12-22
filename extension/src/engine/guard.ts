@@ -5,15 +5,10 @@
 import type { BridgeMessage, HookMessage, MicMode, VoiceStatus } from '../shared/protocol.ts';
 
 const MIC_MODES: readonly MicMode[] = ['mixed', 'raw', 'none'];
-const VOICE_STATES: readonly VoiceStatus['state'][] = [
-  'off',
-  'listening',
-  'needs-language-pack',
-  'installing',
-  'blocked',
-  'unsupported',
-];
+/** The states that carry nothing else. */
+const PLAIN_VOICE_STATES = ['off', 'muted', 'no-mute-button', 'needs-language-pack', 'installing', 'unsupported'] as const;
 const MAX_TEXT = 2000;
+const MAX_REASON = 200;
 
 /** Whether an origin is one of the sites in the manifest's match patterns, such as "https://*.zoom.us/*". The port is not compared. */
 export function fromSite(origin: string, patterns: readonly string[]): boolean {
@@ -60,6 +55,15 @@ export function asHookMessage(data: unknown): HookMessage | null {
   }
 }
 
+function asVoiceStatus(status: unknown): BridgeMessage | null {
+  if (!isRecord(status)) return null;
+  const say = (known: VoiceStatus): BridgeMessage => ({ b: 'voice-status', status: known });
+  if (status.state === 'listening') return say({ state: 'listening', where: status.where === 'cloud' ? 'cloud' : 'device' });
+  if (status.state === 'blocked') return typeof status.reason === 'string' ? say({ state: 'blocked', reason: status.reason.slice(0, MAX_REASON) }) : null;
+  const plain = PLAIN_VOICE_STATES.find((state) => state === status.state);
+  return plain ? say({ state: plain }) : null;
+}
+
 /** The message when it has the shape the bridge sends, null for anything else. */
 export function asBridgeMessage(data: unknown): BridgeMessage | null {
   if (!isRecord(data)) return null;
@@ -69,13 +73,13 @@ export function asBridgeMessage(data: unknown): BridgeMessage | null {
         ? { b: 'heard', text: data.text.slice(0, MAX_TEXT), final: data.final === true }
         : null;
     case 'voice-status':
-      return isRecord(data.status) && VOICE_STATES.includes(data.status.state as VoiceStatus['state'])
-        ? { b: 'voice-status', status: data.status as VoiceStatus }
-        : null;
+      return asVoiceStatus(data.status);
     case 'page':
       return typeof data.host === 'string' && typeof data.title === 'string'
         ? { b: 'page', host: data.host.slice(0, 200), title: data.title.slice(0, 200) }
         : null;
+    case 'there?':
+      return { b: 'there?' };
     default:
       return null;
   }

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest';
-import type { EngineMessage, RuntimeMessage } from '../../../src/shared/protocol.ts';
+import type { BridgeKeyMessage, EngineMessage, RuntimeMessage } from '../../../src/shared/protocol.ts';
 import { FakeBitmap } from './helpers.ts';
 
 const engine = {
@@ -16,8 +16,10 @@ const engine = {
   refresh: vi.fn(async () => {}),
 };
 let send: (message: EngineMessage, transfer: Transferable[]) => void;
+const created = vi.fn();
 vi.mock('../../../src/engine/create.ts', () => ({
   createEngine: (to: typeof send) => {
+    created();
     send = to;
     return { engine, stop: () => {} };
   },
@@ -26,7 +28,10 @@ vi.mock('../../../src/engine/create.ts', () => ({
 const page = { postMessage: vi.fn() };
 const document = { visibilityState: 'visible' };
 let onMessage: (event: object) => void;
-let onRuntime: (message: RuntimeMessage, sender: object, respond: (answer: unknown) => void) => unknown;
+let onRuntime: (message: RuntimeMessage | BridgeKeyMessage, sender: object, respond: (answer: unknown) => void) => unknown;
+const OWN = 'chrome-extension://abc';
+const popup = { origin: OWN };
+const newPort = () => ({ onmessage: null as ((event: object) => void) | null, postMessage: vi.fn(), close: vi.fn() });
 const MEET = 'https://meet.google.com';
 const say = (data: unknown, o: { origin?: string; source?: unknown; ports?: unknown[] } = {}) =>
   onMessage({ data, origin: o.origin ?? MEET, source: 'source' in o ? o.source : page, ports: o.ports ?? [] });
@@ -38,6 +43,7 @@ beforeAll(async () => {
   vi.stubGlobal('addEventListener', (_type: string, listener: typeof onMessage) => (onMessage = listener));
   vi.stubGlobal('chrome', {
     runtime: {
+      getURL: (path: string) => `${OWN}/${path}`,
       getManifest: () => ({ web_accessible_resources: [{ matches: ['https://meet.google.com/*'] }] }),
       onMessage: { addListener: (listener: typeof onRuntime) => (onRuntime = listener) },
     },
@@ -49,6 +55,36 @@ beforeEach(() => {
   vi.clearAllMocks();
   engine.live = true;
   document.visibilityState = 'visible';
+});
+
+// These run in order: a frame connects once and for good.
+it('does nothing for a page that has no key', () => {
+  const thief = newPort();
+  const nameless = newPort();
+  say({ igb: 'bridge', key: 'guessed' }, { ports: [thief] });
+  say({ igb: 'bridge' }, { ports: [nameless] });
+  say({ igb: 'hello' });
+  onRuntime({ m: 'status?' }, popup, () => {});
+  expect(created).not.toHaveBeenCalled();
+  expect(nameless.close).toHaveBeenCalled();
+});
+
+it('starts with the first port whose key our content script has sent, and takes no other', () => {
+  const port = newPort();
+  const second = newPort();
+  onRuntime({ m: 'bridge-key', key: 'of another tab' }, {}, () => {});
+  onRuntime({ m: 'bridge-key', key: 'real' }, {}, () => {});
+  expect(created).not.toHaveBeenCalled();
+  say({ igb: 'bridge', key: 'real' }, { ports: [port], origin: 'https://evil.example' });
+  expect(created).not.toHaveBeenCalled();
+  say({ igb: 'bridge', key: 'real' }, { ports: [port] });
+  expect(created).toHaveBeenCalledTimes(1);
+  say({ igb: 'bridge', key: 'of another tab' }, { ports: [second] });
+  expect(second.close).toHaveBeenCalled();
+  expect(engine.connectVoice).toHaveBeenCalledTimes(1);
+  port.onmessage?.({ data: { b: 'heard', text: 'hi', final: true } });
+  port.onmessage?.({ data: { b: 'heard' } });
+  expect(engine.receiveVoice).toHaveBeenCalledTimes(1);
 });
 
 it('ignores strangers, other windows and odd shapes', () => {
@@ -72,20 +108,10 @@ it('answers only the origin that spoke to it', () => {
   expect(page.postMessage).toHaveBeenCalledWith(expect.objectContaining({ id: 1 }), MEET, [picture]);
 });
 
-it('takes the first bridge port and no second one', () => {
-  const port = { onmessage: null as ((event: object) => void) | null, postMessage: vi.fn(), close: vi.fn() };
-  const second = { close: vi.fn() };
-  say({ igb: 'bridge' }, { ports: [port] });
-  say({ igb: 'bridge' }, { ports: [second] });
-  expect(second.close).toHaveBeenCalled();
-  expect(engine.connectVoice).toHaveBeenCalledTimes(1);
-  port.onmessage?.({ data: { b: 'heard', text: 'hi', final: true } });
-  port.onmessage?.({ data: { b: 'heard' } });
-  expect(engine.receiveVoice).toHaveBeenCalledTimes(1);
-});
-
 it('shows something only in the tab in front with a camera, but clears everywhere', () => {
-  const tell = (message: RuntimeMessage) => onRuntime(message, {}, () => {});
+  vi.useFakeTimers();
+  const answers: unknown[] = [];
+  const tell = (message: RuntimeMessage) => onRuntime(message, popup, (answer) => answers.push(answer));
   tell({ m: 'random' });
   tell({ m: 'fire', reactionId: 'stonks' });
   tell({ m: 'fire-quote', personId: 'merkel' });
@@ -96,6 +122,10 @@ it('shows something only in the tab in front with a camera, but clears everywher
   engine.live = false;
   tell({ m: 'random' });
   expect(engine.random).toHaveBeenCalledTimes(1);
+  expect(answers).toEqual([{ shown: true }, { shown: true }, { shown: true }]);
+  vi.advanceTimersByTime(200); // the tab in front may answer first
+  expect(answers.slice(3)).toEqual([{ shown: false }, { shown: false }]);
+  vi.useRealTimers();
   tell({ m: 'clear' });
   expect(engine.clear).toHaveBeenCalledTimes(1);
   tell({ m: 'library-changed' });
@@ -105,12 +135,20 @@ it('shows something only in the tab in front with a camera, but clears everywher
 it('answers the popup at once from a call and later from an idle tab', () => {
   vi.useFakeTimers();
   const respond = vi.fn();
-  expect(onRuntime({ m: 'status?' }, {}, respond)).toBe(true);
+  onRuntime({ m: 'status?' }, popup, respond);
   expect(respond).toHaveBeenCalledTimes(1);
   engine.live = false;
-  onRuntime({ m: 'status?' }, {}, respond);
+  expect(onRuntime({ m: 'status?' }, popup, respond)).toBe(true);
   expect(respond).toHaveBeenCalledTimes(1);
   vi.advanceTimersByTime(200);
   expect(respond).toHaveBeenCalledTimes(2);
   vi.useRealTimers();
+});
+
+it('takes no orders from inside a meeting page', () => {
+  const respond = vi.fn();
+  for (const m of ['status?', 'random', 'clear'] as const) onRuntime({ m }, { origin: MEET }, respond);
+  expect(respond).not.toHaveBeenCalled();
+  expect(engine.random).not.toHaveBeenCalled();
+  expect(engine.clear).not.toHaveBeenCalled();
 });

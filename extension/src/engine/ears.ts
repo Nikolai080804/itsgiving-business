@@ -67,7 +67,7 @@ export class Ears {
     this.#sync();
   }
 
-  /** Whether a camera or a mic is in use. Nobody is listened to otherwise. */
+  /** Whether a camera is on. Without one nothing could be shown, so nobody is listened to. */
   setLive(live: boolean): void {
     if (live === this.#live) return;
     this.#live = live;

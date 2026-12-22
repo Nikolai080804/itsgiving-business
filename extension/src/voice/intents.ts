@@ -26,18 +26,31 @@ interface SpokenPhrase {
   words: string[];
   /** "you know nothing" contains a filler and must be compared with every word that was said. */
   literal: boolean;
+  /** "win win situation" needs the word twice. Elsewhere Chrome sometimes writes a word twice by itself. */
+  twice: boolean;
 }
+
+/** A break this long starts a new sentence. Chrome's recogniser writes no full stops, others do. */
+const BREATH = 600;
+const STOP = /[,.;:!?]$/;
+/** Words that may stand around a phrase in its sentence: "well guys, this is fine", "this is fine, right". */
+const BEFORE = 3;
+const AFTER = 1;
 
 /** How long after "breaking news" the headline may start. */
 const HEADLINE_WAIT = 6000;
 
 const words = (tokens: Heard[]): string[] => tokens.map((t) => t.word);
+const isRepeated = (word: string, i: number, all: string[]): boolean => word === all[i + 1];
 
 function compile(reactions: Reaction[]): SpokenPhrase[] {
   return reactions
     .filter((r) => r.enabled)
     .flatMap((reaction) =>
-      reaction.phrases.map((p) => ({ reaction, words: compilePhrase(p), literal: tokenize(p).some((t) => t.filler) })),
+      reaction.phrases.map((p) => {
+        const all = compilePhrase(p);
+        return { reaction, words: all, literal: tokenize(p).some((t) => t.filler), twice: all.some(isRepeated) };
+      }),
     )
     .filter((p) => p.words.length > 0);
 }
@@ -138,7 +151,7 @@ export class IntentReader {
     let best: { id: string; start: number; end: number } | null = null;
     for (const phrase of this.phrases) {
       const span = locate(tokens, phrase);
-      if (span && (!best || span.end > best.end || (span.end === best.end && span.start < best.start))) best = { id: phrase.reaction.id, ...span };
+      if (span && standsAlone(tokens, span) && (!best || span.end > best.end || (span.end === best.end && span.start < best.start))) best = { id: phrase.reaction.id, ...span };
     }
     return best && { kind: 'reaction', id: best.id };
   }
@@ -148,9 +161,21 @@ const rawText = (tokens: Heard[]): string => tokens.map((t) => t.raw).filter(Boo
 
 /** Position of the phrase in `tokens`, fillers included. */
 function locate(tokens: Heard[], phrase: SpokenPhrase): { start: number; end: number } | null {
-  const said = phrase.literal ? tokens : tokens.filter((t) => !t.filler);
+  const plain = phrase.literal ? tokens : tokens.filter((t) => !t.filler);
+  const said = phrase.twice ? plain : plain.filter((t, i) => t.word !== plain[i + 1]?.word);
   const span = findPhrase(words(said), phrase.words);
   return span && { start: tokens.indexOf(said[span.start]!), end: tokens.indexOf(said[span.end - 1]!) + 1 };
+}
+
+/**
+ * Whether the phrase is what the speaker wanted to say, not words inside a longer sentence: "this is
+ * fine" and a pause, but not "for the budget this is fine as long as we stay below ten percent".
+ */
+function standsAlone(tokens: Heard[], { start, end }: { start: number; end: number }): boolean {
+  const count = (part: Heard[]) => part.filter((t) => !t.filler).length;
+  let first = start;
+  while (first > 0 && tokens[first]!.ts - tokens[first - 1]!.ts < BREATH && !STOP.test(tokens[first - 1]!.raw)) first -= 1;
+  return count(tokens.slice(first, start)) <= BEFORE && count(tokens.slice(end)) <= AFTER;
 }
 
 function sameReading(a: Reading, b: Reading | null): boolean {

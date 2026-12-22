@@ -30,16 +30,22 @@ class FakeRecognition {
   onresult: ((e: { resultIndex: number; results: unknown }) => void) | null = null;
   started = 0;
   aborted = 0;
+  stopped = 0;
   results: { isFinal: boolean; length: number; 0: { transcript: string } }[] = [];
 
   constructor() {
     FakeRecognition.made.push(this);
   }
-  start(): void {
+  track: unknown;
+  start(track?: unknown): void {
+    this.track = track;
     this.started += 1;
   }
   abort(): void {
     this.aborted += 1;
+  }
+  stop(): void {
+    this.stopped += 1;
   }
 
   /** Replaces the results from `from` on, like one result event does. */
@@ -56,6 +62,7 @@ class FakePhrase {
   constructor(readonly phrase: string, readonly boost = 1) {}
 }
 
+const MIC = { kind: 'audio' } as MediaStreamTrack;
 const made = FakeRecognition.made;
 const last = () => made.at(-1)!;
 let texts: Result[];
@@ -65,6 +72,7 @@ function recognizer(over: Partial<RecognizerOptions> = {}): Recognizer {
   return new Recognizer({
     lang: 'en-US',
     engine: 'cloud',
+    track: MIC,
     hints: [],
     onText: (text, final) => texts.push([text, final]),
     onStatus: (s) => states.push(s),
@@ -95,7 +103,7 @@ describe('starting', () => {
     recognizer().start();
     await settle();
     expect(FakeRecognition.asked).toEqual([]);
-    expect(last()).toMatchObject({ lang: 'en-US', continuous: true, interimResults: true, processLocally: false, started: 1 });
+    expect(last()).toMatchObject({ lang: 'en-US', continuous: true, interimResults: true, processLocally: false, started: 1, track: MIC });
     last().onstart!();
     expect(states).toEqual([{ state: 'listening', where: 'cloud' }]);
   });
@@ -308,6 +316,41 @@ describe('keeping on', () => {
   });
 });
 
+describe('a sentence Chrome does not finish', () => {
+  test('is finished after a pause, and listening goes on at once', async () => {
+    recognizer().start();
+    last().say(0, ['what would', false]);
+    await pass(1400);
+    last().say(0, ['what would merkel say', false]);
+    await pass(1499);
+    expect(last().stopped).toBe(0);
+    await pass(1);
+    expect(last().stopped).toBe(1);
+    last().say(0, ['What would Merkel say?', true]);
+    last().onend!();
+    await settle();
+    expect(made).toHaveLength(2);
+    expect(texts.at(-1)).toEqual(['What would Merkel say?', true]);
+  });
+
+  test('is taken as it is when the engine does not answer', async () => {
+    recognizer().start();
+    last().say(0, ['what would merkel say', false]);
+    await pass(1500 + 1000);
+    expect(texts.at(-1)).toEqual(['what would merkel say', true]);
+    expect(made).toHaveLength(2);
+  });
+
+  test('a finished sentence or silence needs no such help', async () => {
+    recognizer().start();
+    last().say(0, ['hello', false]);
+    last().say(0, ['hello', true]);
+    await pass(60000);
+    expect(last().stopped).toBe(0);
+    expect(made).toHaveLength(1);
+  });
+});
+
 describe('giving up', () => {
   test.each(['not-allowed', 'service-not-allowed', 'audio-capture'])('%s stops with a reason', async (error) => {
     recognizer().start();
@@ -319,12 +362,22 @@ describe('giving up', () => {
     expect(states[0]).toMatchObject({ state: 'blocked', reason: expect.stringMatching(/^[A-Z].{10,90}\.$/) });
   });
 
-  test('a language the engine does not know is unsupported', async () => {
+  test('a language the engine does not know is unsupported after a few tries', async () => {
+    recognizer().start();
+    for (let i = 0; i < 6; i++) {
+      last().onerror?.({ error: 'language-not-supported', message: '' });
+      await pass(20000);
+    }
+    expect(made).toHaveLength(5);
+    expect(states).toEqual([{ state: 'unsupported' }]);
+  });
+
+  test('right after the start of Chrome a language may be missing for a moment', async () => {
     recognizer().start();
     last().fail('language-not-supported');
-    await pass(60000);
-    expect(made).toHaveLength(1);
-    expect(states).toEqual([{ state: 'unsupported' }]);
+    await pass(3000);
+    last().onstart!();
+    expect(states).toEqual([{ state: 'listening', where: 'cloud' }]);
   });
 });
 

@@ -120,7 +120,7 @@ describe('speech', () => {
     expect(rig.scenes[0]?.scene).toMatchObject({ params: { headline: 'The budget is gone' } });
   });
 
-  it('asks the bridge to listen only while a camera or mic is live', async () => {
+  it('asks the bridge to listen only while a camera is on', async () => {
     rig = await new Rig({ voice: true }, shipped).start();
     expect(rig.commands).toEqual([{ b: 'quiet' }]);
     rig.frame();
@@ -129,8 +129,7 @@ describe('speech', () => {
     rig.engine.beat();
     expect(rig.commands.at(-1)).toEqual({ b: 'quiet' });
     rig.engine.receive({ igb: 'mic', mode: 'raw' });
-    expect(rig.commands.at(-1)).toMatchObject({ b: 'listen' });
-    expect(rig.commands).toHaveLength(4);
+    expect(rig.commands).toHaveLength(3);
   });
 
   it('shows the bingo card after a buzzword', async () => {

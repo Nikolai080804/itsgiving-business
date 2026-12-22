@@ -1,12 +1,12 @@
 import type { Placement, Sensitivity } from '../core/types.ts';
 
 export interface Settings {
-  /** Master switch. Off means the camera passes through untouched. */
+  /** Master switch. Off means the camera goes through unchanged and nobody listens. */
   enabled: boolean;
   gestures: boolean;
   /** Speech recognition. Off until the user turns it on. */
   voice: boolean;
-  /** Mixes meme sounds into the outgoing mic. Off means the mic is never touched. */
+  /** Mixes meme sounds into the outgoing mic. Off when the call asks for the mic means the mic is never touched. */
   sounds: boolean;
   /** 0..1, loudness of meme sounds for everybody. */
   volume: number;
@@ -18,7 +18,8 @@ export interface Settings {
   placement: Placement;
   /** Pause after the last word before a spoken request fires. */
   voiceDelayMs: number;
-  voiceLang: 'en-US' | 'en-GB' | 'de-DE';
+  /** Only English: all names, requests and phrases are read in English. */
+  voiceLang: 'en-US' | 'en-GB';
   /** 'device' never sends audio anywhere. 'cloud' allows the browser's online recogniser. */
   voiceEngine: 'device' | 'cloud';
   meeting: { people: number; hourly: number; currency: string };

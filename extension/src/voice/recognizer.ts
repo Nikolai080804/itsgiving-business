@@ -33,7 +33,9 @@ interface SpeechRecognition {
   onend: (() => void) | null;
   onerror: ((e: { readonly error: string; readonly message: string }) => void) | null;
   onresult: ((e: RecognitionResultEvent) => void) | null;
-  start(): void;
+  start(track: MediaStreamTrack): void;
+  /** Finishes the open words, then ends. */
+  stop(): void;
   abort(): void;
 }
 
@@ -57,6 +59,8 @@ type SpeechPhraseConstructor = new (phrase: string, boost?: number) => SpeechPhr
 export interface RecognizerOptions {
   lang: string;
   engine: 'device' | 'cloud';
+  /** What to listen to. Without it Chrome would open the computer's default mic, muted in the call or not. */
+  track: MediaStreamTrack;
   /** Names and phrases the engine should expect. */
   hints: string[];
   /** Interim: the whole open text, '' when it was taken back. Final: one finished result. */
@@ -75,6 +79,13 @@ const HEALTHY = 30_000;
 const QUIET = 3000;
 /** Some errors are not followed by an end event. */
 const END_GRACE = 1000;
+/**
+ * Chrome finishes a sentence about 0.7 s after the last word, but only when it hears some room noise.
+ * On a microphone that goes completely silent it waits forever, and after some minutes it stops hearing at all.
+ */
+const UNFINISHED = 1500;
+/** Right after Chrome has started, the engine may not know its languages yet. */
+const LANGUAGE_TRIES = 5;
 const CHECK_TIMEOUT = 15_000;
 const INSTALL_TIMEOUT = 180_000;
 /** 0 to 10 on a logarithmic scale. MDN warns that high values make the engine hear the phrase everywhere. */
@@ -86,8 +97,8 @@ const REASONS: Record<string, { device: string; cloud: string }> = {
     cloud: 'Allow the microphone for this site, then switch speech on again.',
   },
   'service-not-allowed': {
-    device: 'Install the language pack on this site, then switch speech on again.',
-    cloud: 'Chrome refuses online speech here, so switch to on-device speech.',
+    device: 'Switch speech off and on, then click once in the call.',
+    cloud: 'In Settings, let speech run on this computer.',
   },
   'audio-capture': {
     device: 'Check that a microphone is connected, then switch speech on again.',
@@ -123,6 +134,8 @@ class Session {
   private interim = '';
   startedAt: number | null = null;
   heardSomething = false;
+  /** We asked it to finish, so it may start again at once. */
+  finishing = false;
   /** Last error the engine reported. */
   error: string | null = null;
 
@@ -147,6 +160,10 @@ class Session {
     if (interim !== this.interim) this.say((this.interim = interim), false);
   }
 
+  get unfinished(): boolean {
+    return this.interim !== '';
+  }
+
   /** The engine is gone and will not finish the open words any more. */
   flush(): void {
     if (this.interim) this.say(this.interim, true);
@@ -169,6 +186,7 @@ export class Recognizer {
   private timer: ReturnType<typeof setTimeout> | undefined;
   private retryIn = RETRY_MIN;
   private hintsRefused = false;
+  private unknownLanguage = 0;
   private lastStatus = '';
 
   constructor(private readonly options: RecognizerOptions) {
@@ -182,6 +200,7 @@ export class Recognizer {
     this.running = true;
     this.round += 1;
     this.retryIn = RETRY_MIN;
+    this.unknownLanguage = 0;
     this.lastStatus = '';
     void this.open();
   }
@@ -195,17 +214,12 @@ export class Recognizer {
     if (!Recognition) return this.halt({ state: 'unsupported' });
     if (this.options.engine === 'device') {
       const round = this.round;
-      const pack = await this.languagePack(Recognition);
+      const pack = await languagePack(this.options.lang, Recognition);
       if (round !== this.round) return;
       if (pack === 'downloadable' || pack === 'downloading') return this.halt({ state: 'needs-language-pack' });
       if (pack !== 'available') return this.halt({ state: 'unsupported' });
     }
     this.listen(Recognition);
-  }
-
-  private async languagePack(Recognition: SpeechRecognitionConstructor): Promise<string> {
-    if (typeof Recognition.available !== 'function') return 'unavailable';
-    return ask(() => Recognition.available!({ langs: [this.options.lang], processLocally: true }), CHECK_TIMEOUT, 'unavailable');
   }
 
   private listen(Recognition: SpeechRecognitionConstructor): void {
@@ -231,13 +245,20 @@ export class Recognizer {
     recognition.onstart = () => {
       if (!live()) return;
       session.startedAt = Date.now();
+      this.unknownLanguage = 0;
       this.report({ state: 'listening', where: this.options.engine });
     };
-    recognition.onresult = (e) => live() && session.take(e);
+    recognition.onresult = (e) => {
+      if (!live()) return;
+      session.take(e);
+      if (!live() || session.finishing || session.error) return;
+      clearTimeout(this.timer);
+      if (session.unfinished) this.timer = setTimeout(() => this.finish(session), UNFINISHED);
+    };
     recognition.onerror = (e) => live() && this.onError(session, e.error);
     recognition.onend = () => live() && this.onEnd(session);
     try {
-      recognition.start();
+      recognition.start(this.options.track);
     } catch {
       this.onEnd(session);
     }
@@ -253,10 +274,20 @@ export class Recognizer {
     }
   }
 
+  private finish(session: Session): void {
+    session.finishing = true;
+    this.timer = setTimeout(() => this.onEnd(session), END_GRACE);
+    try {
+      session.recognition.stop();
+    } catch {
+      this.onEnd(session);
+    }
+  }
+
   private onError(session: Session, error: string): void {
     const reason = REASONS[error];
     if (reason) return this.halt({ state: 'blocked', reason: reason[this.options.engine] });
-    if (error === 'language-not-supported') return this.halt({ state: 'unsupported' });
+    if (error === 'language-not-supported' && ++this.unknownLanguage >= LANGUAGE_TRIES) return this.halt({ state: 'unsupported' });
     if (error === 'phrases-not-supported') this.hintsRefused = true;
     session.error = error;
     clearTimeout(this.timer);
@@ -270,6 +301,7 @@ export class Recognizer {
     const worked = lasted >= HEALTHY || session.heardSomething || (session.error === 'no-speech' && lasted >= QUIET);
     if (worked) this.retryIn = RETRY_MIN;
     clearTimeout(this.timer);
+    if (session.finishing) return void this.open();
     this.timer = setTimeout(() => void this.open(), this.retryIn);
     this.retryIn = Math.min(RETRY_MAX, this.retryIn * 2);
   }
@@ -307,6 +339,12 @@ export class Recognizer {
     this.lastStatus = key;
     this.options.onStatus(status);
   }
+}
+
+/** 'available', 'downloadable', 'downloading' or 'unavailable'. Never throws. */
+export async function languagePack(lang: string, recognition: SpeechRecognitionConstructor | null = browserRecognition()): Promise<string> {
+  if (typeof recognition?.available !== 'function') return 'unavailable';
+  return ask(() => recognition.available!({ langs: [lang], processLocally: true }), CHECK_TIMEOUT, 'unavailable');
 }
 
 /**

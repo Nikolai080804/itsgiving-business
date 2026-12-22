@@ -6,7 +6,9 @@
  *   bridge (page, isolated world)  inserts the iframe, listens to speech
  *
  * Hook and engine use window.postMessage and check origins. Bridge and engine
- * share a private MessagePort, so transcripts never reach the page. Popup,
+ * share a private MessagePort, so transcripts never reach the page. The engine
+ * starts only after a bridge has shown the key that it also sent through
+ * chrome.runtime, where the page cannot listen or speak. Popup,
  * studio and shortcuts use chrome.runtime messages.
  */
 
@@ -69,6 +71,22 @@ export interface MicPolicyMessage {
   wrap: boolean;
 }
 
+/** Hook to bridge, on the same window: the microphone the call uses, and whether it is open. */
+export interface CallMicMessage {
+  igb: 'call-mic';
+  /** Null while the call uses none. */
+  deviceId: string | null;
+  open: boolean;
+  /** How the call has set up this microphone. Chrome shares these between everybody who uses it in one tab. */
+  processing: MicProcessing;
+}
+
+export interface MicProcessing {
+  echoCancellation: boolean;
+  noiseSuppression: boolean;
+  autoGainControl: boolean;
+}
+
 /** 'mixed' = our sounds can reach the call, 'raw' = mic untouched, 'none' = no mic asked for yet. */
 export type MicMode = 'mixed' | 'raw' | 'none';
 
@@ -76,16 +94,23 @@ export type MicMode = 'mixed' | 'raw' | 'none';
 export type BridgeMessage =
   | { b: 'heard'; text: string; final: boolean }
   | { b: 'voice-status'; status: VoiceStatus }
-  | { b: 'page'; host: string; title: string };
+  | { b: 'page'; host: string; title: string }
+  /** Answered with 'here'. */
+  | { b: 'there?' };
 
 /** Engine to bridge, over the private port. */
 export type BridgeCommand =
   | { b: 'listen'; lang: string; engine: 'device' | 'cloud'; hints: string[] }
-  | { b: 'quiet' };
+  | { b: 'quiet' }
+  | { b: 'here' };
 
 export type VoiceStatus =
   | { state: 'off' }
   | { state: 'listening'; where: 'device' | 'cloud' }
+  /** Muted in the call, or no mic in use. Nothing is listened to. */
+  | { state: 'muted' }
+  /** The site has no mute button we can read, so we cannot know when to stop. Nothing is listened to. */
+  | { state: 'no-mute-button' }
   | { state: 'needs-language-pack' }
   | { state: 'installing' }
   | { state: 'blocked'; reason: string }
@@ -115,12 +140,24 @@ export interface EngineStatus {
   error: string | null;
 }
 
+/** Our own content script to our own frame. A page that puts up a second frame does not know the key. */
+export interface BridgeKeyMessage {
+  m: 'bridge-key';
+  key: string;
+}
+
+/** What the engine answers to 'fire', 'fire-quote' and 'random'. False: the call is not in front, or has no camera. */
+export interface FireAnswer {
+  shown: boolean;
+}
+
 /** chrome.runtime messages. Every engine receives them, only visible tabs with a live camera act. */
 export type RuntimeMessage =
   /** Answered with an EngineStatus. */
   | { m: 'status?' }
   /** To one tab. The bridge answers with true when it is connected to this version of the extension. */
   | { m: 'here?' }
+  /** These three are answered with a FireAnswer. */
   | { m: 'fire'; reactionId: string }
   | { m: 'fire-quote'; personId: string; quoteId?: string }
   | { m: 'random' }

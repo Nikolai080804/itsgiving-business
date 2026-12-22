@@ -47,6 +47,17 @@ describe('message shapes', () => {
   });
 });
 
+describe('voice status', () => {
+  const status = (one: unknown) => asBridgeMessage({ b: 'voice-status', status: one });
+  it('lets through only what the popup can show', () => {
+    expect(status({ state: 'muted', html: '<b>' })).toEqual({ b: 'voice-status', status: { state: 'muted' } });
+    expect(status({ state: 'listening', where: 'the moon' })).toEqual({ b: 'voice-status', status: { state: 'listening', where: 'device' } });
+    expect(status({ state: 'blocked', reason: 'x'.repeat(900) })).toEqual({ b: 'voice-status', status: { state: 'blocked', reason: 'x'.repeat(200) } });
+    expect(status({ state: 'blocked', reason: 1 })).toBeNull();
+    expect(status({ state: 'constructor' })).toBeNull();
+  });
+});
+
 describe('quiet', () => {
   const surroundings = () => {
     const fetched = vi.fn(async (_input: unknown) => new Response('ok'));
