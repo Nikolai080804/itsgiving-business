@@ -55,6 +55,9 @@ export function SettingsPage({ settings, change, library, reload }: PageProps) {
         <Setting label="Where memes appear" hint="Applies to all memes unless you leave it to each one.">
           <Choice label="Where memes appear" value={settings.placement} options={PLACEMENT} onChange={(placement) => change({ placement })} />
         </Setting>
+        <p>
+          <a href="#welcome">Run the first setup again</a>
+        </p>
       </Section>
 
       <Section title="Speech">

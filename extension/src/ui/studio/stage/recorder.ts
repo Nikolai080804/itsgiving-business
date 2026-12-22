@@ -7,6 +7,8 @@ export class StageRecorder {
   #recorder: MediaRecorder;
   #cut: MediaStreamTrack;
   #parts: Blob[] = [];
+  /** Also resolves when recording ends by itself because the camera went off. */
+  #stopped: Promise<unknown>;
   readonly type: string;
 
   constructor(video: MediaStreamTrack, audio: MediaStreamTrack, format: Format) {
@@ -18,16 +20,15 @@ export class StageRecorder {
     this.#recorder.ondataavailable = (event) => {
       if (event.data.size) this.#parts.push(event.data);
     };
+    this.#stopped = new Promise((resolve) => {
+      this.#recorder.onstop = resolve;
+    });
     this.#recorder.start(1000);
   }
 
   async stop(): Promise<Blob> {
-    if (this.#recorder.state !== 'inactive') {
-      await new Promise((resolve) => {
-        this.#recorder.onstop = resolve;
-        this.#recorder.stop();
-      });
-    }
+    if (this.#recorder.state !== 'inactive') this.#recorder.stop();
+    await this.#stopped;
     this.#cut.stop();
     return new Blob(this.#parts, { type: this.type.split(';')[0] });
   }
