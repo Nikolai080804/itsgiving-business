@@ -1,0 +1,32 @@
+/** Service worker: keyboard shortcuts, first run, on/off badge. */
+import type { RuntimeMessage } from '../shared/protocol.ts';
+import { loadSettings, onStoreChange, saveSettings } from '../shared/store.ts';
+
+/** Nobody listening is normal: no call is open. */
+const broadcast = (message: RuntimeMessage) => chrome.runtime.sendMessage(message).catch(() => {});
+
+async function showState(): Promise<void> {
+  const { enabled } = await loadSettings();
+  await chrome.action.setBadgeText({ text: enabled ? '' : 'off' });
+  await chrome.action.setBadgeBackgroundColor({ color: '#55658c' });
+  await chrome.action.setTitle({ title: enabled ? "it's giving business" : "it's giving business (off)" });
+}
+
+chrome.commands.onCommand.addListener((command) => {
+  void (async () => {
+    const settings = await loadSettings();
+    if (command === 'toggle-all') await saveSettings({ enabled: !settings.enabled });
+    else if (command === 'toggle-voice') await saveSettings({ voice: !settings.voice });
+    else if (command === 'random-meme') await broadcast({ m: 'random' });
+    else if (command === 'clear') await broadcast({ m: 'clear' });
+  })();
+});
+
+chrome.runtime.onInstalled.addListener(({ reason }) => {
+  void showState();
+  if (reason === 'install') void chrome.tabs.create({ url: chrome.runtime.getURL('studio.html#welcome') });
+});
+chrome.runtime.onStartup.addListener(() => void showState());
+onStoreChange((key) => {
+  if (key === 'settings') void showState();
+});

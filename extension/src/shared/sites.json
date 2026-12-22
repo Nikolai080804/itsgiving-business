@@ -1,0 +1,12 @@
+[
+  "https://meet.google.com/*",
+  "https://*.zoom.us/*",
+  "https://teams.microsoft.com/*",
+  "https://teams.live.com/*",
+  "https://teams.cloud.microsoft/*",
+  "https://discord.com/*",
+  "https://whereby.com/*",
+  "https://*.whereby.com/*",
+  "https://meet.jit.si/*",
+  "https://*.webex.com/*"
+]

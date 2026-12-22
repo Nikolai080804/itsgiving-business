@@ -68,6 +68,15 @@ export type EffectId =
   | 'meeting-cost'
   | 'im-out';
 
+export interface CaptionBox {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  /** Text colour, default black on a blank area. */
+  color?: string;
+}
+
 export interface MediaRef {
   /** 'pack' = file shipped in the extension under pack/, 'user' = blob in IndexedDB. */
   store: 'pack' | 'user';
@@ -102,8 +111,10 @@ interface ReactionBase {
 export interface MemeReaction extends ReactionBase {
   kind: 'meme';
   media: MediaRef;
-  /** One is picked at random, never the same twice in a row. Empty = no caption. */
+  /** One is picked at random, never the same twice in a row. Empty = no caption. "a|b" fills two boxes. */
   captions: string[];
+  /** Blank areas of the picture that take the caption, 0..1 of the image. Without them it goes on top. */
+  captionBoxes?: CaptionBox[];
 }
 
 export interface EffectReaction extends ReactionBase {

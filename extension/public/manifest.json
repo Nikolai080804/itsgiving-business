@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "it's giving business",
+  "version": "0.1.0",
+  "description": "Business memes in your video call, fired by gestures and speech. Runs on your computer.",
+  "minimum_chrome_version": "139",
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "permissions": ["storage", "unlimitedStorage"],
+  "host_permissions": [],
+  "action": {
+    "default_title": "it's giving business",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/16.png", "32": "icons/32.png" }
+  },
+  "options_page": "studio.html",
+  "background": { "service_worker": "background.js", "type": "module" },
+  "content_scripts": [
+    { "matches": [], "js": ["page.js"], "world": "MAIN", "run_at": "document_start", "all_frames": true },
+    { "matches": [], "js": ["bridge.js"], "run_at": "document_start", "all_frames": true }
+  ],
+  "web_accessible_resources": [{ "resources": ["engine.html"], "matches": [] }],
+  "commands": {
+    "toggle-all": { "suggested_key": { "default": "Alt+Shift+M" }, "description": "Turn everything on or off" },
+    "toggle-voice": { "suggested_key": { "default": "Alt+Shift+V" }, "description": "Turn speech on or off" },
+    "random-meme": { "suggested_key": { "default": "Alt+Shift+R" }, "description": "Show a random meme" },
+    "clear": { "suggested_key": { "default": "Alt+Shift+X" }, "description": "Remove what is on screen" }
+  },
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' blob: data:; img-src 'self' blob: data:; media-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'"
+  }
+}

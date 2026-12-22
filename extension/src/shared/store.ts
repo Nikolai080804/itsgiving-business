@@ -1,0 +1,57 @@
+/** Settings and small state in chrome.storage.local. Uploads live in IndexedDB, see library.ts. */
+import { DEFAULT_SETTINGS, type Overrides, type Settings, type StoredBaseline } from './settings.ts';
+
+interface Stored {
+  settings: Partial<Settings>;
+  overrides: Overrides;
+  baseline: StoredBaseline | null;
+  /** People the user switched off. */
+  mutedPeople: string[];
+  onboarded: boolean;
+}
+
+type Key = keyof Stored;
+
+const FALLBACK: Stored = { settings: {}, overrides: {}, baseline: null, mutedPeople: [], onboarded: false };
+
+async function read<K extends Key>(key: K): Promise<Stored[K]> {
+  const found = await chrome.storage.local.get(key);
+  return (found[key] as Stored[K] | undefined) ?? FALLBACK[key];
+}
+
+/** Stored values may be from an older version: unknown keys are dropped, missing ones filled. */
+export function withDefaults(stored: Partial<Settings>): Settings {
+  const out = { ...DEFAULT_SETTINGS, meeting: { ...DEFAULT_SETTINGS.meeting } };
+  for (const key of Object.keys(DEFAULT_SETTINGS) as (keyof Settings)[]) {
+    if (stored[key] !== undefined && typeof stored[key] === typeof DEFAULT_SETTINGS[key]) Object.assign(out, { [key]: stored[key] });
+  }
+  out.meeting = { ...DEFAULT_SETTINGS.meeting, ...out.meeting };
+  out.volume = Math.min(1, Math.max(0, out.volume));
+  return out;
+}
+
+export const loadSettings = async (): Promise<Settings> => withDefaults(await read('settings'));
+export const loadOverrides = (): Promise<Overrides> => read('overrides');
+export const loadBaseline = (): Promise<StoredBaseline | null> => read('baseline');
+export const loadMutedPeople = (): Promise<string[]> => read('mutedPeople');
+export const loadOnboarded = (): Promise<boolean> => read('onboarded');
+
+export async function saveSettings(change: Partial<Settings>): Promise<Settings> {
+  const next = { ...(await loadSettings()), ...change };
+  await chrome.storage.local.set({ settings: next });
+  return next;
+}
+export const saveOverrides = (overrides: Overrides): Promise<void> => chrome.storage.local.set({ overrides });
+export const saveBaseline = (baseline: StoredBaseline | null): Promise<void> => chrome.storage.local.set({ baseline });
+export const saveMutedPeople = (mutedPeople: string[]): Promise<void> => chrome.storage.local.set({ mutedPeople });
+export const saveOnboarded = (): Promise<void> => chrome.storage.local.set({ onboarded: true });
+
+/** Calls back with the key that changed. Returns a function that stops listening. */
+export function onStoreChange(callback: (key: Key) => void): () => void {
+  const listener = (changes: Record<string, chrome.storage.StorageChange>, area: string) => {
+    if (area !== 'local') return;
+    for (const key of Object.keys(FALLBACK) as Key[]) if (key in changes) callback(key);
+  };
+  chrome.storage.onChanged.addListener(listener);
+  return () => chrome.storage.onChanged.removeListener(listener);
+}

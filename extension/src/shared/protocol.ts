@@ -1,14 +1,14 @@
 /**
- * Messages between the three parts:
+ * Messages between the parts:
  *
- *   stage  (page, MAIN world)      owns camera, mic and drawing
- *   engine (extension iframe)      sees, decides, loads media
- *   bridge (page, isolated world)  connects the two and listens to speech
+ *   hook   (page, MAIN world)      owns camera and mic tracks, never draws
+ *   engine (extension iframe)      sees, decides, draws, loads media
+ *   bridge (page, isolated world)  inserts the iframe, listens to speech
  *
- * Stage and engine talk over one MessagePort. Popup, studio and shortcuts talk
- * to the engine through chrome.runtime messages (see RuntimeMessage).
+ * Hook and engine use window.postMessage and check origins. Bridge and engine
+ * share a private MessagePort, so transcripts never reach the page. Popup,
+ * studio and shortcuts use chrome.runtime messages.
  */
-import type { EffectId, Layout } from '../core/types.ts';
 
 export interface Box {
   x: number;
@@ -27,48 +27,70 @@ export interface Anchors {
   palms: { x: number; y: number }[];
 }
 
-export interface MemeContent {
-  type: 'meme';
-  /** One bitmap for stills, several for GIFs. */
-  frames: ImageBitmap[];
-  /** Milliseconds per frame, same length as frames. */
-  delays: number[];
-  caption: string;
+export const ENGINE_FRAME_ID = 'igb-engine';
+
+/** Hook to engine. */
+export type HookMessage =
+  | { igb: 'hello' }
+  | {
+      igb: 'frame';
+      id: number;
+      bitmap: ImageBitmap;
+      /** Draw the running overlay on this frame and send it back. */
+      compose: boolean;
+      /** False when the site has already processed the picture: draw, but do not read gestures from it. */
+      gestures: boolean;
+      /** Also send a second picture for the user's own mirrored preview. */
+      selfView: boolean;
+      pageError: string | null;
+    }
+  | { igb: 'stop' }
+  | { igb: 'mic'; mode: MicMode };
+
+/** Engine to hook. */
+export type EngineMessage =
+  | { igb: 'ready' }
+  | {
+      igb: 'result';
+      id: number;
+      /** Id of what is on screen, null when the camera should pass through. */
+      active: string | null;
+      bitmap?: ImageBitmap;
+      /** Ask again only after this time. Sent while loading or switched off. */
+      pauseMs?: number;
+    }
+  | { igb: 'self-view'; bitmap: ImageBitmap | null }
+  | { igb: 'sound'; pcm: Float32Array<ArrayBuffer>; rate: number; gain: number; monitor: boolean }
+  | { igb: 'silence' };
+
+/** Bridge to hook, on the same window. Decides whether the mic is wrapped at the next getUserMedia. */
+export interface MicPolicyMessage {
+  igb: 'mic-policy';
+  wrap: boolean;
 }
 
-export interface QuoteContent {
-  type: 'quote';
-  portrait: ImageBitmap;
-  text: string;
-  name: string;
-  /** "Bundestag, 2017" or "Bundestag, 2017, translated". */
-  source: string;
-}
+/** 'mixed' = our sounds can reach the call, 'raw' = mic untouched, 'none' = no mic asked for yet. */
+export type MicMode = 'mixed' | 'raw' | 'none';
 
-export interface EffectContent {
-  type: 'effect';
-  effect: EffectId;
-  /** Text for breaking-news, numbers for meeting-cost, empty otherwise. */
-  params: Record<string, string | number>;
-}
+/** Bridge to engine, over the private port. */
+export type BridgeMessage =
+  | { b: 'heard'; text: string; final: boolean }
+  | { b: 'voice-status'; status: VoiceStatus }
+  | { b: 'page'; host: string; title: string };
 
-export type ShowContent = MemeContent | QuoteContent | EffectContent;
+/** Engine to bridge, over the private port. */
+export type BridgeCommand =
+  | { b: 'listen'; lang: string; engine: 'device' | 'cloud'; hints: string[] }
+  | { b: 'quiet' }
+  | { b: 'install-language'; lang: string };
 
-export interface ShowSpec {
-  /** Unique per showing. */
-  showId: number;
-  reactionId: string;
-  layout: Layout;
-  content: ShowContent;
-  /** The stage removes it by itself after this time unless `hide` comes first. */
-  maxMs: number;
-}
-
-export interface SoundData {
-  /** Mono PCM. */
-  pcm: Float32Array;
-  rate: number;
-}
+export type VoiceStatus =
+  | { state: 'off' }
+  | { state: 'listening'; where: 'device' | 'cloud' }
+  | { state: 'needs-language-pack' }
+  | { state: 'installing' }
+  | { state: 'blocked'; reason: string }
+  | { state: 'unsupported' };
 
 export interface BingoState {
   words: string[];
@@ -77,55 +99,31 @@ export interface BingoState {
   line: number[] | null;
 }
 
-export type StageToEngine =
-  | { t: 'video'; live: boolean; w: number; h: number }
-  | { t: 'audio'; mode: 'mixed' | 'raw' | 'none' }
-  | { t: 'frame'; bitmap: ImageBitmap; ts: number }
-  | { t: 'ended'; showId: number }
-  | { t: 'error'; where: string; message: string };
-
-export type EngineToStage =
-  | { t: 'ready'; fonts: { family: string; data: ArrayBuffer; weight: string }[] }
-  | { t: 'config'; active: boolean; detectFps: number; sounds: boolean; volume: number; monitor: boolean }
-  | { t: 'anchors'; anchors: Anchors }
-  | { t: 'show'; spec: ShowSpec }
-  | { t: 'hide'; showId?: number }
-  | { t: 'sound'; sound: SoundData }
-  | { t: 'bingo'; state: BingoState | null };
-
 /** What the engine tells popup and studio. */
 export interface EngineStatus {
-  tabTitle: string;
+  title: string;
   host: string;
   video: 'live' | 'waiting';
-  audio: 'mixed' | 'raw' | 'none';
-  detector: 'loading' | 'ready' | 'failed';
+  mic: MicMode;
+  detector: 'idle' | 'loading' | 'ready' | 'failed';
   voice: VoiceStatus;
-  gesture: string | null;
-  lastShown: string | null;
+  /** Gesture being held right now and how far its hold time has run, 0..1. */
+  gesture: { id: string; progress: number } | null;
+  lastShown: { id: string; title: string; at: number } | null;
+  /** Last words the recogniser heard. In memory only. */
+  lastHeard: string;
   detectMs: number;
+  error: string | null;
 }
 
-export type VoiceStatus =
-  | { state: 'off' }
-  | { state: 'listening'; where: 'device' | 'cloud' }
-  | { state: 'needs-language-pack' }
-  | { state: 'blocked'; reason: string }
-  | { state: 'unsupported' };
-
+/** chrome.runtime messages. Every engine receives them, only visible tabs with a live camera act. */
 export type RuntimeMessage =
-  /** Popup or studio asks every engine for its status. Engines answer with 'status'. */
+  /** Answered with an EngineStatus. */
   | { m: 'status?' }
-  | { m: 'status'; status: EngineStatus }
   | { m: 'fire'; reactionId: string }
   | { m: 'fire-quote'; personId: string; quoteId?: string }
   | { m: 'random' }
   | { m: 'clear' }
-  /** Bridge to engine: speech. `final` once the recogniser has settled on the words. */
-  | { m: 'heard'; text: string; final: boolean }
-  | { m: 'voice-status'; status: VoiceStatus }
+  | { m: 'install-language' }
+  /** Uploads or overrides changed: reload the library. */
   | { m: 'library-changed' };
-
-/** First message on window that hands the port to the stage. */
-export const STAGE_HANDSHAKE = 'igb:stage-port';
-export const ENGINE_HANDSHAKE = 'igb:engine-port';
