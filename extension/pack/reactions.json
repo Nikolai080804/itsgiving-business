@@ -1,0 +1,825 @@
+[
+  {
+    "id": "stonks",
+    "kind": "meme",
+    "title": "Stonks (Meme Man)",
+    "media": "stonks.png",
+    "gesture": "thumb_up",
+    "phrases": [
+      "stonks",
+      "to the moon"
+    ],
+    "sound": "cash-register",
+    "layout": "side",
+    "durationMs": 3500,
+    "captions": [
+      "ADDED AI TO THE PITCH DECK",
+      "VALUATION BASED ON VIBES",
+      "REVENUE UP 4 EUROS",
+      "GOT A 1.3. STONKS."
+    ],
+    "captionBoxes": [
+      {
+        "x": 0.5697,
+        "y": 0.5654,
+        "w": 0.3576,
+        "h": 0.1486
+      }
+    ],
+    "credit": {
+      "author": "Meme Man head: Special Meme Fresh (Facebook page, 2017). Stock board and suit photo: agency unknown.",
+      "license": "copyrighted",
+      "sourceUrl": "https://imgflip.com/memetemplate/193286698/Empty-Stonks"
+    }
+  },
+  {
+    "id": "not-stonks",
+    "kind": "meme",
+    "title": "Not Stonks",
+    "media": "not-stonks.png",
+    "gesture": "thumb_down",
+    "phrases": [
+      "not stonks",
+      "we are so over"
+    ],
+    "sound": "sad-trombone",
+    "layout": "side",
+    "durationMs": 3500,
+    "captions": [
+      "RUNWAY: UNTIL TUESDAY",
+      "BOUGHT AT THE TOP. AGAIN.",
+      "PASSED WITH A 4.0",
+      "CHURN: ALL OF THEM"
+    ],
+    "captionBoxes": [
+      {
+        "x": 0.4747,
+        "y": 0.3394,
+        "w": 0.4482,
+        "h": 0.1566
+      }
+    ],
+    "credit": {
+      "author": "Meme Man: Special Meme Fresh. Chart and suit photos: stock, agency unknown.",
+      "license": "copyrighted",
+      "sourceUrl": "https://imgflip.com/memetemplate/225068440/Not-Stonks-Blank"
+    }
+  },
+  {
+    "id": "roll-safe",
+    "kind": "meme",
+    "title": "Roll Safe (Think About It)",
+    "media": "roll-safe.jpg",
+    "gesture": "temple_tap",
+    "phrases": [
+      "big brain move"
+    ],
+    "sound": "ding-correct",
+    "layout": "side",
+    "durationMs": 3500,
+    "captions": [
+      "NO REVENUE, NO TAXES",
+      "NO TARGETS, NO MISSED TARGETS",
+      "IT'S NOT FAILURE IF IT'S A PIVOT",
+      "NO SLIDES, NO TYPOS"
+    ],
+    "credit": {
+      "author": "Still of Kayode Ewumi from \"Hood Documentary\" (BBC Three); rights holder presumably the producers / BBC.",
+      "license": "copyrighted",
+      "sourceUrl": "https://imgflip.com/memetemplate/89370399/Roll-Safe-Think-About-It"
+    }
+  },
+  {
+    "id": "bogdanoff-dump-it",
+    "kind": "meme",
+    "title": "Bogdanoff: He bought? Dump it",
+    "media": "bogdanoff-dump-it.jpg",
+    "gesture": "phone",
+    "phrases": [
+      "he bought",
+      "dump it"
+    ],
+    "sound": "phone-ring",
+    "layout": "side",
+    "durationMs": 3500,
+    "captions": [
+      "HE BOUGHT? DUMP IT.",
+      "HE SOLD? PUMP IT.",
+      "INTERN BOUGHT CALLS? DUMP IT.",
+      "RETAIL IS IN? WE ARE OUT."
+    ],
+    "credit": {
+      "author": "Press photo of one of the Bogdanoff twins (both died 2021/22); photographer unknown. Personality rights of the estate apply.",
+      "license": "copyrighted",
+      "sourceUrl": "https://imgflip.com/memetemplate/274702162/Dump-It"
+    }
+  },
+  {
+    "id": "hide-the-pain-harold",
+    "kind": "meme",
+    "title": "Hide the Pain Harold",
+    "media": "hide-the-pain-harold.jpg",
+    "gesture": "fake_smile",
+    "phrases": [
+      "happy to jump on a call",
+      "love that for us"
+    ],
+    "sound": "hold-music",
+    "layout": "face",
+    "durationMs": 4000,
+    "captions": [
+      "HAPPY TO JUMP ON A QUICK CALL",
+      "V47_FINAL_FINAL.PPTX",
+      "UNPAID, BUT GREAT EXPOSURE",
+      "PER MY LAST EMAIL :)"
+    ],
+    "credit": {
+      "author": "Stock photo sold via Dreamstime; photographer not verified. Model: Andras Arato.",
+      "license": "copyrighted",
+      "sourceUrl": "https://imgflip.com/memetemplate/27813981/Hide-the-Pain-Harold"
+    }
+  },
+  {
+    "id": "this-is-fine",
+    "kind": "meme",
+    "title": "This Is Fine",
+    "media": "this-is-fine.jpg",
+    "gesture": "asleep",
+    "phrases": [
+      "this is fine",
+      "everything is under control"
+    ],
+    "sound": "hold-music",
+    "layout": "side",
+    "durationMs": 4000,
+    "captions": [
+      "RUNWAY: 3 WEEKS",
+      "EXAM IN 8 HOURS, 12 CHAPTERS LEFT",
+      "THE MODEL DOESN'T BALANCE",
+      "DEMO DAY, SERVER DOWN"
+    ],
+    "captionBoxes": [
+      {
+        "x": 0.6307,
+        "y": 0.0214,
+        "w": 0.2892,
+        "h": 0.2786
+      }
+    ],
+    "credit": {
+      "author": "KC Green, comic \"On Fire\" (Gunshow, 2013).",
+      "license": "copyrighted",
+      "sourceUrl": "https://imgflip.com/memetemplate/91401121/This-is-Fine-Blank"
+    }
+  },
+  {
+    "id": "surprised-pikachu",
+    "kind": "meme",
+    "title": "Surprised Pikachu",
+    "media": "surprised-pikachu.jpg",
+    "gesture": "jaw_drop",
+    "phrases": [
+      "who could have seen that coming",
+      "surprised pikachu"
+    ],
+    "sound": "dun-dun-dun",
+    "layout": "face",
+    "durationMs": 3000,
+    "captions": [
+      "BOOTSTRAPPING MEANS NO SALARY?",
+      "THE VC DIDN'T REPLY?",
+      "CONSULTING HAS LONG HOURS?",
+      "NO USERS, NO REVENUE?"
+    ],
+    "credit": {
+      "author": "The Pokemon Company / Nintendo / Creatures / GAME FREAK (anime still).",
+      "license": "copyrighted",
+      "sourceUrl": "https://imgflip.com/memetemplate/155067746/Surprised-Pikachu"
+    }
+  },
+  {
+    "id": "futurama-fry",
+    "kind": "meme",
+    "title": "Futurama Fry: Not sure if",
+    "media": "futurama-fry.jpg",
+    "gesture": "squint",
+    "phrases": [
+      "not sure if"
+    ],
+    "sound": null,
+    "layout": "side",
+    "durationMs": 3500,
+    "captions": [
+      "NOT SURE IF PIVOT OR JUST PANIC",
+      "NOT SURE IF SYNERGY OR LAYOFFS",
+      "NOT SURE IF AI OR JUST IF/ELSE",
+      "NOT SURE IF VISION OR HOBBY"
+    ],
+    "credit": {
+      "author": "20th Television Animation (Disney).",
+      "license": "copyrighted",
+      "sourceUrl": "https://imgflip.com/memetemplate/61520/Futurama-Fry"
+    }
+  },
+  {
+    "id": "panik",
+    "kind": "meme",
+    "title": "Panik (Meme Man)",
+    "media": "panik.png",
+    "gesture": "hands_on_head",
+    "phrases": [
+      "we are cooked"
+    ],
+    "sound": "buzzer-wrong",
+    "layout": "face",
+    "durationMs": 3000,
+    "captions": [
+      "CFO ASKS ABOUT CAC",
+      "EXCEL CRASHED. NOT SAVED.",
+      "SHARED THE SALARY TAB",
+      "WRONG DECK ON SCREEN"
+    ],
+    "credit": {
+      "author": "Meme Man: Special Meme Fresh; 3-panel edit by unknown author.",
+      "license": "copyrighted",
+      "sourceUrl": "https://imgflip.com/memetemplate/226297822/Panik-Kalm-Panik"
+    }
+  },
+  {
+    "id": "picard-facepalm",
+    "kind": "meme",
+    "title": "Picard Facepalm",
+    "media": "picard-facepalm.jpg",
+    "gesture": "facepalm",
+    "phrases": [],
+    "sound": "record-scratch",
+    "layout": "face",
+    "durationMs": 3500,
+    "captions": [
+      "HARDCODED THE ASSUMPTIONS",
+      "REPLIED ALL. AGAIN.",
+      "NPV WITHOUT DISCOUNTING",
+      "PITCHED UBER FOR DOGS"
+    ],
+    "credit": {
+      "author": "CBS Studios / Paramount (Star Trek: TNG).",
+      "license": "copyrighted",
+      "sourceUrl": "https://imgflip.com/memetemplate/30541423/Captain-Picard-Facepalm-HD"
+    }
+  },
+  {
+    "id": "spongebob-head-out",
+    "kind": "meme",
+    "title": "SpongeBob: Ight imma head out",
+    "media": "spongebob-head-out.jpg",
+    "gesture": "crossed_arms",
+    "phrases": [
+      "i'mma head out",
+      "i am gonna head out"
+    ],
+    "sound": "record-scratch",
+    "layout": "side",
+    "durationMs": 3500,
+    "captions": [
+      "FOR THAT REASON, I'M OUT.",
+      "THIS MEETING IS AN EMAIL. BYE.",
+      "THEY SAID 'QUICK BRAINSTORM'",
+      "5 PM. KIND REGARDS."
+    ],
+    "credit": {
+      "author": "Nickelodeon (Paramount).",
+      "license": "copyrighted",
+      "sourceUrl": "https://imgflip.com/memetemplate/197084870/Aight-ima-head-out"
+    }
+  },
+  {
+    "id": "confused-travolta",
+    "kind": "meme",
+    "title": "Confused Travolta",
+    "media": "confused-travolta.jpg",
+    "gesture": "shrug",
+    "phrases": [
+      "where is the revenue"
+    ],
+    "sound": "crickets",
+    "layout": "side",
+    "durationMs": 4000,
+    "captions": [
+      "WHERE IS THE REVENUE?",
+      "WHO OWNS THIS ACTION ITEM?",
+      "LOOKING FOR PRODUCT MARKET FIT",
+      "IT DEPENDS. FINAL ANSWER."
+    ],
+    "credit": {
+      "author": "Miramax (Pulp Fiction, 1994).",
+      "license": "copyrighted",
+      "sourceUrl": "https://imgflip.com/memetemplate/63422647/Confused-John-Travolta"
+    }
+  },
+  {
+    "id": "math-lady",
+    "kind": "meme",
+    "title": "Confused Math Lady",
+    "media": "math-lady.jpg",
+    "gesture": "chin_stroke",
+    "phrases": [
+      "quick maths",
+      "let me do the math"
+    ],
+    "sound": "typewriter",
+    "layout": "face",
+    "durationMs": 3500,
+    "captions": [
+      "CALCULATING WACC IN MY HEAD",
+      "PIANO TUNERS IN MUNICH: GO",
+      "MARKET SIZE OF DOG YOGA",
+      "GRADE I NEED TO STILL PASS"
+    ],
+    "credit": {
+      "author": "TV Globo (telenovela \"Senhora do Destino\"); actress Renata Sorrah.",
+      "license": "copyrighted",
+      "sourceUrl": "https://imgflip.com/memetemplate/80996545/Math-ladyConfused-lady"
+    }
+  },
+  {
+    "id": "merkel-rhombus",
+    "kind": "meme",
+    "title": "Merkel Raute",
+    "media": "merkel-rhombus.jpg",
+    "gesture": "rhombus",
+    "phrases": [
+      "stay calm everyone"
+    ],
+    "sound": null,
+    "layout": "side",
+    "durationMs": 4000,
+    "captions": [
+      "BOARD MEETING POSTURE",
+      "MAXIMUM STAKEHOLDER CALM",
+      "WHEN THE CFO ASKS FOR A DATE",
+      "WHEN Q4 IS ON FIRE AND YOU CHAIR IT"
+    ],
+    "credit": {
+      "author": "Armin Linnartz, CC BY-SA 3.0 DE, via Wikimedia Commons (resized)",
+      "license": "CC BY-SA 3.0 DE",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Angela_Merkel_Juli_2010_-_3zu4.jpg"
+    }
+  },
+  {
+    "id": "money-printer",
+    "kind": "meme",
+    "title": "Money printer go BRRR",
+    "media": "money-printer.jpg",
+    "gesture": "money_rub",
+    "phrases": [
+      "money printer",
+      "we just raised"
+    ],
+    "sound": "money-counter",
+    "layout": "side",
+    "durationMs": 3500,
+    "captions": [
+      "SEED ROUND GOES BRRR",
+      "BILLABLE HOURS GO BRRR",
+      "THE CENTRAL BANK HAS ENTERED",
+      "BONUS SEASON"
+    ],
+    "credit": {
+      "author": "Anonymous Wojak drawing; author unknown.",
+      "license": "copyrighted",
+      "sourceUrl": "https://imgflip.com/memetemplate/326469089/Money-Printer"
+    }
+  },
+  {
+    "id": "homer-bushes",
+    "kind": "meme",
+    "title": "Homer backs into the bushes",
+    "media": "homer-bushes.jpg",
+    "gesture": "left_frame",
+    "phrases": [
+      "i was never here"
+    ],
+    "sound": "crickets",
+    "layout": "full",
+    "durationMs": 4000,
+    "captions": [
+      "WHO CAN TAKE THE MINUTES?",
+      "SOMEONE SAID 'VOLUNTEER'",
+      "GROUP PROJECT, DAY 2",
+      "AFTER SENDING THE WRONG FILE"
+    ],
+    "credit": {
+      "author": "20th Television (Disney), The Simpsons.",
+      "license": "copyrighted",
+      "sourceUrl": "https://imgflip.com/memetemplate/16721465/Homer-Simpson-in-Bush---Large"
+    }
+  },
+  {
+    "id": "always-has-been",
+    "kind": "meme",
+    "title": "Always Has Been",
+    "media": "always-has-been.png",
+    "gesture": "finger_guns",
+    "phrases": [
+      "always has been"
+    ],
+    "sound": "boom-impact",
+    "layout": "lower",
+    "durationMs": 3500,
+    "captions": [
+      "IT'S ALL EXCEL? ALWAYS WAS.",
+      "AI STARTUP? ALWAYS A WRAPPER.",
+      "STRATEGY IS SLIDES? ALWAYS WAS.",
+      "FINANCE IS GUESSING? ALWAYS WAS."
+    ],
+    "credit": {
+      "author": "Template by anonymous 4chan user (2018); 3D astronaut art author unknown.",
+      "license": "copyrighted",
+      "sourceUrl": "https://imgflip.com/memetemplate/252600902/Always-Has-Been"
+    }
+  },
+  {
+    "id": "drake",
+    "kind": "meme",
+    "title": "Drake Hotline Bling",
+    "media": "drake.jpg",
+    "gesture": "stop_palm",
+    "phrases": [],
+    "sound": null,
+    "layout": "side",
+    "durationMs": 4000,
+    "captions": [
+      "READING THE CASE | ASKING THE AI",
+      "PROFIT | GROWTH AT ALL COSTS",
+      "A SALARY | 0.5% EQUITY",
+      "FIRING PEOPLE | RIGHTSIZING"
+    ],
+    "captionBoxes": [
+      {
+        "x": 0.5,
+        "y": 0.0,
+        "w": 0.5,
+        "h": 0.5
+      },
+      {
+        "x": 0.5,
+        "y": 0.5,
+        "w": 0.5,
+        "h": 0.5
+      }
+    ],
+    "credit": {
+      "author": "Music video \"Hotline Bling\" (Young Money / Cash Money / Republic).",
+      "license": "copyrighted",
+      "sourceUrl": "https://imgflip.com/memetemplate/181913649/Drake-Hotline-Bling"
+    }
+  },
+  {
+    "id": "leo-pointing",
+    "kind": "meme",
+    "title": "Leo pointing at the TV",
+    "media": "leo-pointing.png",
+    "gesture": "point_up",
+    "phrases": [
+      "he said the thing",
+      "she said the thing"
+    ],
+    "sound": "ding-correct",
+    "layout": "side",
+    "durationMs": 3000,
+    "captions": [
+      "HE SAID SYNERGY!",
+      "MY SLIDE MADE THE FINAL DECK",
+      "THAT'S OUR LOGO ON THEIR DECK",
+      "THAT WAS IN THE MOCK EXAM"
+    ],
+    "credit": {
+      "author": "Sony Pictures (Once Upon a Time in Hollywood, 2019).",
+      "license": "copyrighted",
+      "sourceUrl": "https://imgflip.com/memetemplate/357041047/Man-pointing-at-TV"
+    }
+  },
+  {
+    "id": "gatsby-toast",
+    "kind": "meme",
+    "title": "Leo Gatsby toast",
+    "media": "gatsby-toast.jpg",
+    "gesture": null,
+    "phrases": [
+      "cheers to that",
+      "cheers everyone",
+      "here is to us"
+    ],
+    "sound": "champagne-pop",
+    "layout": "side",
+    "durationMs": 4000,
+    "captions": [
+      "TO THE SIGNED TERM SHEET",
+      "CHEERS TO MAKING ANALYST",
+      "PASSED STATS ON TRY NUMBER 3",
+      "TO OUR FIRST PAYING CUSTOMER"
+    ],
+    "credit": {
+      "author": "Warner Bros. (The Great Gatsby, 2013). The imgflip page is mislabelled \"wolf of wall street\".",
+      "license": "copyrighted",
+      "sourceUrl": "https://imgflip.com/memetemplate/10933812/wolf-of-wall-street"
+    }
+  },
+  {
+    "id": "wolf-rookie-numbers",
+    "kind": "meme",
+    "title": "Wolf of Wall Street: rookie numbers",
+    "media": "wolf-rookie-numbers.jpg",
+    "gesture": "chest_thump",
+    "phrases": [
+      "rookie numbers",
+      "sell me this pen"
+    ],
+    "sound": "applause",
+    "layout": "side",
+    "durationMs": 3500,
+    "captions": [
+      "THOSE ARE ROOKIE NUMBERS",
+      "80 HOUR WEEK? ROOKIE NUMBERS.",
+      "3 COFFEES? ROOKIE NUMBERS.",
+      "12 MOCK CASES? CUTE."
+    ],
+    "credit": {
+      "author": "Red Granite / Paramount (The Wolf of Wall Street, 2013).",
+      "license": "copyrighted",
+      "sourceUrl": "https://imgflip.com/memetemplate/239035743/Those-Are-Rookie-Numbers"
+    }
+  },
+  {
+    "id": "take-my-money",
+    "kind": "meme",
+    "title": "Shut up and take my money",
+    "media": "take-my-money.jpg",
+    "gesture": "fist_pump",
+    "phrases": [
+      "take my money"
+    ],
+    "sound": "cash-register",
+    "layout": "side",
+    "durationMs": 3500,
+    "captions": [
+      "SHUT UP AND TAKE MY EQUITY",
+      "AI FOR AI AGENTS? SOLD.",
+      "A 49 EURO NOTION TEMPLATE? YES",
+      "PRE-SEED AT WHAT VALUATION? YES"
+    ],
+    "credit": {
+      "author": "20th Television Animation (Disney), Futurama.",
+      "license": "copyrighted",
+      "sourceUrl": "https://imgflip.com/memetemplate/6310106/Shut-up-and-take-my-money"
+    }
+  },
+  {
+    "id": "epic-handshake",
+    "kind": "meme",
+    "title": "Epic Handshake",
+    "media": "epic-handshake.jpg",
+    "gesture": "prayer",
+    "phrases": [
+      "we have a deal",
+      "win win situation"
+    ],
+    "sound": "applause",
+    "layout": "lower",
+    "durationMs": 3500,
+    "captions": [
+      "SALES + PRODUCT: BLAME MARKETING",
+      "CONSULTANT + CLIENT: BLAME THE MARKET",
+      "BWL + LAW: LOVE NETWORKING",
+      "DEAL SIGNED. NOBODY READ IT."
+    ],
+    "credit": {
+      "author": "Fan painting, signature visible bottom right, artist not verified; modelled on Predator (1987, 20th Century).",
+      "license": "copyrighted",
+      "sourceUrl": "https://imgflip.com/memetemplate/135256802/Epic-Handshake"
+    }
+  },
+  {
+    "id": "same-picture",
+    "kind": "meme",
+    "title": "The Office: same picture",
+    "media": "same-picture.jpg",
+    "gesture": "victory",
+    "phrases": [
+      "same picture",
+      "corporate needs you to find the difference"
+    ],
+    "sound": null,
+    "layout": "side",
+    "durationMs": 4500,
+    "captions": [
+      "STRATEGY | GUESSING",
+      "MCKINSEY DECK | BCG DECK",
+      "AI STARTUP | AI WRAPPER",
+      "INTERN | FOUNDING TEAM"
+    ],
+    "captionBoxes": [
+      {
+        "x": 0.1027,
+        "y": 0.0974,
+        "w": 0.3375,
+        "h": 0.2247
+      },
+      {
+        "x": 0.5576,
+        "y": 0.1498,
+        "w": 0.3815,
+        "h": 0.2472
+      }
+    ],
+    "credit": {
+      "author": "NBCUniversal (The Office US).",
+      "license": "copyrighted",
+      "sourceUrl": "https://imgflip.com/memetemplate/180190441/Theyre-The-Same-Picture"
+    }
+  },
+  {
+    "id": "lumbergh",
+    "kind": "meme",
+    "title": "Office Space: That would be great",
+    "media": "lumbergh.jpg",
+    "gesture": "hands_behind_head",
+    "phrases": [
+      "that would be great"
+    ],
+    "sound": "hold-music",
+    "layout": "side",
+    "durationMs": 3500,
+    "captions": [
+      "IF YOU COULD REDO THE DECK",
+      "SATURDAY WOULD BE GREAT",
+      "JUST CIRCLE BACK ON THAT",
+      "BY EOD WOULD BE GREAT"
+    ],
+    "credit": {
+      "author": "20th Century Studios (Disney), Office Space (1999).",
+      "license": "copyrighted",
+      "sourceUrl": "https://imgflip.com/memetemplate/107866123/Office-Space-Bill-Lumbergh"
+    }
+  },
+  {
+    "id": "michael-scott-no",
+    "kind": "meme",
+    "title": "Michael Scott: No God please no",
+    "media": "michael-scott-no.png",
+    "gesture": "cover_mouth",
+    "phrases": [
+      "no god please no"
+    ],
+    "sound": "boom-impact",
+    "layout": "face",
+    "durationMs": 3000,
+    "captions": [
+      "NOT ANOTHER ALIGNMENT CALL",
+      "GROUP WORK. RANDOM TEAMS.",
+      "CAMERAS ON, EVERYONE",
+      "THE CLIENT HAS SOME FEEDBACK"
+    ],
+    "credit": {
+      "author": "NBCUniversal (The Office US).",
+      "license": "copyrighted",
+      "sourceUrl": "https://imgflip.com/memetemplate/189536193/Michael-Scott-No"
+    }
+  },
+  {
+    "id": "monkey-puppet",
+    "kind": "meme",
+    "title": "Monkey Puppet side-eye",
+    "media": "monkey-puppet.jpg",
+    "gesture": "side_eye",
+    "phrases": [
+      "this is awkward"
+    ],
+    "sound": "crickets",
+    "layout": "side",
+    "durationMs": 3500,
+    "captions": [
+      "WHEN THE NUMBERS DON'T TIE OUT",
+      "WHO BROKE THE MODEL?",
+      "ME, WHO SKIPPED THE PRE-READ",
+      "WHEN THEY ASK WHO DID SLIDE 7"
+    ],
+    "credit": {
+      "author": "Japanese puppet show \"Ookiku naru Ko\" (reportedly NHK).",
+      "license": "copyrighted",
+      "sourceUrl": "https://imgflip.com/memetemplate/148909805/Monkey-Puppet"
+    }
+  },
+  {
+    "id": "absolute-cinema",
+    "kind": "meme",
+    "title": "Absolute Cinema",
+    "media": "absolute-cinema.png",
+    "gesture": "hands_up",
+    "phrases": [
+      "absolute cinema"
+    ],
+    "sound": "applause",
+    "layout": "side",
+    "durationMs": 3500,
+    "captions": [
+      "PIVOT TABLE WORKED FIRST TRY",
+      "THAT WATERFALL CHART",
+      "ZERO COMMENTS FROM THE PARTNER",
+      "THE DECK ALIGNS. ALL OF IT."
+    ],
+    "credit": {
+      "author": "Portrait of Martin Scorsese, reportedly from a New York Times interview (Jan 2020); photographer not verified.",
+      "license": "copyrighted",
+      "sourceUrl": "https://imgflip.com/memetemplate/505705955/Absolute-Cinema"
+    }
+  },
+  {
+    "id": "money-rain",
+    "kind": "effect",
+    "title": "Money rain",
+    "effect": "money-rain",
+    "gesture": "money_rub",
+    "phrases": [
+      "make it rain",
+      "cha ching"
+    ],
+    "sound": "coins-drop",
+    "layout": "full",
+    "durationMs": 5000
+  },
+  {
+    "id": "im-out",
+    "kind": "effect",
+    "title": "I'm out",
+    "effect": "im-out",
+    "gesture": "crossed_arms",
+    "phrases": [
+      "for that reason i'm out",
+      "i'm out"
+    ],
+    "sound": "buzzer-wrong",
+    "layout": "full",
+    "durationMs": 3000
+  },
+  {
+    "id": "meeting-cost",
+    "kind": "effect",
+    "title": "What this meeting costs",
+    "effect": "meeting-cost",
+    "gesture": "time_out",
+    "phrases": [
+      "what does this meeting cost",
+      "how much does this meeting cost",
+      "what is this meeting costing us",
+      "this could have been an email"
+    ],
+    "sound": "cash-register",
+    "layout": "full",
+    "durationMs": 8000
+  },
+  {
+    "id": "breaking-news",
+    "kind": "effect",
+    "title": "Breaking news",
+    "effect": "breaking-news",
+    "gesture": null,
+    "phrases": [
+      "breaking news"
+    ],
+    "sound": "news-sting",
+    "layout": "full",
+    "durationMs": 9000
+  },
+  {
+    "id": "air-chart",
+    "kind": "effect",
+    "title": "Air chart",
+    "effect": "air-chart",
+    "gesture": null,
+    "phrases": [
+      "let me draw you a chart",
+      "let me show you the numbers",
+      "let me draw this for you",
+      "hockey stick growth"
+    ],
+    "sound": null,
+    "layout": "full",
+    "durationMs": 8000
+  },
+  {
+    "id": "bcg-matrix",
+    "kind": "effect",
+    "title": "BCG matrix",
+    "effect": "bcg-matrix",
+    "gesture": null,
+    "phrases": [
+      "bcg matrix",
+      "growth share matrix",
+      "portfolio matrix"
+    ],
+    "sound": null,
+    "layout": "full",
+    "durationMs": 10000
+  }
+]
