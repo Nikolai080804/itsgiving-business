@@ -1,0 +1,213 @@
+/* ===========================================================================
+   Design Library, Grundstil und Bausteine (Stand 27.11.2026)
+   Braucht tokens.css davor. Werte nur über Tokens, keine Hex-Werte hier.
+   Klassen mit Präfix os-, damit sie in jedem Projekt ohne Kollision laufen.
+   Hover-Muster: an in --os-dauer-an, aus in --os-dauer-aus.
+   =========================================================================== */
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--os-grund);
+  color: var(--os-tinte);
+  font-family: var(--font-os);
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  font-feature-settings: "ss03";
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4 { font-weight: 600; margin: 0; font-feature-settings: "ss03", "calt"; text-wrap: balance; }
+p { margin: 0; }
+a { color: var(--os-akzent); text-decoration: none; transition: color var(--os-dauer-aus) var(--ease-standard); }
+a:hover { color: var(--os-akzent-tief); transition-duration: var(--os-dauer-an); }
+button, input, select, textarea { font: inherit; letter-spacing: inherit; color: inherit; }
+:focus-visible { outline: none; box-shadow: var(--os-fokus-ring); }
+.os-zahl { font-variant-numeric: tabular-nums; }
+
+/* ---- Rahmen der Seite ---- */
+.os-wrap {
+  width: 100%;
+  max-width: calc(var(--os-inhalt) + 2 * var(--os-rand));
+  margin: 0 auto;
+  padding-left: max(var(--os-rand), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--os-rand), env(safe-area-inset-right, 0px));
+}
+.os-abschnitt { padding-block: var(--os-30); border-top: 1px solid var(--os-linie); }
+@media (max-width: 760px) { .os-abschnitt { padding-block: var(--os-20); } }
+
+/* ---- Schriftstufen ---- */
+.os-anzeige { font-size: clamp(40px, 6vw, 64px); line-height: 1; letter-spacing: -0.02em; font-weight: 600; }
+.os-titel-gross { font-size: clamp(36px, 5vw, 56px); line-height: 1.07; letter-spacing: -0.015em; font-weight: 600; }
+.os-titel { font-size: clamp(30px, 4vw, 40px); line-height: 1.1; letter-spacing: -0.01em; font-weight: 600; }
+.os-titel-klein { font-size: 32px; line-height: 1.19; letter-spacing: -0.01em; font-weight: 600; }
+.os-zwischentitel { font-size: 20px; line-height: 1.3; letter-spacing: -0.01em; font-weight: 600; }
+.os-text-gross { font-size: 16px; line-height: 1.45; }
+.os-text-klein { font-size: 14px; line-height: 1.43; letter-spacing: -0.005em; }
+.os-notiz { font-size: 13px; line-height: 1.38; letter-spacing: 0; color: var(--os-tinte-3); }
+/* Titel in zwei Tönen: zweiter Satz in Tinte 3, höchstens einer je Abschnitt */
+.os-zweiton > span { color: var(--os-tinte-3); }
+.os-buehne .os-zweiton > span { color: var(--os-buehne-tinte-2); }
+.os-buehne .os-einleitung, .os-buehne p { color: var(--os-tinte-2); } /* Tinte 3 hätte auf Himmel nur 4 : 1 */
+.os-einleitung { font-size: 16px; color: var(--os-tinte-3); max-width: 60ch; }
+
+/* ---- Knöpfe ---- */
+.os-knopf {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 36px; padding: 0 12px; border-radius: var(--os-radius-knopf);
+  border: 1px solid var(--os-marke); background: var(--os-marke); color: var(--os-auf-marke);
+  font-size: 15px; font-weight: 500; cursor: pointer; white-space: nowrap; text-decoration: none;
+  transition: background var(--os-dauer-aus) var(--ease-standard), border-color var(--os-dauer-aus) var(--ease-standard), color var(--os-dauer-aus) var(--ease-standard);
+}
+.os-knopf:hover { background: var(--os-marke-zeiger); border-color: var(--os-marke-zeiger); color: var(--os-auf-marke); transition-duration: var(--os-dauer-an); }
+.os-knopf--gross { height: 40px; }
+.os-knopf--zweit { background: var(--os-flaeche); color: var(--os-tinte); border-color: var(--os-linie-fest); }
+.os-knopf--zweit:hover { background: var(--os-flaeche-2); border-color: var(--os-linie-stark); color: var(--os-tinte); }
+.os-knopf--still { background: transparent; border-color: transparent; color: var(--os-tinte-2); }
+.os-knopf--still:hover { background: var(--os-flaeche-3); border-color: transparent; color: var(--os-tinte); }
+.os-knopf--loeschen { background: var(--os-fehler); border-color: var(--os-fehler); color: var(--os-auf-fehler); }
+.os-senden { width: 28px; height: 28px; border-radius: var(--os-radius-marke); border: 0; background: var(--os-akzent); color: var(--os-auf-akzent); display: inline-grid; place-items: center; cursor: pointer; }
+
+/* ---- Feld ---- */
+.os-feld {
+  height: 40px; width: 100%; padding: 0 12px; border-radius: var(--os-radius-knopf);
+  border: 1px solid var(--os-linie-fest); background: var(--os-flaeche); color: var(--os-tinte);
+  transition: border-color var(--os-dauer-aus) var(--ease-standard), box-shadow var(--os-dauer-aus) var(--ease-standard);
+}
+.os-feld::placeholder { color: var(--os-tinte-4); }
+.os-feld:hover { border-color: var(--os-linie-stark); transition-duration: var(--os-dauer-an); }
+.os-feld:focus { outline: none; border-color: var(--os-akzent); box-shadow: var(--os-fokus-ring); }
+.os-feld[aria-invalid="true"] { border-color: var(--os-fehler); }
+.os-feld-fehler { font-size: 13px; color: var(--os-fehler); margin-top: 6px; }
+@media (max-width: 760px) { .os-feld { font-size: 16px; } } /* iOS zoomt sonst */
+
+/* ---- Marke (Eyebrow), Badge, Tastenkürzel ---- */
+.os-marke { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--os-radius-marke); border: 1px solid var(--os-linie); font-size: 12px; line-height: 1.33; color: var(--os-tinte-2); background: var(--os-flaeche); }
+.os-marke--blau { background: var(--os-wahl-flaeche); border-color: var(--os-wahl-flaeche); color: var(--os-wahl-tinte); }
+.os-badge-neu { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: var(--os-radius-marke); background: var(--os-akzent); color: var(--os-auf-akzent); font-size: 12px; }
+.os-kbd { font-family: var(--font-os-mono); font-size: 12px; font-weight: 500; background: var(--os-flaeche-2); border: 1px solid var(--os-linie); border-radius: var(--os-radius-marke); padding: 2px 6px; color: var(--os-tinte-2); }
+
+/* ---- Zustand (klein, immer mit Text) ---- */
+.os-zustand { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: var(--os-radius-marke); font-size: 12px; }
+.os-zustand--plus { color: var(--os-plus); background: var(--os-plus-flaeche); }
+.os-zustand--mittel { color: var(--os-mittel); background: var(--os-mittel-flaeche); }
+.os-zustand--fehler { color: var(--os-fehler); background: var(--os-fehler-flaeche); }
+.os-punkt { width: 6px; height: 6px; border-radius: 50%; background: var(--os-tinte-4); display: inline-block; }
+
+/* ---- Filter-Chip ---- */
+.os-chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: var(--os-radius-marke); border: 1px solid var(--os-linie-fest); background: var(--os-flaeche); color: var(--os-tinte-2); font-size: 14px; cursor: pointer; transition: background var(--os-dauer-aus) var(--ease-standard), border-color var(--os-dauer-aus) var(--ease-standard); }
+.os-chip:hover { background: var(--os-flaeche-2); transition-duration: var(--os-dauer-an); }
+.os-chip[aria-pressed="true"] { background: var(--os-wahl-flaeche); border-color: var(--os-wahl-rand); color: var(--os-wahl-tinte); }
+.os-chip .os-anzahl { font-size: 12px; color: var(--os-tinte-4); }
+.os-chip[aria-pressed="true"] .os-anzahl { color: inherit; }
+
+/* ---- Zone Daten: Kategorie-Marke, Punkt, Anteilsleiste, Legende ----
+   data-kat="gruen|blau|bordeaux|bernstein|grau". Farbe nie ohne Text. */
+[data-kat="gruen"]     { --kat: var(--os-kat-gruen);     --kat-flaeche: var(--os-kat-gruen-flaeche);     --kat-fuellung: var(--os-kat-gruen); }
+[data-kat="blau"]      { --kat: var(--os-kat-blau);      --kat-flaeche: var(--os-kat-blau-flaeche);      --kat-fuellung: var(--os-kat-blau); }
+[data-kat="bordeaux"]  { --kat: var(--os-kat-bordeaux);  --kat-flaeche: var(--os-kat-bordeaux-flaeche);  --kat-fuellung: var(--os-kat-bordeaux); }
+[data-kat="bernstein"] { --kat: var(--os-kat-bernstein); --kat-flaeche: var(--os-kat-bernstein-flaeche); --kat-fuellung: var(--os-kat-bernstein); }
+[data-kat="grau"]      { --kat: var(--os-kat-grau);      --kat-flaeche: var(--os-kat-grau-flaeche);      --kat-fuellung: var(--os-kat-grau-fuellung); }
+.os-kat { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border-radius: var(--os-radius-marke); font-size: 12px; color: var(--kat); background: var(--kat-flaeche); white-space: nowrap; }
+.os-kat::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--kat-fuellung); }
+.os-chip[data-kat]::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--kat-fuellung); }
+.os-anteil { display: flex; gap: 2px; height: 8px; border-radius: 4px; overflow: hidden; }
+.os-anteil > * { display: block; background: var(--kat-fuellung, var(--os-stufe-1)); }
+.os-legende { list-style: none; margin: 0; padding: 0; display: grid; }
+.os-legende li { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--os-linie); font-size: 13px; color: var(--os-tinte-2); }
+.os-legende li:first-child { border-top: 0; }
+.os-legende li::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--kat-fuellung, var(--os-stufe-1)); }
+.os-legende .os-zahl { color: var(--os-tinte-3); }
+
+/* ---- Karte ---- */
+.os-karte { background: var(--os-flaeche); border: 1px solid var(--os-linie); border-radius: var(--os-radius-karte); padding: var(--os-5); }
+.os-karte--hervor { border-color: var(--os-wahl-rand); }
+
+/* ---- Liste und Tabelle ---- */
+.os-zeile { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 12px; border-bottom: 1px solid var(--os-linie); transition: background var(--os-dauer-aus) var(--ease-standard); }
+.os-zeile:hover { background: var(--os-flaeche-2); transition-duration: var(--os-dauer-an); }
+.os-zeile[aria-selected="true"] { background: var(--os-wahl-flaeche); }
+.os-logo { width: 32px; height: 32px; flex: none; border-radius: var(--os-radius-marke); background: var(--os-logo-grund); border: 1px solid var(--os-logo-linie); object-fit: contain; }
+.os-zeile-name { font-weight: 600; font-size: 15px; }
+.os-zeile-sub { font-size: 14px; color: var(--os-tinte-3); }
+.os-zeile-meta { margin-left: auto; font-size: 13px; color: var(--os-tinte-3); }
+.os-tabelle-rahmen { overflow-x: auto; }
+.os-tabelle { width: 100%; border-collapse: collapse; font-size: 14px; }
+.os-tabelle th { text-align: left; font-weight: 500; font-size: 13px; color: var(--os-tinte-3); padding: 10px 12px; border-bottom: 1px solid var(--os-linie); white-space: nowrap; }
+.os-tabelle td { padding: 12px; border-bottom: 1px solid var(--os-linie); vertical-align: middle; }
+.os-tabelle tbody tr { transition: background var(--os-dauer-aus) var(--ease-standard); }
+.os-tabelle tbody tr:hover { background: var(--os-flaeche-2); transition-duration: var(--os-dauer-an); }
+
+/* ---- Reiter ---- */
+.os-reiter { display: flex; gap: 24px; border-bottom: 1px solid var(--os-linie); position: relative; }
+.os-reiter button { background: none; border: 0; padding: 10px 0; color: var(--os-tinte-3); font-size: 15px; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color var(--os-dauer) var(--ease-standard), border-color var(--os-dauer) var(--ease-wechsel); }
+.os-reiter button[aria-selected="true"] { color: var(--os-tinte); border-bottom-color: var(--os-marke); }
+
+/* ---- Schalter ---- */
+.os-schalter { appearance: none; width: 32px; height: 18px; border-radius: var(--os-radius-rund); background: var(--os-linie-fest); position: relative; cursor: pointer; margin: 0; transition: background var(--os-dauer) var(--ease-wechsel); }
+.os-schalter::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--os-knauf); box-shadow: var(--os-schatten-1); transition: transform var(--os-dauer) var(--ease-wechsel); }
+.os-schalter:checked { background: var(--os-akzent); }
+.os-schalter:checked::after { transform: translateX(14px); }
+
+/* ---- Kennzahl ---- */
+.os-kennzahl { display: grid; gap: 2px; padding-left: 16px; border-left: 1px solid var(--os-linie); }
+.os-kennzahl strong { font-size: 32px; line-height: 1.19; letter-spacing: -0.01em; font-weight: 600; font-variant-numeric: tabular-nums; }
+.os-kennzahl span { font-size: 13px; color: var(--os-tinte-3); }
+
+/* ---- Raster aus Haarlinien mit Kreuzen (das Erkennungszeichen) ---- */
+.os-raster { display: grid; grid-template-columns: repeat(var(--spalten, 4), minmax(0, 1fr)); border-top: 1px solid var(--os-linie); border-left: 1px solid var(--os-linie); }
+.os-raster > * { position: relative; padding: var(--os-6); border-right: 1px solid var(--os-linie); border-bottom: 1px solid var(--os-linie); min-width: 0; }
+.os-raster > *::after { content: ""; position: absolute; right: -5px; bottom: -5px; width: 9px; height: 9px; background:
+  linear-gradient(var(--os-linie-stark), var(--os-linie-stark)) center / 9px 1px no-repeat,
+  linear-gradient(var(--os-linie-stark), var(--os-linie-stark)) center / 1px 9px no-repeat; z-index: 1; }
+@media (max-width: 760px) { .os-raster { --spalten: 2; } }
+.os-streifen { background-image: repeating-linear-gradient(90deg, var(--os-linie) 0 1px, transparent 1px 8px); opacity: 0.5; }
+
+/* ---- Zone Bühne: Himmel ----
+   Höchstens eine Himmelsfläche je Seite. Kopf der Startseite, Einstieg,
+   Anmeldung. Kein Fließtext auf dem oberen, dunkleren Drittel. */
+.os-buehne { position: relative; overflow: hidden; isolation: isolate;
+  background: linear-gradient(180deg, var(--os-himmel) 0%, var(--os-himmel-2) 38%, var(--os-morgen) 72%, var(--os-grund) 100%); }
+.os-buehne--flach { background: linear-gradient(180deg, var(--os-himmel-2) 0%, var(--os-morgen) 60%, var(--os-grund) 100%); }
+.os-wolken { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.os-wolken i { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, var(--os-wolke), var(--os-wolke-rand)); }
+.os-buehne .os-marke { background: var(--os-buehne-marke); border-color: var(--os-buehne-marke-rand); }
+
+/* ---- Zone Bühne: Nacht und Tiefblau ---- */
+.os-band-nacht { background: var(--os-nacht); color: var(--os-auf-nacht); }
+.os-band-nacht .os-zweiton > span, .os-band-nacht .os-einleitung { color: var(--os-auf-nacht-2); }
+.os-band-tiefblau { background: var(--os-tiefblau); color: var(--os-auf-tiefblau); border: 1px solid var(--os-tiefblau-rand); border-radius: var(--os-radius-karte); padding: 18px 20px; display: flex; align-items: center; gap: 16px; position: relative; overflow: hidden; }
+.os-band-tiefblau p { color: var(--os-auf-tiefblau-2); font-size: 13px; }
+
+/* ---- Leerzustand mit Horizont ---- */
+.os-leer { display: grid; justify-items: center; text-align: center; gap: 6px; padding: var(--os-12) var(--os-4); }
+.os-leer svg { width: 220px; height: auto; margin-bottom: 12px; }
+.os-leer h3 { font-size: 15px; }
+.os-leer p { font-size: 14px; color: var(--os-tinte-3); }
+
+/* ---- Tooltip, Meldung, Fenster, Skelett ---- */
+.os-tooltip { background: var(--os-nacht); color: var(--os-auf-nacht); font-size: 13px; border-radius: var(--os-radius-marke); padding: 6px 8px; }
+.os-toast { display: inline-flex; align-items: center; gap: 10px; background: var(--os-flaeche); border: 1px solid var(--os-linie); border-radius: var(--os-radius-karte); box-shadow: var(--os-schatten-2); padding: 10px 12px; font-size: 14px; }
+.os-fenster { background: var(--os-flaeche); border-radius: var(--os-radius-fenster); box-shadow: var(--os-schatten-3); padding: var(--os-6); }
+.os-menue { background: var(--os-flaeche); border-radius: var(--os-radius-karte); box-shadow: var(--os-schatten-2); padding: 6px; }
+.os-skelett { background: var(--os-flaeche-3); border-radius: var(--os-radius-marke); }
+
+/* ---- Kopfleiste und Fußzeile ---- */
+.os-kopf { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 30; height: var(--os-kopf-hoehe); background: var(--os-kopf); border-bottom: 1px solid transparent; transition: border-color var(--os-dauer-aus) var(--ease-standard); }
+.os-kopf[data-gescrollt="true"] { border-bottom-color: var(--os-linie); }
+.os-kopf-innen { height: 100%; display: flex; align-items: center; gap: 24px; }
+.os-wortmarke { display: inline-flex; align-items: center; gap: 8px; color: var(--os-zeichen); font-weight: 600; font-size: 16px; letter-spacing: -0.015em; text-transform: lowercase; }
+.os-fuss { background: var(--os-nacht); color: var(--os-auf-nacht); padding-block: var(--os-16); font-size: 14px; }
+.os-fuss h4 { font-size: 14px; font-weight: 500; color: var(--os-auf-nacht-2); margin-bottom: 12px; }
+
+/* ---- Bewegung: einmalige Einblendung ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .os-einblenden { animation: os-ein var(--os-dauer-lang) var(--ease-aus) both; }
+  @keyframes os-ein { from { opacity: 0; transform: translateY(16px); filter: blur(6px); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 150ms !important; }
+}

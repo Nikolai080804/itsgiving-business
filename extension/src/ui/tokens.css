@@ -1,0 +1,201 @@
+/* ===========================================================================
+   Design Library, Tokens (Stand 27.11.2026)
+   Grundlage: Startup Atlas (DESIGN.md vom 23.11.) plus Farbe nach Zone (27.11.).
+   Die einzige Stelle für Farben, Schatten, Rundungen, Dauern und Kurven.
+   Präfix --os- wie in Startup Atlas und Programs, damit Bausteine ohne
+   Umbenennung zwischen Projekten wandern.
+
+   Hell ist Standard, Dunkel folgt dem System. Die Selektoren funktionieren
+   auch in claude.ai-Artefakten (data-theme="light|dark" auf <html>).
+   =========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* ---- Zone Bedienung: Grund, Flächen, Linien, Schrift ---- */
+  --os-grund: #ffffff;                 /* Weiß: Seitengrund */
+  --os-flaeche: #ffffff;               /* Karten, Menüs, Felder */
+  --os-flaeche-2: #f5f8fe;             /* Papier: Bänder, Seitenleiste, Zeiger auf Zeilen */
+  --os-flaeche-3: #ecf1fa;             /* Dunst: Reiter-Schiene, gedrückt, Skelett */
+  --os-linie: #dde6f6;                 /* Haarlinie: Rahmen, Trenner, Raster */
+  --os-linie-fest: #cdd8ea;            /* Rand: Felder, Zweitknöpfe */
+  --os-linie-stark: #b0bfd8;           /* Kante: Feld unter dem Zeiger, Rasterkreuze */
+  --os-tinte: #0d1636;                 /* Navy: Titel, Namen (17,7 : 1) */
+  --os-tinte-2: #3c4663;               /* wichtige Nebentexte (9,3 : 1) */
+  --os-tinte-3: #55658c;               /* Beschreibung, Meta, zweite Titelhälfte (5,4 : 1) */
+  --os-tinte-4: #858fa6;               /* Platzhalter, Zeitstempel ab 13 px, nie Fließtext */
+  --os-marke: #0d1636;                 /* Hauptknopf */
+  --os-auf-marke: #ffffff;
+  --os-marke-zeiger: #1b2750;
+  --os-akzent: #1f5eff;                /* Blau: Link, Fokus, aktiv, Senden, Schalter an */
+  --os-akzent-tief: #1746c4;           /* Link unter dem Zeiger, Schrift auf Eis */
+  --os-auf-akzent: #ffffff;
+  --os-wahl-flaeche: #eaf1ff;          /* Eis: gewählte Zeile, aktiver Chip */
+  --os-wahl-tinte: #1746c4;
+  --os-wahl-rand: #c5d8fb;             /* Flieder */
+  --os-zeichen: #18325a;               /* Wortmarke und Zeichen */
+  --os-kopf: rgb(255 255 255 / 0.95);  /* Kopfleiste, ohne backdrop-filter */
+  --os-knauf: #ffffff;                 /* Schalterknopf */
+  --os-fokus-ring: 0 0 0 4px rgb(31 94 255 / 0.18);
+  --os-schleier: rgb(7 13 31 / 0.4);
+
+  /* ---- Zustände (klein, immer mit Text) ---- */
+  --os-plus: #0f7a55;
+  --os-plus-flaeche: #e3f4ec;
+  --os-mittel: #8a5300;
+  --os-mittel-flaeche: #fdf0d5;
+  --os-fehler: #cf383e;
+  --os-fehler-flaeche: #fdecea;
+  --os-auf-fehler: #ffffff;
+
+  /* ---- Zone Daten: Bedeutungsfarben (höchstens vier je Ansicht plus Grau) ---- */
+  --os-kat-gruen: #0f7a55;
+  --os-kat-gruen-flaeche: #e3f4ec;
+  --os-kat-blau: #1746c4;
+  --os-kat-blau-flaeche: #eaf1ff;
+  --os-kat-bordeaux: #8c1d2f;
+  --os-kat-bordeaux-flaeche: #f9e9ec;
+  --os-kat-bernstein: #8a5300;
+  --os-kat-bernstein-flaeche: #fdf0d5;
+  --os-kat-grau: #55658c;              /* Text der Restgruppe „Weitere“ */
+  --os-kat-grau-fuellung: #cdd8ea;     /* Balken und Punkte der Restgruppe */
+  --os-kat-grau-flaeche: #ecf1fa;
+  /* Ein Blau in Stufen, wenn Anteile nichts Kategoriales bedeuten */
+  --os-stufe-1: #1f5eff;
+  --os-stufe-2: #5f8bff;
+  --os-stufe-3: #93b1ff;
+  --os-stufe-4: #c2d3ff;
+
+  /* ---- Zone Bühne: Himmel, Nacht, Hellblau ---- */
+  --os-himmel: #9fc1ef;                /* oben im Himmelsverlauf */
+  --os-himmel-2: #c3d8f4;
+  --os-morgen: #e9f1fb;                /* unten, geht in Weiß über */
+  --os-wolke: rgb(255 255 255 / 0.95);
+  --os-wolke-rand: rgb(255 255 255 / 0);
+  --os-buehne-marke: rgb(255 255 255 / 0.7);       /* Grund der Marke auf Himmel */
+  --os-buehne-marke-rand: rgb(255 255 255 / 0.8);
+  --os-buehne-tinte-2: #3f5684;        /* zweite Titelhälfte auf Himmel, nur ab 24 px (5,0 : 1 auf Himmel 2, 3,9 : 1 ganz oben) */
+  --os-hellblau: #8db9ff;              /* nur auf Nacht, Tiefblau und in Grafiken */
+  --os-lichtbogen: #1f5eff;            /* kräftiges Ende des Lichtbogens auf Nacht, in beiden Themen gleich */
+  --os-nacht: #070d1f;                 /* dunkles Band, Fußzeile, Tooltip */
+  --os-nacht-2: #0e1730;               /* Karten auf Nacht */
+  --os-nacht-linie: rgb(141 185 255 / 0.10);
+  --os-auf-nacht: #eef2fa;
+  --os-auf-nacht-2: #8d97b0;
+  --os-tiefblau: #0b1f57;              /* Band für Neues, höchstens eins je Seite */
+  --os-auf-tiefblau: #eef3ff;
+  --os-auf-tiefblau-2: #b9c9f0;
+  --os-tiefblau-linie: rgb(141 185 255 / 0.16);
+  --os-tiefblau-rand: #0b1f57;
+
+  /* ---- Logos fremder Firmen liegen immer auf Weiß ---- */
+  --os-logo-grund: #ffffff;
+  --os-logo-linie: #dde6f6;
+
+  /* ---- Schatten: nur Navy, nie Schwarz ---- */
+  --os-schatten-1: 0 1px 2px rgb(13 22 54 / 0.06), 0 2px 4px -2px rgb(13 22 54 / 0.08); /* liegt */
+  --os-schatten-2: 0 0 0 1px rgb(13 22 54 / 0.06), 0 2px 6px rgb(13 22 54 / 0.06), 0 8px 24px -4px rgb(13 22 54 / 0.12); /* schwebt */
+  --os-schatten-3: 0 0 0 1px rgb(13 22 54 / 0.06), 0 12px 28px rgb(13 22 54 / 0.14), 0 40px 88px rgb(13 22 54 / 0.22); /* Fenster */
+  --os-schatten-bild: 0 12px 30px rgb(13 22 54 / 0.06), 0 2px 6px rgb(13 22 54 / 0.04); /* Produktbild */
+
+  /* ---- Rundungen ---- */
+  --os-radius-kasten: 4px;             /* nur Kontrollkästchen */
+  --os-radius-marke: 7px;              /* Badge, Chip, Tastenkürzel */
+  --os-radius-knopf: 10px;             /* Knopf, Feld, Menüpunkt, Reiter */
+  --os-radius-karte: 12px;             /* Karte, Menü, Band */
+  --os-radius-fenster: 16px;           /* Fenster, Produktbild, Schublade */
+  --os-radius-rund: 999px;             /* nur Avatar, Statuspunkt, Schalter */
+
+  /* ---- Abstände (Grundeinheit 4 px) ---- */
+  --os-1: 4px; --os-2: 8px; --os-3: 12px; --os-4: 16px; --os-5: 20px; --os-6: 24px;
+  --os-8: 32px; --os-10: 40px; --os-12: 48px; --os-16: 64px; --os-20: 80px; --os-30: 120px;
+  --os-inhalt: 1200px;
+  --os-kopf-hoehe: 64px;
+  --os-rand: 24px;                     /* Seitenrand, am Handy 16 px */
+
+  /* ---- Bewegung ---- */
+  --os-dauer-an: 50ms;                 /* Hover und Druck gehen an */
+  --os-dauer-aus: 300ms;               /* Hover geht aus, Farbwechsel */
+  --os-dauer-kurz: 150ms;              /* Tooltips, kleine Einblendungen */
+  --os-dauer: 300ms;                   /* Menü, Reiterlinie, Fenster */
+  --os-dauer-lang: 600ms;              /* Blöcke beim Scrollen */
+  --os-dauer-wort: 900ms;              /* Wort-für-Wort-Titel */
+  --os-dauer-zeichnen: 1200ms;         /* Linien und Bögen zeichnen sich */
+  --os-dauer-toast: 4000ms;
+  --os-dauer-verweilen: 400ms;         /* Tooltip erscheint nach so langem Verweilen */
+  --ease-aus: cubic-bezier(0.16, 1, 0.3, 1);         /* alles, was ankommt */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);       /* Farben, Ränder, Hover */
+  --ease-wechsel: cubic-bezier(0.65, 0, 0.35, 1);    /* Größenwechsel, Reiterlinie */
+  --ease-feder: cubic-bezier(0.34, 1.56, 0.64, 1);   /* nur Häkchen, Merken */
+
+  /* ---- Schrift ---- */
+  --font-os: var(--font-inter, "Inter"), ui-sans-serif, system-ui, sans-serif;
+  --font-os-zitat: var(--font-source-serif, "Source Serif 4"), Georgia, serif;
+  --font-os-mono: var(--font-jetbrains, "JetBrains Mono"), ui-monospace, Menlo, monospace;
+}
+
+@media (max-width: 760px) {
+  :root { --os-rand: 16px; }
+}
+
+/* ---- Dunkel: folgt dem System, ein explizites data-theme gewinnt ---- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --os-grund: #0a1838; --os-flaeche: #0f2048; --os-flaeche-2: #13254f; --os-flaeche-3: #172a57;
+    --os-linie: rgb(141 185 255 / 0.14); --os-linie-fest: rgb(141 185 255 / 0.22); --os-linie-stark: rgb(141 185 255 / 0.34);
+    --os-tinte: #eef2fa; --os-tinte-2: #b4bdd3; --os-tinte-3: #9aaad0; --os-tinte-4: #7484a8;
+    --os-marke: #eef2fa; --os-auf-marke: #0d1636; --os-marke-zeiger: #ffffff;
+    --os-akzent: #6f9dff; --os-akzent-tief: #8db9ff; --os-auf-akzent: #070d1f;
+    --os-wahl-flaeche: rgb(111 157 255 / 0.14); --os-wahl-tinte: #b3cbff; --os-wahl-rand: rgb(111 157 255 / 0.4);
+    --os-zeichen: #eef2fa; --os-kopf: rgb(10 24 56 / 0.95); --os-knauf: #eef2fa;
+    --os-fokus-ring: 0 0 0 4px rgb(111 157 255 / 0.3); --os-schleier: rgb(0 0 0 / 0.6);
+    --os-plus: #5fcf9c; --os-plus-flaeche: rgb(95 207 156 / 0.14);
+    --os-mittel: #f0c36a; --os-mittel-flaeche: rgb(240 195 106 / 0.14);
+    --os-fehler: #ff8a80; --os-fehler-flaeche: rgb(255 138 128 / 0.14); --os-auf-fehler: #070d1f;
+    --os-kat-gruen: #5fcf9c; --os-kat-gruen-flaeche: rgb(95 207 156 / 0.14);
+    --os-kat-blau: #8db9ff; --os-kat-blau-flaeche: rgb(111 157 255 / 0.16);
+    --os-kat-bordeaux: #e87d8c; --os-kat-bordeaux-flaeche: rgb(232 125 140 / 0.14);
+    --os-kat-bernstein: #f0c36a; --os-kat-bernstein-flaeche: rgb(240 195 106 / 0.14);
+    --os-kat-grau: #9aaad0; --os-kat-grau-fuellung: rgb(141 185 255 / 0.3); --os-kat-grau-flaeche: rgb(141 185 255 / 0.1);
+    --os-stufe-1: #8db9ff; --os-stufe-2: rgb(141 185 255 / 0.72); --os-stufe-3: rgb(141 185 255 / 0.5); --os-stufe-4: rgb(141 185 255 / 0.32);
+    --os-himmel: #0b1f57; --os-himmel-2: #0f2350; --os-morgen: #0a1838;
+    --os-wolke: rgb(141 185 255 / 0.05); --os-wolke-rand: rgb(141 185 255 / 0);
+    --os-buehne-tinte-2: #9aaad0;
+    --os-buehne-marke: rgb(141 185 255 / 0.08); --os-buehne-marke-rand: rgb(141 185 255 / 0.22);
+    --os-tiefblau-rand: rgb(111 157 255 / 0.4);
+    --os-schatten-1: 0 1px 2px rgb(0 0 0 / 0.4);
+    --os-schatten-2: 0 0 0 1px rgb(255 255 255 / 0.08), 0 8px 24px rgb(0 0 0 / 0.5);
+    --os-schatten-3: 0 0 0 1px rgb(255 255 255 / 0.1), 0 12px 28px rgb(0 0 0 / 0.5), 0 40px 88px rgb(0 0 0 / 0.7);
+    --os-schatten-bild: 0 0 0 1px rgb(255 255 255 / 0.08), 0 12px 30px rgb(0 0 0 / 0.4);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --os-grund: #0a1838; --os-flaeche: #0f2048; --os-flaeche-2: #13254f; --os-flaeche-3: #172a57;
+  --os-linie: rgb(141 185 255 / 0.14); --os-linie-fest: rgb(141 185 255 / 0.22); --os-linie-stark: rgb(141 185 255 / 0.34);
+  --os-tinte: #eef2fa; --os-tinte-2: #b4bdd3; --os-tinte-3: #9aaad0; --os-tinte-4: #7484a8;
+  --os-marke: #eef2fa; --os-auf-marke: #0d1636; --os-marke-zeiger: #ffffff;
+  --os-akzent: #6f9dff; --os-akzent-tief: #8db9ff; --os-auf-akzent: #070d1f;
+  --os-wahl-flaeche: rgb(111 157 255 / 0.14); --os-wahl-tinte: #b3cbff; --os-wahl-rand: rgb(111 157 255 / 0.4);
+  --os-zeichen: #eef2fa; --os-kopf: rgb(10 24 56 / 0.95); --os-knauf: #eef2fa;
+  --os-fokus-ring: 0 0 0 4px rgb(111 157 255 / 0.3); --os-schleier: rgb(0 0 0 / 0.6);
+  --os-plus: #5fcf9c; --os-plus-flaeche: rgb(95 207 156 / 0.14);
+  --os-mittel: #f0c36a; --os-mittel-flaeche: rgb(240 195 106 / 0.14);
+  --os-fehler: #ff8a80; --os-fehler-flaeche: rgb(255 138 128 / 0.14); --os-auf-fehler: #070d1f;
+  --os-kat-gruen: #5fcf9c; --os-kat-gruen-flaeche: rgb(95 207 156 / 0.14);
+  --os-kat-blau: #8db9ff; --os-kat-blau-flaeche: rgb(111 157 255 / 0.16);
+  --os-kat-bordeaux: #e87d8c; --os-kat-bordeaux-flaeche: rgb(232 125 140 / 0.14);
+  --os-kat-bernstein: #f0c36a; --os-kat-bernstein-flaeche: rgb(240 195 106 / 0.14);
+  --os-kat-grau: #9aaad0; --os-kat-grau-fuellung: rgb(141 185 255 / 0.3); --os-kat-grau-flaeche: rgb(141 185 255 / 0.1);
+  --os-stufe-1: #8db9ff; --os-stufe-2: rgb(141 185 255 / 0.72); --os-stufe-3: rgb(141 185 255 / 0.5); --os-stufe-4: rgb(141 185 255 / 0.32);
+  --os-himmel: #0b1f57; --os-himmel-2: #0f2350; --os-morgen: #0a1838;
+  --os-wolke: rgb(141 185 255 / 0.05); --os-wolke-rand: rgb(141 185 255 / 0);
+  --os-buehne-tinte-2: #9aaad0;
+  --os-buehne-marke: rgb(141 185 255 / 0.08); --os-buehne-marke-rand: rgb(141 185 255 / 0.22);
+  --os-tiefblau-rand: rgb(111 157 255 / 0.4);
+  --os-schatten-1: 0 1px 2px rgb(0 0 0 / 0.4);
+  --os-schatten-2: 0 0 0 1px rgb(255 255 255 / 0.08), 0 8px 24px rgb(0 0 0 / 0.5);
+  --os-schatten-3: 0 0 0 1px rgb(255 255 255 / 0.1), 0 12px 28px rgb(0 0 0 / 0.5), 0 40px 88px rgb(0 0 0 / 0.7);
+  --os-schatten-bild: 0 0 0 1px rgb(255 255 255 / 0.08), 0 12px 30px rgb(0 0 0 / 0.4);
+}

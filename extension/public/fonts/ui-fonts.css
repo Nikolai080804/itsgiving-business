@@ -1,0 +1,13 @@
+/* Bundled so that no request leaves the browser. Licences: OFL-Inter.txt, OFL-JetBrains-Mono.txt */
+@font-face {
+  font-family: "Inter";
+  src: url("inter-latin-opsz.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: block;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("jetbrains-mono-latin.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: block;
+}
