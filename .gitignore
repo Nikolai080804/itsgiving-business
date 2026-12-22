@@ -1,0 +1,15 @@
+# Local media and research. Never published: image rights and size.
+/local/
+
+venv/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+extension/node_modules/
+extension/dist/
+extension/dist-e2e/
+extension/test-results/
+extension/playwright-report/
+extension/*.zip

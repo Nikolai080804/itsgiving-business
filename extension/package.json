@@ -1,0 +1,33 @@
+{
+  "name": "its-giving-business",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Business memes for your video calls, triggered by gestures and speech.",
+  "license": "MIT",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:e2e": "node scripts/build.mjs --e2e",
+    "watch": "node scripts/build.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "pack:check": "node scripts/check-pack.mjs",
+    "e2e": "npm run build:e2e && playwright test",
+    "zip": "npm run build && node scripts/zip.mjs"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "1.5.0",
+    "idb": "8.0.4",
+    "preact": "10.29.8"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/chrome": "0.3.7",
+    "@types/node": "24.19.2",
+    "esbuild": "0.28.2",
+    "fake-indexeddb": "6.2.7",
+    "typescript": "6.0.3",
+    "vite": "8.4.5",
+    "vitest": "5.1.0"
+  }
+}
