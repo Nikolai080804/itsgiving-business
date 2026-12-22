@@ -59,12 +59,13 @@ describe('meeting services', () => {
 });
 
 describe('speech and sound notes', () => {
-  const on = { enabled: true, voice: true, voiceEngine: 'device' as const };
+  const on = { enabled: true, voice: true };
 
   it('offers the download only when a pack is missing', () => {
     expect(speechNote(on, { state: 'needs-language-pack' })).toMatchObject({ action: 'download' });
     expect(speechNote(on, { state: 'listening', where: 'device' })?.text).toBe('Listening on this computer.');
     expect(speechNote(on, { state: 'listening', where: 'cloud' })?.text).toBe('Listening through Google.');
+    expect(speechNote(on, { state: 'needs-language-pack' }, true)?.text).toMatch(/Click into the call once/);
     expect(speechNote({ ...on, voice: false }, { state: 'needs-language-pack' })).toBeNull();
   });
 

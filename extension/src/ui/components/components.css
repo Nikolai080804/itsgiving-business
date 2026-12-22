@@ -1,0 +1,73 @@
+/* Pieces the design library does not have. Values only from tokens.css. */
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.icon { flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+button:disabled, input:disabled { opacity: 0.45; cursor: default; }
+ul { margin: 0; padding: 0; list-style: none; }
+
+.link { background: none; border: 0; padding: 0; color: var(--os-akzent); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; border-radius: var(--os-1); transition: color var(--os-dauer-aus) var(--ease-standard); }
+.link:hover { color: var(--os-akzent-tief); transition-duration: var(--os-dauer-an); }
+
+.icon-button { flex: none; width: 36px; height: 36px; display: inline-grid; place-items: center; border: 0; border-radius: var(--os-radius-knopf); background: transparent; color: var(--os-tinte-2); cursor: pointer; transition: background var(--os-dauer-aus) var(--ease-standard); }
+.icon-button:hover:not(:disabled) { background: var(--os-flaeche-3); color: var(--os-tinte); transition-duration: var(--os-dauer-an); }
+
+.os-schalter { flex: none; }
+.switch-row-main { display: flex; align-items: center; justify-content: space-between; gap: var(--os-3); cursor: pointer; }
+.switch-row-title { display: block; }
+
+/* A label to the left, the value to the right, so numbers do not push the track around. */
+.slider { display: grid; grid-template-columns: auto minmax(0, 1fr) 48px; align-items: center; gap: var(--os-3); }
+.slider > .unseen + input { grid-column: 1 / 3; }
+.slider output { text-align: right; }
+.slider input[type='range'] { appearance: none; width: 100%; height: 18px; margin: 0; background: none; cursor: pointer; border-radius: var(--os-radius-knopf); }
+.slider input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--os-akzent) var(--filled), var(--os-linie-fest) var(--filled)); }
+.slider input::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; margin-top: -6px; border-radius: 50%; background: var(--os-knauf); border: 1px solid var(--os-linie-stark); box-shadow: var(--os-schatten-1); }
+
+.choice { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: var(--os-radius-knopf); background: var(--os-flaeche-3); }
+.choice label { cursor: pointer; }
+.choice input { position: absolute; opacity: 0; pointer-events: none; }
+.choice span { display: flex; align-items: center; height: 32px; padding: 0 var(--os-3); border-radius: 8px; font-size: 14px; color: var(--os-tinte-2); transition: background var(--os-dauer-aus) var(--ease-standard); }
+.choice input:checked + span { background: var(--os-flaeche); color: var(--os-tinte); box-shadow: var(--os-schatten-1); }
+.choice input:focus-visible + span { box-shadow: var(--os-fokus-ring); }
+
+.field { display: grid; gap: 6px; }
+.field > label { font-size: 14px; }
+.field > .os-feld-fehler { margin-top: 0; }
+textarea.os-feld { height: auto; padding: 9px 12px; resize: vertical; line-height: 1.45; }
+select.os-feld { appearance: none; padding-right: 32px; background-image: linear-gradient(45deg, transparent 50%, var(--os-tinte-3) 50%), linear-gradient(-45deg, transparent 50%, var(--os-tinte-3) 50%); background-position: right 17px center, right 12px center; background-size: 5px 5px; background-repeat: no-repeat; }
+
+.progress { height: 4px; border-radius: 2px; background: var(--os-flaeche-3); overflow: hidden; }
+.progress i { display: block; height: 100%; background: var(--os-akzent); transform-origin: left; transition: transform var(--os-dauer-kurz) linear; }
+
+.note { font-size: 13px; line-height: 1.38; letter-spacing: 0; color: var(--os-tinte-2); }
+.note[data-tone='problem'] { color: var(--os-mittel); }
+.note .link { font-size: inherit; }
+
+/* Pictures of memes have every shape. They are shown whole, on a calm ground. */
+.thumb { display: grid; place-items: center; aspect-ratio: 4 / 3; overflow: hidden; background: var(--os-flaeche-3); color: var(--os-tinte-3); border-radius: inherit; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; }
+
+dialog { color: inherit; border: 0; }
+dialog::backdrop { background: var(--os-schleier); }
+.confirm { width: 400px; max-width: calc(100vw - 32px); }
+.confirm p { margin-top: var(--os-2); color: var(--os-tinte-2); }
+.actions { display: flex; justify-content: flex-end; gap: var(--os-2); margin-top: var(--os-6); }
+
+.drawer { position: fixed; inset: 0 0 0 auto; margin: 0; padding: 0; width: 520px; max-width: 100vw; height: 100dvh; max-height: none; background: var(--os-flaeche); box-shadow: var(--os-schatten-3); border-radius: var(--os-radius-fenster) 0 0 var(--os-radius-fenster); }
+.drawer-inside { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
+.drawer-inside > header { display: flex; align-items: center; gap: var(--os-3); padding: var(--os-4) var(--os-4) var(--os-4) var(--os-6); border-bottom: 1px solid var(--os-linie); }
+.drawer-inside > header h2 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.drawer-inside > header .icon-button { margin-left: auto; }
+.drawer-body { overflow-y: auto; padding: var(--os-6); display: grid; gap: var(--os-5); align-content: start; }
+.drawer-inside > footer { display: flex; align-items: center; gap: var(--os-2); padding: var(--os-3) var(--os-6); border-top: 1px solid var(--os-linie); }
+.drawer-inside > footer .end { margin-left: auto; display: flex; gap: var(--os-2); }
+
+.toasts { position: fixed; left: 0; right: 0; bottom: var(--os-6); display: grid; justify-items: center; pointer-events: none; z-index: 40; }
+.toasts .os-toast .icon { color: var(--os-plus); }
+.toasts .os-toast[data-bad='true'] .icon { color: var(--os-fehler); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .drawer { animation: from-right var(--os-dauer) var(--ease-aus); }
+  .confirm, .toasts .os-toast { animation: rise var(--os-dauer) var(--ease-aus); }
+  @keyframes from-right { from { transform: translateX(32px); opacity: 0; } }
+  @keyframes rise { from { transform: translateY(8px); opacity: 0; } }
+}

@@ -47,10 +47,12 @@ export interface SpeechNote {
   action?: 'download';
 }
 
-export function speechNote(settings: Pick<Settings, 'enabled' | 'voice' | 'voiceEngine'>, voice: EngineStatus['voice'] | null): SpeechNote | null {
+/** `asked`: the user has pressed the download button. Chrome only accepts it shortly after a click into the call. */
+export function speechNote(settings: Pick<Settings, 'enabled' | 'voice'>, voice: EngineStatus['voice'] | null, asked = false): SpeechNote | null {
   if (!settings.voice || !settings.enabled) return null;
   switch (voice?.state) {
     case 'needs-language-pack':
+      if (asked) return { text: 'The download has not started. Click into the call once, then try again.', tone: 'problem', action: 'download' };
       return { text: 'Chrome needs a speech pack once. After that, speech runs on this computer.', tone: 'quiet', action: 'download' };
     case 'installing':
       return { text: 'Downloading the speech pack. This can take a minute.', tone: 'quiet' };
