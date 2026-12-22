@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 import type { Pack } from '../../../src/core/types.ts';
 import { DEFAULT_SETTINGS } from '../../../src/shared/settings.ts';
 import { IntentReader, type Intent } from '../../../src/voice/intents.ts';
+import { normalize } from '../../../src/voice/normalize.ts';
 // @ts-expect-error a build script without types
 import { loadPack } from '../../../scripts/pack.mjs';
 
@@ -21,7 +22,9 @@ interface Heard {
 const { pack } = (await loadPack()) as { pack: Pack };
 /** Without the pictures in local/ the pack is smaller, and phrases change after a recording. */
 const phrases = new Set(pack.reactions.flatMap((one) => one.phrases));
-const possible = ({ want, say }: Heard) => want === 'headline' || phrases.has(say) || pack.people.some((one) => `quote:${one.id}` === want);
+/** Schmidt alone could be anybody, so for Helmut Schmidt the first name is needed. */
+const asks = (person: Pack['people'][number], say: string) => [person.name, ...person.aliases, ...person.riskyAliases].some((name) => normalize(say).includes(normalize(name)));
+const possible = ({ want, say }: Heard) => want === 'headline' || phrases.has(say) || pack.people.some((one) => `quote:${one.id}` === want && asks(one, say));
 const folder = join(import.meta.dirname, '../../fixtures');
 const TICK = 100;
 /** After a microphone that is completely silent between the sentences, Chrome often loses the last word. */

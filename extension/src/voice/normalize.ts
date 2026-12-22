@@ -33,13 +33,17 @@ const NUMBERS = new Map<string, number>([
 ]);
 const SCALES = new Map([['hundred', 100], ['thousand', 1000]]);
 
-/** Forms whose apostrophe the recogniser may drop. "were" and "well" stay: they are words of their own. */
+/**
+ * Forms whose apostrophe the recogniser may drop. "were" and "well" stay: they are words of their own.
+ * The last ones sound the same as what Chrome writes for them: "I'm a head out", "raised around".
+ */
 const CONTRACTIONS: Record<string, string> = {
   its: 'it is', thats: 'that is', whats: 'what is', theres: 'there is', heres: 'here is', hows: 'how is', whos: 'who is',
   hes: 'he is', shes: 'she is', wheres: 'where is', lets: 'lets', im: 'i am', ive: 'i have', youre: 'you are', youve: 'you have',
   theyre: 'they are', weve: 'we have', couldve: 'could have', wouldve: 'would have', shouldve: 'should have',
   whatd: 'what would', howd: 'how would', dont: 'do not', doesnt: 'does not', didnt: 'did not', isnt: 'is not', cant: 'can not',
   cannot: 'can not', wont: 'will not', wouldnt: 'would not', couldnt: 'could not', shouldnt: 'should not', havent: 'have not',
+  imma: 'i am a', around: 'a round',
 };
 const ENDINGS: [RegExp, string][] = [
   [/n't$/, ' not'],

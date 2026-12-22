@@ -1,4 +1,4 @@
-import { tokenize } from './normalize.ts';
+import { stem, tokenize } from './normalize.ts';
 import { editDistance, soundKey } from './similar.ts';
 
 /** Word positions, `end` exclusive. */
@@ -116,7 +116,8 @@ function misheard(heard: string, wanted: string): boolean {
 function readPhrase(said: string[], at: number, wanted: string[], next: number, slips: number): number | null {
   if (next === wanted.length) return at;
   const [heard, want] = [said[at], wanted[next]!];
-  if (heard === want) {
+  // "surprise pikachu". A single word must be right: "pivoting" is not a call for the pivot meme.
+  if (heard === want || (heard !== undefined && wanted.length > 1 && want.length >= 4 && stem(heard) === stem(want))) {
     const end = readPhrase(said, at + 1, wanted, next + 1, slips);
     if (end !== null) return end;
   }

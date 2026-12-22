@@ -220,6 +220,22 @@ describe('phrases', () => {
   });
 });
 
+describe('what the recogniser makes of a phrase', () => {
+  const known = [meme('pika', ['surprised pikachu']), meme('dump', ['he bought dump it']), meme('out', ["i'mma head out"]), meme('round', ['we just raised a round']), meme('fine', ['this is fine'])];
+  test.each([
+    ['Surprise Pikachu', 'pika'],
+    ['He bought dumped it', 'dump'],
+    ["I'm a head out", 'out'],
+    ["I'm my head out", 'out'],
+    ['We just raised around', 'round'],
+  ])('%s', (text, id) => {
+    expect(names(play([[0, text, 'final']], reader({ reactions: known })))).toEqual([`reaction:${id}`]);
+  });
+  test.each(["I'm a head of marketing", 'This is fining', 'We just looked around'])('%s means nothing', (text) => {
+    expect(names(play([[0, text, 'final']], reader({ reactions: known.filter((one) => one.id !== 'fine') })))).toEqual([]);
+  });
+});
+
 describe('a word that the recogniser writes twice', () => {
   const twins = [meme('up', ['stonks']), meme('down', ['not stonks']), meme('win', ['win win situation'])];
   const hear = (text: string) => names(play([[0, text, 'final']], reader({ reactions: twins })));

@@ -75,6 +75,8 @@ Sag einen englischen Satz und mach eine Pause. Erst dann erscheint das Zitat.
 - „As Angela Merkel once said“
 - „Give me a Warren Buffett quote“
 
+Sag am besten Vor- und Nachnamen. Der Nachname allein klappt oft, aber „Lindner“ versteht Chrome gern als „Linda“, dann kommt nichts. Bei Helmut Schmidt ist der Vorname Pflicht, weil so viele Leute Schmidt heißen.
+
 Hinterlegt sind 26 Personen mit 43 Zitaten, jedes mit geprüfter Quelle. Übersetzte Zitate sind im Bild als Übersetzung gekennzeichnet. Die Liste steht im Studio unter **Quotes**.
 
 Diese Sätze lösen etwas anderes aus:
