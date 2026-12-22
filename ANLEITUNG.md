@@ -102,7 +102,7 @@ Im Studio unter **Memes** oder **Sounds** die Datei ins Fenster ziehen. Bilder u
 
 ## Der erste echte Call
 
-Getestet ist alles gegen eine nachgebaute Meet-Seite. Einen echten Call mit anderen Leuten habe ich nicht führen können. Mach den ersten deshalb mit jemandem, dem ein Fehler nichts ausmacht, und geh das hier durch:
+Getestet ist alles gegen eine nachgebaute Meet-Seite. Die Spracherkennung lief mit drei Computerstimmen und der Tonspur eines deiner Reels, die Gesten mit drei deiner Videos und 115 Fotos. Die Sounds sind nur gemessen, angehört hat sie noch niemand. Einen echten Call mit anderen Leuten habe ich nicht führen können. Mach den ersten deshalb mit jemandem, dem ein Fehler nichts ausmacht, und geh das hier durch:
 
 1. Sieht die andere Person das Meme, und ist der Text für sie richtig herum?
 2. Verändern sich die Farben deines Bilds in dem Moment, in dem ein Meme erscheint?
