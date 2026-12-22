@@ -4,6 +4,7 @@
  */
 import type { MicPolicyMessage } from '../shared/protocol.ts';
 import { SoundMixer } from './audio.ts';
+import { CallMic } from './call-mic.ts';
 import { EngineLink } from './engine-link.ts';
 import { installOwnership } from './owners.ts';
 import { fail, state } from './state.ts';
@@ -40,17 +41,16 @@ function install(): void {
   const pipe = new VideoPipe(link);
   pipe.installTrackFollowing();
   const mixer = new SoundMixer();
+  const callMic = new CallMic();
   link.onReady = () => {
     pipe.engineReady();
     link.send({ igb: 'mic', mode: state.mic });
   };
-  link.onSound = (sound) => void mixer.play(sound).catch(fail);
+  link.onSound = (sound) => mixer.play(sound);
   link.onSilence = () => mixer.silence();
 
-  const native = proto.getUserMedia;
-  proto.getUserMedia = async function getUserMedia(this: MediaDevices, constraints?: MediaStreamConstraints) {
-    const stream = await native.call(this, constraints);
-    if (isScreenCapture(constraints)) return stream;
+  /** The same stream, or one in which our tracks stand in for the camera and the mic. */
+  async function standIn(stream: MediaStream): Promise<MediaStream> {
     const tracks = stream.getTracks();
     const out: MediaStreamTrack[] = [];
     if (tracks.length) window.postMessage({ igb: 'need-engine' }, location.origin);
@@ -62,10 +62,11 @@ function install(): void {
           result = pipe.wrap(track);
         } else {
           if (wrapMic === null) await Promise.race([policy, new Promise((r) => setTimeout(r, POLICY_WAIT_MS))]);
-          const mixed = wrapMic ? await mixer.wrap(track) : null;
+          const mixed = wrapMic ? await mixer.wrap(track).catch(fail) : null;
           if (mixed) result = mixed;
           else if (state.mic === 'none') state.mic = 'raw';
           link.send({ igb: 'mic', mode: state.mic });
+          callMic.follow(track, result);
         }
       } catch (error) {
         fail(error);
@@ -74,6 +75,12 @@ function install(): void {
       out.push(result);
     }
     return out.every((track, i) => track === tracks[i]) ? stream : new MediaStream(out);
+  }
+
+  const native = proto.getUserMedia;
+  proto.getUserMedia = async function getUserMedia(this: MediaDevices, constraints?: MediaStreamConstraints) {
+    if (isScreenCapture(constraints)) return native.call(this, constraints);
+    return standIn(await native.call(this, constraints));
   };
 
   // Works while the meeting page has focus, even when the browser-wide shortcut is taken.

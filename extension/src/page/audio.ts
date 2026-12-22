@@ -1,29 +1,44 @@
 // Mixes meme sounds into the microphone the site receives.
-// Graph and limiter settings follow Meet Soundboard (MIT, Florian Richard), content/inject.js.
+// Limiter settings follow Meet Soundboard (MIT, Florian Richard), content/inject.js.
 //
-//   mic ──────────────────────────┐
-//   sound ─ gain ─ bus ─ limiter ─┼─ destination ─ track for the site
-//                                 └─ monitor ─ this computer's speakers
+//   mic ───────────────────┐
+//   sound ─ gain ─ limiter ┴─ track for the site
+//   sound ─ monitor.ts, in a context of its own ─ this computer's speakers
 //
 // Only used when the user has switched sounds on. Otherwise the site gets the real mic track.
-import { adopt, endForPage, nativeStop, type Owner } from './owners.ts';
+//
+// The voice runs through here, so silence is the worst that can happen: the site shows an open mic
+// and nobody hears anything. The context therefore depends on no loudspeaker, and if it stops
+// anyway the tracks end. The site then shows the mic as off, and the next one it asks for is the plain mic.
+import { Monitor } from './monitor.ts';
+import { adopt, endForPage, nativeStop, passOnMute, type Owner } from './owners.ts';
+import { startSound, type Sound } from './sound.ts';
 import { fail, state } from './state.ts';
+import { Watchdog } from './watchdog.ts';
 
 const START_TIMEOUT_MS = 600;
+const RATE = 48_000; // Without it the voice gets the rate of the default speaker, which is 16 or 24 kHz on some headsets.
 
 const settle = (promise: Promise<unknown>, ms: number): Promise<unknown> =>
   Promise.race([promise.catch(() => {}), new Promise((resolve) => setTimeout(resolve, ms))]);
 
+interface Graph {
+  context: AudioContext;
+  limiter: DynamicsCompressorNode;
+  watchdog: Watchdog;
+}
+
 export class SoundMixer {
-  #context: AudioContext | null = null;
-  #bus: GainNode | null = null;
-  #out: DynamicsCompressorNode | null = null;
-  #playing = new Set<GainNode>();
-  #live = 0;
+  #graph: Graph | null = null;
+  #broken = false;
+  #live = new Set<Owner>();
+  #playing = new Set<AudioBufferSourceNode>();
+  #monitor = new Monitor();
 
   /** Returns the mixed track, or null when audio could not be started and the plain mic must be used. */
   async wrap(mic: MediaStreamTrack): Promise<MediaStreamTrack | null> {
-    const { context, out } = this.#graph();
+    if (this.#broken) return null;
+    const { context, limiter, watchdog } = (this.#graph ??= this.#build());
     await settle(context.resume(), START_TIMEOUT_MS);
     // A context that does not run would make the user silent for everybody.
     if (context.state !== 'running') return null;
@@ -31,99 +46,76 @@ export class SoundMixer {
     const source = context.createMediaStreamSource(new MediaStream([mic]));
     const destination = context.createMediaStreamDestination();
     source.connect(destination);
-    out.connect(destination);
+    limiter.connect(destination);
     const mixed = destination.stream.getAudioTracks()[0];
     if (!mixed) return null;
 
-    let released = false;
     const gone = () => {
-      released = true;
-      this.#live--;
+      if (!this.#live.delete(owner)) return;
       source.disconnect();
-      out.disconnect(destination);
-      state.mic = this.#live ? 'mixed' : 'none';
+      limiter.disconnect(destination);
+      state.mic = this.#live.size ? 'mixed' : 'none';
+      if (!this.#live.size) watchdog.stop();
     };
     const owner: Owner = {
       device: mic,
       holders: new Set(),
       release: () => {
-        if (released) return;
         gone();
         nativeStop.call(mic);
       },
     };
     mic.addEventListener('ended', () => {
-      if (!released) gone();
+      gone();
       endForPage(owner);
     });
-    this.#live++;
+    passOnMute(owner);
+    this.#live.add(owner);
+    watchdog.start();
     state.mic = 'mixed';
     return adopt(mixed, owner);
   }
 
-  async play(sound: { pcm: Float32Array<ArrayBuffer>; rate: number; gain: number; monitor: boolean }): Promise<void> {
-    if (!this.#live || !sound.pcm.length) return;
-    const { context, bus, out } = this.#graph();
-    await settle(context.resume(), 300);
-    if (context.state !== 'running') return;
-
-    const buffer = context.createBuffer(1, sound.pcm.length, sound.rate);
-    buffer.copyToChannel(sound.pcm, 0);
-    const source = new AudioBufferSourceNode(context, { buffer });
-    const gain = new GainNode(context, { gain: Math.min(Math.max(sound.gain, 0), 1.5) });
-    source.connect(gain).connect(bus);
-
-    if (sound.monitor) {
-      this.#followSpeaker(context);
-      out.connect(context.destination);
-    } else {
-      try {
-        out.disconnect(context.destination);
-      } catch {
-        // was not connected
-      }
-    }
-    this.#playing.add(gain);
-    source.onended = () => {
-      gain.disconnect();
-      this.#playing.delete(gain);
-    };
-    source.start();
+  play(sound: Sound): void {
+    if (!this.#graph || !this.#live.size || !sound.pcm.length) return;
+    const { context, limiter } = this.#graph;
+    if (context.state !== 'running') return; // being woken, and by then the moment is over
+    const source = startSound(context, sound, limiter);
+    this.#playing.add(source);
+    source.onended = () => this.#playing.delete(source);
     state.soundsPlayed++;
+    if (sound.monitor) this.#monitor.play(sound);
   }
 
   silence(): void {
-    for (const gain of this.#playing) gain.disconnect();
+    for (const source of this.#playing) source.stop();
     this.#playing.clear();
+    this.#monitor.silence();
   }
 
-  #graph(): { context: AudioContext; bus: GainNode; out: DynamicsCompressorNode } {
-    if (!this.#context || !this.#bus || !this.#out) {
-      const context = new AudioContext({ latencyHint: 'interactive' });
-      const bus = new GainNode(context);
-      // Catches peaks only, so two sounds at once neither clip nor drown the voice.
-      const out = new DynamicsCompressorNode(context, { threshold: -3, knee: 0, ratio: 20, attack: 0.002, release: 0.15 });
-      bus.connect(out);
-      // The browser can pause audio when a headset disconnects. While paused the mic would be silent.
-      context.addEventListener('statechange', () => {
-        if (context.state !== 'running' && this.#live) context.resume().catch(fail);
-      });
-      const wake = () => {
-        if (context.state !== 'running' && this.#live) context.resume().catch(fail);
-      };
-      addEventListener('pointerdown', wake, true);
-      addEventListener('keydown', wake, true);
-      this.#context = context;
-      this.#bus = bus;
-      this.#out = out;
+  #build(): Graph {
+    const context = new AudioContext({ latencyHint: 'interactive', sampleRate: RATE, sinkId: { type: 'none' } });
+    // Catches peaks only, so two sounds at once neither clip nor drown the voice.
+    const limiter = new DynamicsCompressorNode(context, { threshold: -3, knee: 0, ratio: 20, attack: 0.002, release: 0.15 });
+    const wake = () => {
+      if (context.state !== 'running' && this.#live.size) context.resume().catch(fail);
+    };
+    context.addEventListener('statechange', wake);
+    addEventListener('pointerdown', wake, true);
+    addEventListener('keydown', wake, true);
+    return { context, limiter, watchdog: new Watchdog(context, () => this.#giveUp()) };
+  }
+
+  /** Once is enough: from here on every call gets the plain mic, without sounds. */
+  #giveUp(): void {
+    this.#broken = true;
+    fail('The sound mixer stopped. The plain microphone is used until this page is reloaded.');
+    this.silence();
+    for (const owner of [...this.#live]) {
+      owner.release();
+      endForPage(owner);
     }
-    return { context: this.#context, bus: this.#bus, out: this.#out };
-  }
-
-  /** The call may play on another speaker than the system default. Use the one the site uses. */
-  #followSpeaker(context: AudioContext): void {
-    const sink = [...document.querySelectorAll<HTMLMediaElement>('audio, video')].map((e) => e.sinkId).find(Boolean);
-    const target = context as AudioContext & { sinkId?: string; setSinkId?(id: string): Promise<void> };
-    if (sink && target.sinkId !== sink) target.setSinkId?.(sink).catch(() => {});
+    this.#graph?.context.close().catch(() => {});
+    this.#graph = null;
   }
 }

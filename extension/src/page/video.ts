@@ -8,7 +8,7 @@
 //
 // Rule one: never break the camera. Every failure path hands the site the plain picture.
 import { EngineLink } from './engine-link.ts';
-import { adopt, endForPage, nativeStop, ownerOf, type Owner } from './owners.ts';
+import { adopt, endForPage, nativeStop, passOnMute, readerFor, type Owner } from './owners.ts';
 import { paintSelfView, showSelfView, wantsSelfView } from './self-view.ts';
 import { fail, state } from './state.ts';
 
@@ -16,6 +16,9 @@ const DETECT_EVERY_MS = 70; // about 14 looks a second while nothing is shown
 const DETECT_WIDTH = 640;
 const HELLO_EVERY_MS = 500;
 const GIVE_UP_AFTER = 3; // looks unanswered in a row: treat the engine as gone
+const ENGINE_OFF_MS = 500; // the engine asks for a pause this long only while everything is switched off
+const LOOK_WHEN_OFF_MS = 1000; // often enough to notice that it was switched on
+const LONG_WAIT_MS = 600; // twice as long as the link means to wait
 const LEAD_MS = 1000; // no frame behind the site's processing for this long: draw on the camera again
 
 // A track the page makes carries the camera when its frames bear the camera frames' timestamps.
@@ -42,6 +45,7 @@ export class VideoPipe {
   #feeds = 0;
   #lead: Stage | null = null;
   #composing = false;
+  /** In a row, since the running overlay began. */
   #missedDraws = 0;
 
   constructor(link: EngineLink) {
@@ -129,11 +133,7 @@ export class VideoPipe {
       if (!released) gone();
       endForPage(owner);
     });
-    for (const type of ['mute', 'unmute']) {
-      camera.addEventListener(type, () => {
-        for (const track of owner.holders) track.dispatchEvent(new Event(type));
-      });
-    }
+    passOnMute(owner);
     processor.readable
       .pipeThrough(transform)
       .pipeTo(output.writable)
@@ -148,13 +148,16 @@ export class VideoPipe {
     return adopt(output, owner);
   }
 
-  /** Reads the page makes on our tracks get the feed; video tracks the page makes are followed. */
+  /**
+   * Reads the page makes on our tracks get the feed; video tracks the page makes are followed. Also
+   * those it makes before it asks for a camera: they may carry it later.
+   */
   installTrackFollowing(): void {
     window.MediaStreamTrackProcessor = new Proxy(Processor, {
       construct(target, args: [MediaStreamTrackProcessorInit], newTarget) {
         let init = args[0];
         try {
-          const track = ownerOf(init?.track)?.feed?.();
+          const track = init?.track && readerFor(init.track);
           if (track) init = { ...init, track };
         } catch (error) {
           fail(error);
@@ -180,7 +183,10 @@ export class VideoPipe {
   /** The one place the running overlay changes. */
   #setActive(active: string | null): void {
     if (state.liveCameras === 0) active = null; // an answer that lands after the camera went off starts nothing
-    if (Boolean(active) !== this.#composing) showSelfView(Boolean(active));
+    if (Boolean(active) !== this.#composing) {
+      showSelfView(Boolean(active));
+      this.#missedDraws = 0;
+    }
     this.#composing = Boolean(active);
     state.active = active;
   }
@@ -204,7 +210,8 @@ export class VideoPipe {
         .finally(() => copy.close())
         .then((bitmap) => this.#link.ask(bitmap, { compose: false, gestures: true, selfView: false }))
         .then((reply) => {
-          nextCheckAt = performance.now() + (reply?.pauseMs ?? DETECT_EVERY_MS);
+          const pause = reply?.pauseMs ?? DETECT_EVERY_MS;
+          nextCheckAt = performance.now() + (pause >= ENGINE_OFF_MS ? LOOK_WHEN_OFF_MS : pause);
           if (reply?.active) this.#setActive(reply.active);
           // Extension switched off or updated mid-call: stop sending frames until an engine answers a hello.
           unanswered = reply ? 0 : unanswered + 1;
@@ -227,11 +234,15 @@ export class VideoPipe {
    */
   async #draw(frame: VideoFrame, plain: boolean): Promise<VideoFrame> {
     const bitmap = await createImageBitmap(frame);
+    const asked = performance.now();
     const reply = await this.#link.ask(bitmap, { compose: true, gestures: plain, selfView: wantsSelfView() });
-    this.#missedDraws = reply ? 0 : this.#missedDraws + 1;
-    if (this.#missedDraws === 2) this.#link.send({ igb: 'stop' }); // too slow: end it, do not stutter through it
-    // One late answer costs one plain frame. Two in a row, or no engine, end the overlay.
-    if (reply || this.#missedDraws >= 2 || !this.#link.ready) this.#setActive(reply?.active ?? null);
+    // One late answer costs one plain frame. Two in a row, or no engine, end the overlay. In a hidden tab
+    // the browser may let the link stop waiting only once a second: a stop that long counts as two.
+    const missed = performance.now() - asked > LONG_WAIT_MS ? 2 : 1;
+    this.#missedDraws = reply ? 0 : this.#missedDraws + missed;
+    const tooSlow = this.#missedDraws >= 2;
+    if (tooSlow) this.#link.send({ igb: 'stop' }); // end it in the engine too, do not stutter through it
+    if (reply || tooSlow || !this.#link.ready) this.#setActive(reply?.active ?? null);
     if (!reply?.bitmap) return frame;
     const composed = new VideoFrame(reply.bitmap, { timestamp: frame.timestamp, duration: frame.duration ?? undefined });
     reply.bitmap.close();
