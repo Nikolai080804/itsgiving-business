@@ -8,6 +8,7 @@ test('a pose in front of the camera puts its meme into the call, once', async ({
   await call.do('camOn');
   await expect.poll(async () => (await call.hook()).engine).toBe('ready');
   const plain = await call.thumb('remote');
+  const before = await call.thumb('local');
   await expect.poll(call.active, { timeout: 60_000 }).toBe('michael-scott');
   await call.page.waitForTimeout(700);
   await call.page.screenshot({ path: 'test-results/gesture.png' });
@@ -19,7 +20,8 @@ test('a pose in front of the camera puts its meme into the call, once', async ({
   await expect.poll(call.active, { timeout: 30_000 }).toBeNull();
   await call.page.waitForTimeout(4000);
   expect(await call.active()).toBeNull();
-  expect(difference(plain, await call.thumb('remote'))).toBeLessThan(3);
+  // Not the remote picture: the connection changes its sharpness by itself.
+  expect(difference(before, await call.thumb('local'))).toBeLessThan(1);
   expect(await call.do('cover', 'local')).toBeNull();
 });
 

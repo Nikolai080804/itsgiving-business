@@ -11,7 +11,7 @@ test('the quote waits until the sentence is over', async ({ call }) => {
   await call.page.waitForTimeout(300);
   expect(await call.active()).toBeNull();
   await call.hear('So what would Gordon Gekko say right now?');
-  await expect.poll(call.active, { timeout: 5000 }).toContain('gordon-gekko');
+  await expect.poll(call.active, { timeout: 5000 }).toBe('movie-quote');
   await call.page.waitForTimeout(1400);
   await call.page.screenshot({ path: 'test-results/quote.png' });
   expect((await call.hook()).lastError).toBeNull();

@@ -8,6 +8,8 @@ export const REPORT_FORMAT = 'business-meme-gesture-check';
 export const TRY_MS = 10_000;
 /** Time to enjoy the meme before the next one is asked for. */
 export const REST_MS = 1600;
+/** A pose may be held already when it is asked for. It counts, and gets into the report, after this many looks. */
+const LOOKS = 5;
 /** The last seven seconds are enough to see why a pose was missed. */
 const KEEP = 100;
 
@@ -63,8 +65,8 @@ export class GestureCheck {
       this.#next(now);
       return this.step(null, now);
     }
-    if (fired === gesture.id) return this.#end('seen', now);
-    if (fired) this.#instead.add(fired);
+    if (fired === gesture.id && this.#frames.length >= LOOKS) return this.#end('seen', now);
+    if (fired && fired !== gesture.id) this.#instead.add(fired);
     const left = TRY_MS - (now - this.#since);
     return left > 0 ? { name: 'trying', gesture, number: this.#at + 1, left } : this.#end('missed', now);
   }

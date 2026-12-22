@@ -34,6 +34,8 @@ const STOP = /[,.;:!?]$/;
 /** Words that may stand around a phrase in its sentence: "well guys, this is fine", "this is fine, right". */
 const BEFORE = 3;
 const AFTER = 1;
+/** Nobody says this many words of a phrase by chance, so the sentence before them may be any length. */
+const LONG = 4;
 
 const words = (tokens: Heard[]): string[] => tokens.map((t) => t.word);
 const isRepeated = (word: string, i: number, all: string[]): boolean => word === all[i + 1];
@@ -122,7 +124,7 @@ export class IntentReader {
     let best: { id: string; start: number; end: number } | null = null;
     for (const phrase of this.phrases) {
       const span = locate(tokens, phrase);
-      if (span && standsAlone(tokens, span) && (!best || span.end > best.end || (span.end === best.end && span.start < best.start))) best = { id: phrase.reaction.id, ...span };
+      if (span && standsAlone(tokens, span, phrase.words.length >= LONG) && (!best || span.end > best.end || (span.end === best.end && span.start < best.start))) best = { id: phrase.reaction.id, ...span };
     }
     return best && { kind: 'reaction', id: best.id };
   }
@@ -140,11 +142,13 @@ function locate(tokens: Heard[], phrase: SpokenPhrase): { start: number; end: nu
  * Whether the phrase is what the speaker wanted to say, not words inside a longer sentence: "this is
  * fine" and a pause, but not "for the budget this is fine as long as we stay below ten percent".
  */
-function standsAlone(tokens: Heard[], { start, end }: { start: number; end: number }): boolean {
+function standsAlone(tokens: Heard[], { start, end }: { start: number; end: number }, long: boolean): boolean {
   const count = (part: Heard[]) => part.filter((t) => !t.filler).length;
+  if (count(tokens.slice(end)) > AFTER) return false;
+  if (long) return true;
   let first = start;
   while (first > 0 && tokens[first]!.ts - tokens[first - 1]!.ts < BREATH && !STOP.test(tokens[first - 1]!.raw)) first -= 1;
-  return count(tokens.slice(first, start)) <= BEFORE && count(tokens.slice(end)) <= AFTER;
+  return count(tokens.slice(first, start)) <= BEFORE;
 }
 
 function sameReading(a: Reading, b: Reading | null): boolean {

@@ -9,15 +9,28 @@ import { POSES } from '../../fixtures/poses.ts';
 
 const [first, second, third] = GESTURES as [typeof GESTURES[number], typeof GESTURES[number], typeof GESTURES[number]];
 const start = (count = 3) => new GestureCheck([first, second, third].slice(0, count), 0);
+const look = (check: GestureCheck, times = 5) => {
+  for (let i = 0; i < times; i++) check.look(frameOf({}));
+};
 
 describe('GestureCheck', () => {
   it('goes on to the next gesture when one was seen, after a moment for the meme', () => {
     const check = start();
     expect(check.step(null, 100)).toMatchObject({ name: 'trying', gesture: first, number: 1, left: TRY_MS - 100 });
+    look(check);
     expect(check.step(first.id, 2000)).toMatchObject({ name: 'resting', outcome: 'seen' });
     expect(check.step(first.id, 2000 + REST_MS - 1)).toMatchObject({ name: 'resting', number: 1 });
     expect(check.step(null, 2000 + REST_MS)).toMatchObject({ name: 'trying', gesture: second, number: 2, left: TRY_MS });
     expect(check.results).toMatchObject([{ gesture: first.id, outcome: 'seen', ms: 2000, instead: [] }]);
+  });
+
+  it('a pose that was already held when it is asked for counts after a few looks', () => {
+    const check = start(1);
+    look(check, 4);
+    expect(check.step(first.id, 300)).toMatchObject({ name: 'trying' });
+    look(check, 1);
+    expect(check.step(first.id, 380)).toMatchObject({ name: 'resting', outcome: 'seen' });
+    expect(check.results[0]!.instead).toEqual([]);
   });
 
   it('gives up after a while and remembers what was read instead', () => {

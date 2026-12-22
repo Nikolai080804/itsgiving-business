@@ -211,6 +211,15 @@ describe('phrases', () => {
     expect(names(play([[0, 'nothing', 'final']], reader({ reactions })))).toEqual([]);
   });
 
+  test('a short phrase inside a long sentence is only talk, a long one is meant wherever the sentence starts', () => {
+    const reactions = [meme('fine', ['this is fine']), meme('rainbow', ['buy high sell low'])];
+    const hear = (text: string) => names(play([[0, text, 'final']], reader({ reactions })));
+    expect(hear('Well guys, this is fine')).toEqual(['reaction:fine']);
+    expect(hear('for the budget of next year this is fine')).toEqual([]);
+    expect(hear('my strategy has always been really simple buy high sell low')).toEqual(['reaction:rainbow']);
+    expect(hear('people who buy high sell low and then complain about it')).toEqual([]);
+  });
+
   test('new reactions apply without losing what was said', () => {
     const r = reader({ reactions: [] });
     r.hear('time to pivot', true, 0);
