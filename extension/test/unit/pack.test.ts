@@ -1,10 +1,13 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { existsSync } from 'node:fs';
 import type { Pack } from '../../src/core/types.ts';
 import { GESTURES } from '../../src/core/gestures/catalog.ts';
 import { IntentReader } from '../../src/voice/intents.ts';
 // @ts-expect-error a build script without types
 import { loadPack } from '../../scripts/pack.mjs';
+// @ts-expect-error a build script without types
+import { credits } from '../../scripts/credits.mjs';
 
 const { pack } = (await loadPack({ free: true })) as { pack: Pack };
 const all = ((await loadPack()) as { pack: Pack }).pack;
@@ -55,6 +58,10 @@ describe('the business pack', () => {
     for (const one of pack.reactions) if (one.kind === 'meme') expect(one.credit?.license, one.id).not.toBe('copyrighted');
   });
 
+  it('has an up to date CREDITS.md (npm run credits)', async () => {
+    expect(readFileSync(join(import.meta.dirname, '../../pack/CREDITS.md'), 'utf8')).toBe(await credits());
+  });
+
   it('gives no alias to two people', () => {
     expect(twice(all.people.flatMap((p) => [...p.aliases, ...p.riskyAliases]))).toEqual([]);
   });
@@ -100,6 +107,14 @@ describe('speech with the business pack', () => {
       'this is a good moment for a break',
       'I would say we wait until next week',
       'what did the client say yesterday',
+      'what did Mark say about the invoice yesterday',
+      'what does Linda think',
+      'what did Ursula say to that',
+      'what would Karl say right now',
+      'what did Schultz say',
+      'and then he bought one',
+      'okay let us dump it',
+      'we just raised prices',
     ];
     expect(talk.filter((line) => says(line) !== null)).toEqual([]);
   });

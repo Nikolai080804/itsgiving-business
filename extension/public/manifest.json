@@ -22,7 +22,7 @@
     "toggle-all": { "suggested_key": { "default": "Alt+Shift+M" }, "description": "Turn everything on or off" },
     "toggle-voice": { "suggested_key": { "default": "Alt+Shift+V" }, "description": "Turn speech on or off" },
     "random-meme": { "suggested_key": { "default": "Alt+Shift+R" }, "description": "Show a random meme" },
-    "clear": { "suggested_key": { "default": "Alt+Shift+X" }, "description": "Remove what is on screen" }
+    "clear": { "suggested_key": { "default": "Alt+Shift+X" }, "description": "Clear screen" }
   },
   "content_security_policy": {
     "extension_pages": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' blob: data:; img-src 'self' blob: data:; media-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'"

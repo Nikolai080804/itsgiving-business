@@ -124,7 +124,7 @@ async function tiles(set: string): Promise<Tile[]> {
   });
   const draghi = await quote(
     'mario-draghi',
-    'Within our mandate, the ECB is ready to do whatever it takes to preserve the euro. And believe me, it will be enough.',
+    '… the ECB is ready to do whatever it takes to preserve the euro. And believe me, it will be enough.',
     'Mario Draghi',
     'London, 26 July 2012',
   );

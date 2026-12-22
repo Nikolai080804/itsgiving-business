@@ -45,17 +45,14 @@
     "christian lintner"
    ],
    "riskyAliases": [
-    "linda",
-    "lender",
-    "christian linda",
-    "lindy"
+    "christian linda"
    ],
    "quotes": [
     {
      "id": "lindner-thorny",
-     "text": "Problems are just thorny opportunities.",
+     "text": "… problems are just thorny opportunities.",
      "translated": true,
-     "original": "Probleme sind nur dornige Chancen.",
+     "original": "… Probleme sind nur dornige Chancen.",
      "year": "1997",
      "occasion": "TV interview, aged 18",
      "sourceUrl": "https://www.spiegel.de/politik/deutschland/christian-lindner-im-video-von-1997-probleme-sind-nur-dornige-chancen-a-1167552.html",
@@ -125,16 +122,15 @@
    ],
    "riskyAliases": [
     "markle",
-    "miracle",
     "michael angela",
     "angela mercury"
    ],
    "quotes": [
     {
      "id": "merkel-we-can",
-     "text": "We can do this.",
+     "text": "… we can do this!",
      "translated": true,
-     "original": "Wir schaffen das.",
+     "original": "… wir schaffen das!",
      "year": "2015",
      "occasion": "Summer press conference, Berlin",
      "sourceUrl": "https://en.wikipedia.org/wiki/Wir_schaffen_das",
@@ -186,8 +182,6 @@
     "olaf sholes"
    ],
    "riskyAliases": [
-    "shorts",
-    "schultz",
     "scholes",
     "olaf shorts"
    ],
@@ -226,7 +220,7 @@
      "id": "scholz-doppelwumms",
      "text": "You could say: this is a double ka-boom.",
      "translated": true,
-     "original": "Man kann sagen: Das ist hier ein Doppelwumms.",
+     "original": "Man kann sagen, das ist hier ein Doppelwumms.",
      "year": "2022",
      "occasion": "Energy price package announcement",
      "sourceUrl": "https://orf.at/stories/3287454/",
@@ -262,9 +256,7 @@
     "mertz"
    ],
    "riskyAliases": [
-    "mirts",
-    "march",
-    "mercy"
+    "mirts"
    ],
    "quotes": [
     {
@@ -352,18 +344,17 @@
    ],
    "riskyAliases": [
     "wonder lion",
-    "ursula",
     "von der line",
     "under lion"
    ],
    "quotes": [
     {
      "id": "vdl-moon",
-     "text": "This is Europe's man on the moon moment.",
+     "text": "… this is Europe's ‘man on the moon’ moment.",
      "translated": false,
      "year": "2019",
      "occasion": "Green Deal launch, Brussels",
-     "sourceUrl": "https://www.weforum.org/stories/2019/12/eu-trumpets-green-deal-as-its-man-on-the-moon-moment/",
+     "sourceUrl": "https://ec.europa.eu/commission/presscorner/detail/en/speech_19_6749",
      "fits": [
       "ambitious project",
       "big launch",
@@ -394,9 +385,7 @@
     "helmut shmit"
    ],
    "riskyAliases": [
-    "helmet smith",
-    "helmut",
-    "helmet"
+    "helmet smith"
    ],
    "quotes": [
     {
@@ -441,13 +430,12 @@
     "the guard",
     "la guard",
     "christine the guard",
-    "lager",
     "christine regard"
    ],
    "quotes": [
     {
      "id": "lagarde-owl",
-     "text": "I'm neither dove nor hawk and my ambition is to be this owl.",
+     "text": "… I'm neither dove nor hawk and my ambition is to be this owl …",
      "translated": false,
      "year": "2019",
      "occasion": "First ECB press conference",
@@ -461,7 +449,7 @@
     },
     {
      "id": "lagarde-spreads",
-     "text": "We are not here to close spreads.",
+     "text": "… we are not here to close spreads.",
      "translated": false,
      "year": "2020",
      "occasion": "ECB press conference, Frankfurt",
@@ -498,13 +486,12 @@
     "draggy",
     "drag he",
     "dragon",
-    "mario dragon",
-    "dry"
+    "mario dragon"
    ],
    "quotes": [
     {
      "id": "draghi-whatever",
-     "text": "The ECB is ready to do whatever it takes to preserve the euro. And believe me, it will be enough.",
+     "text": "… the ECB is ready to do whatever it takes to preserve the euro. And believe me, it will be enough.",
      "translated": false,
      "year": "2012",
      "occasion": "Investment conference, London",
@@ -540,10 +527,7 @@
     "trappa tony",
     "giovanni trap"
    ],
-   "riskyAliases": [
-    "trap",
-    "tony"
-   ],
+   "riskyAliases": [],
    "quotes": [
     {
      "id": "trapattoni-finished",
@@ -563,9 +547,9 @@
     },
     {
      "id": "trapattoni-bottle",
-     "text": "They were weak like a bottle empty!",
+     "text": "… they were weak like a bottle empty!",
      "translated": true,
-     "original": "die waren schwach wie eine Flasche leer!",
+     "original": "… die waren schwach wie eine Flasche leer!",
      "year": "1998",
      "occasion": "Bayern press conference",
      "sourceUrl": "https://www.abendzeitung-muenchen.de/sport/ein-trainer-ist-nicht-ein-idiot-art-73537",
@@ -615,8 +599,7 @@
    "riskyAliases": [
     "beckham bower",
     "france beckenbauer",
-    "back in power",
-    "franz"
+    "back in power"
    ],
    "quotes": [
     {
@@ -660,16 +643,15 @@
    "riskyAliases": [
     "lager field",
     "lager fell",
-    "carl lager",
-    "karl"
+    "carl lager"
    ],
    "quotes": [
     {
      "id": "lagerfeld-sweatpants",
      "text": "Sweatpants are a sign of defeat. You lost control of your life so you bought some sweatpants.",
      "translated": false,
-     "year": "2013",
-     "occasion": "Widely quoted style maxim",
+     "year": "2019",
+     "occasion": "As quoted by Euronews",
      "sourceUrl": "https://www.euronews.com/2019/02/20/karl-lagerfeld-his-wittiest-comebacks",
      "fits": [
       "someone in a hoodie",
@@ -685,7 +667,7 @@
      "translated": true,
      "original": "Ich hasse das Wort billig. Menschen sind billig, Bekleidung ist dagegen teuer oder preiswert.",
      "year": "2005",
-     "occasion": "Manager magazin, H&M collection",
+     "occasion": "Quoted in manager magazin",
      "sourceUrl": "https://www.manager-magazin.de/magazin/artikel/0,2828,337509,00.html",
      "fits": [
       "cheapest supplier",
@@ -720,15 +702,14 @@
    "riskyAliases": [
     "frank telling",
     "frank talent",
-    "frank thailand",
-    "frank taylor"
+    "frank thailand"
    ],
    "quotes": [
     {
      "id": "thelen-slept",
-     "text": "Internet, smartphone and cloud. Europe slept through every single one.",
+     "text": "… Internet, smartphone and cloud. Europe slept through every single one.",
      "translated": true,
-     "original": "Internet, Smartphone und Cloud. Europa hat alle ausnahmslos verpennt.",
+     "original": "… Internet, Smartphone und Cloud. Europa hat alle ausnahmslos verpennt.",
      "year": "2019",
      "occasion": "T-online interview",
      "sourceUrl": "https://www.t-online.de/finanzen/boerse/news/id_85771792/frank-thelen-internet-smartphone-cloud-europa-hat-alles-verpennt-.html",
@@ -741,9 +722,9 @@
     },
     {
      "id": "thelen-big",
-     "text": "Can this get really big? Then I'm interested. If not, please don't.",
+     "text": "… can this get really big? Then I'm interested. If not, no thanks.",
      "translated": true,
-     "original": "Kann das richtig groß werden? Dann interessiert mich das, ansonsten bitte nicht.",
+     "original": "… Kann das richtig groß werden? Dann interessiert mich das, ansonsten bitte nicht.",
      "year": "2019",
      "occasion": "T-online interview",
      "sourceUrl": "https://www.t-online.de/finanzen/boerse/news/id_85771792/frank-thelen-internet-smartphone-cloud-europa-hat-alles-verpennt-.html",
@@ -779,8 +760,7 @@
    "riskyAliases": [
     "mash mayor",
     "carson mash meyer",
-    "mash mire",
-    "carsten"
+    "mash mire"
    ],
    "quotes": [
     {
@@ -828,7 +808,7 @@
    "quotes": [
     {
      "id": "gekko-greed",
-     "text": "Greed, for lack of a better word, is good.",
+     "text": "… greed, for lack of a better word, is good.",
      "translated": false,
      "year": "1987",
      "occasion": "Film Wall Street",
@@ -879,14 +859,12 @@
    "riskyAliases": [
     "buffet",
     "warren buffalo",
-    "warren",
-    "buff it",
     "baron buffet"
    ],
    "quotes": [
     {
      "id": "buffett-tide",
-     "text": "You only find out who is swimming naked when the tide goes out.",
+     "text": "… you only find out who is swimming naked when the tide goes out.",
      "translated": false,
      "year": "2002",
      "occasion": "Berkshire letter for 2001",
@@ -946,11 +924,11 @@
    "quotes": [
     {
      "id": "oleary-customer",
-     "text": "People say the customer is always right, but you know what? They're not.",
+     "text": "People say the customer is always right, but you know what, they're not.",
      "translated": false,
-     "year": "2017",
-     "occasion": "Quoted by AFP",
-     "sourceUrl": "https://sg.finance.yahoo.com/news/quotes-ryanairs-outspoken-boss-michael-131057660.html",
+     "year": "2010",
+     "occasion": "Quoted in the book Plane Speaking",
+     "sourceUrl": "https://www.entrepreneur.com/growing-a-business/outspoken-ryanair-ceo-michael-olearys-twitter-live-chat/229538",
      "fits": [
       "difficult client",
       "client changes their mind",
@@ -960,7 +938,7 @@
     },
     {
      "id": "oleary-bags",
-     "text": "We charge for checked-in bags … we just don't want your bloody checked-in bag!",
+     "text": "We charge for checked-in bags not because we want your money, we just don't want your bloody checked-in bag!",
      "translated": false,
      "year": "2011",
      "occasion": "EU Innovation Convention",
@@ -998,18 +976,17 @@
    ],
    "riskyAliases": [
     "besos",
-    "bases",
     "jeff basics",
     "jeff pesos"
    ],
    "quotes": [
     {
      "id": "bezos-70",
-     "text": "Most decisions should probably be made with somewhere around 70% of the information you wish you had.",
+     "text": "… most decisions should probably be made with somewhere around 70% of the information you wish you had.",
      "translated": false,
      "year": "2017",
      "occasion": "Amazon shareholder letter",
-     "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1018724/000119312517120198/d373368dex991.htm",
+     "sourceUrl": "https://www.aboutamazon.com/news/company-news/2016-letter-to-shareholders",
      "fits": [
       "someone wants to delay",
       "need more data",
@@ -1019,11 +996,11 @@
     },
     {
      "id": "bezos-commit",
-     "text": "Use the phrase “disagree and commit.” This phrase will save a lot of time.",
+     "text": "… use the phrase “disagree and commit.” This phrase will save a lot of time.",
      "translated": false,
      "year": "2017",
      "occasion": "Amazon shareholder letter",
-     "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1018724/000119312517120198/d373368dex991.htm",
+     "sourceUrl": "https://www.aboutamazon.com/news/company-news/2016-letter-to-shareholders",
      "fits": [
       "no consensus",
       "endless discussion",
@@ -1033,7 +1010,7 @@
     },
     {
      "id": "bezos-fail",
-     "text": "I believe we are the best place in the world to fail (we have plenty of practice!)",
+     "text": "I believe we are the best place in the world to fail (we have plenty of practice!) …",
      "translated": false,
      "year": "2016",
      "occasion": "Amazon shareholder letter",
@@ -1069,7 +1046,6 @@
     "steve chobs"
    ],
    "riskyAliases": [
-    "jobs",
     "steve jab",
     "steve job's",
     "stave jobs"
@@ -1077,7 +1053,7 @@
    "quotes": [
     {
      "id": "jobs-love",
-     "text": "The only way to do great work is to love what you do.",
+     "text": "… the only way to do great work is to love what you do.",
      "translated": false,
      "year": "2005",
      "occasion": "Stanford commencement speech",
@@ -1130,7 +1106,6 @@
    ],
    "riskyAliases": [
     "musk",
-    "mask",
     "elon moss",
     "ellen musk",
     "alan musk",
@@ -1177,7 +1152,6 @@
    "riskyAliases": [
     "sugar berg",
     "mark sugarberg",
-    "mark",
     "zucker"
    ],
    "quotes": [
@@ -1186,7 +1160,7 @@
      "text": "Done is better than perfect.",
      "translated": false,
      "year": "2012",
-     "occasion": "Facebook IPO founder letter",
+     "occasion": "Facebook saying, cited in his IPO letter",
      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1326801/000119312512034517/d287954ds1.htm",
      "fits": [
       "polishing slides",
@@ -1200,7 +1174,7 @@
      "text": "Move fast and break things.",
      "translated": false,
      "year": "2012",
-     "occasion": "Facebook IPO founder letter",
+     "occasion": "Facebook saying, cited in his IPO letter",
      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1326801/000119312512034517/d287954ds1.htm",
      "fits": [
       "risky release",
@@ -1275,7 +1249,6 @@
    "riskyAliases": [
     "banana time",
     "duncan banana",
-    "duncan",
     "banner time"
    ],
    "quotes": [
@@ -1317,7 +1290,6 @@
    ],
    "riskyAliases": [
     "peter trucker",
-    "trucker",
     "peter drugger",
     "peter drunker"
    ],
@@ -1359,9 +1331,6 @@
     "john maynard"
    ],
    "riskyAliases": [
-    "canes",
-    "kings",
-    "keen's",
     "cains",
     "john maynard cans"
    ],

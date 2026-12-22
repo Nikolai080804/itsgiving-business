@@ -4,6 +4,7 @@
  *   node scripts/build.mjs           dist/
  *   node scripts/build.mjs --e2e     dist-e2e/, also runs on localhost and exposes test counters
  *   node scripts/build.mjs --watch   builds again when a source file changes
+ *   node scripts/build.mjs --free    dist-free/, for giving away: without the memes that are only in local/
  */
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
@@ -15,7 +16,8 @@ import { buildPack } from './pack.mjs';
 const ROOT = join(import.meta.dirname, '..');
 const E2E = process.argv.includes('--e2e');
 const WATCH = process.argv.includes('--watch');
-const OUT = join(ROOT, E2E ? 'dist-e2e' : 'dist');
+const FREE = process.argv.includes('--free');
+const OUT = join(ROOT, E2E ? 'dist-e2e' : FREE ? 'dist-free' : 'dist');
 const MEDIAPIPE = join(ROOT, 'node_modules/@mediapipe/tasks-vision');
 
 /** Content scripts cannot import anything, so they are one closed file each. */
@@ -32,8 +34,10 @@ const MODELS = [
   'models/gesture_recognizer.task',
   'models/selfie_segmenter.tflite',
 ];
-/** page.js runs with the rights of the meeting site. It must not reach the extension or the network. */
-const FORBIDDEN_IN_PAGE = [/\bchrome\s*[.[]/, /\bfetch\s*\(/, /XMLHttpRequest/, /sendBeacon/, /WebSocket/, /EventSource/, /\bimport\s*\(/];
+/** Both scripts in the meeting page run outside our own content security policy. Neither may use the network. */
+const NETWORK = [/\bfetch\s*\(/, /XMLHttpRequest/, /sendBeacon/, /WebSocket/, /EventSource/, /\bimport\s*\(/];
+/** page.js also runs with the rights of the site, so it must not even try to reach the extension. */
+const FORBIDDEN = { 'page.js': [/\bchrome\s*[.[]/, ...NETWORK], 'bridge.js': NETWORK };
 
 const stop = (message) => {
   throw new Error(message);
@@ -48,14 +52,18 @@ function present(entries) {
 }
 
 /** Runs after every bundle, also while watching. */
-const checkPage = {
-  name: 'check-page',
+const checkScripts = {
+  name: 'check-scripts',
   setup(build) {
     build.onEnd(async ({ errors }) => {
       if (errors.length) return;
-      const source = await readFile(join(OUT, 'page.js'), 'utf8');
-      const found = FORBIDDEN_IN_PAGE.find((pattern) => pattern.test(source));
-      if (found) return { errors: [{ text: `page.js contains ${found}, which must stay out of the meeting page` }] };
+      const found = await Promise.all(
+        Object.entries(FORBIDDEN).map(async ([file, patterns]) => {
+          const source = await readFile(join(OUT, file), 'utf8');
+          return patterns.filter((pattern) => pattern.test(source)).map((pattern) => ({ text: `${file} contains ${pattern}, which must stay out of the meeting page` }));
+        }),
+      );
+      if (found.flat().length) return { errors: found.flat() };
     });
   },
 };
@@ -111,7 +119,7 @@ async function copyStatic() {
   await cp(join(ROOT, 'licenses'), join(OUT, 'licenses'), { recursive: true });
   for (const file of ['LICENSE', 'NOTICE']) await cp(join(MEDIAPIPE, file), join(OUT, 'licenses', `mediapipe-${file}.txt`));
   for (const name of ['preact', 'idb']) await cp(join(ROOT, 'node_modules', name, 'LICENSE'), join(OUT, 'licenses', `${name}.txt`));
-  console.log(await buildPack(OUT));
+  console.log(await buildPack(OUT, { free: FREE }));
 }
 
 async function report() {
@@ -130,7 +138,7 @@ try {
   await rm(OUT, { recursive: true, force: true });
   await mkdir(OUT, { recursive: true });
   await copyStatic();
-  const scripts = { ...common, entryPoints: present(SCRIPTS), format: 'iife', plugins: [checkPage] };
+  const scripts = { ...common, entryPoints: present(SCRIPTS), format: 'iife', plugins: [checkScripts] };
   const modules = { ...common, entryPoints: present(MODULES), format: 'esm', jsx: 'automatic', jsxImportSource: 'preact' };
   if (WATCH) {
     for (const options of [scripts, modules]) await (await esbuild.context(options)).watch();
@@ -141,7 +149,7 @@ try {
   }
 } catch (error) {
   // esbuild has already printed its own errors, but not those of a plugin's last check
-  const reasons = (error.errors ?? []).filter((one) => one.pluginName === checkPage.name).map((one) => one.text);
+  const reasons = (error.errors ?? []).filter((one) => one.pluginName === checkScripts.name).map((one) => one.text);
   console.error(`Build failed${error.errors ? '' : `: ${error.message}`}${reasons.length ? `: ${reasons.join(', ')}` : ''}`);
   process.exit(1);
 }

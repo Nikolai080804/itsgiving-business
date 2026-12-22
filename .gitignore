@@ -10,6 +10,7 @@ __pycache__/
 extension/node_modules/
 extension/dist/
 extension/dist-e2e/
+extension/dist-free/
 extension/test-results/
 extension/playwright-report/
 extension/*.zip
