@@ -102,6 +102,7 @@ export class Call {
   async ui(): Promise<Page> {
     if (!this.#ui) {
       this.#ui = await this.context.newPage();
+      this.#ui.on('crash', () => (this.#ui = null)); // it shares a process with the engine frame
       await this.#ui.goto(`chrome-extension://${this.id}/popup.html`);
       await this.page.bringToFront();
     }

@@ -26,11 +26,51 @@
     return { sameBox: ['left', 'top', 'width', 'height'].every((side) => Math.abs(a[side] - b[side]) <= 1), mirrored: mirrored(canvas), painted: middle[3] > 0 };
   };
 
+  // Every audio context on the page, so that a test can break the extension's mixer.
+  const contexts = [];
+  window.AudioContext = class extends AudioContext {
+    constructor(...args) {
+      super(...args);
+      contexts.push(this);
+    }
+  };
+  // From now on the context the mic runs through stands still and cannot be woken.
+  async function breakMixer() {
+    const mixer = contexts.find((context) => context.sinkId?.type === 'none');
+    mixer.resume = () => Promise.reject(new Error('broken by the test'));
+    await mixer.suspend();
+  }
+  // Plays the call on the nth loudspeaker that is not the default, as a user picks one in Meet.
+  // Returns its id, or null when this computer has none.
+  async function speaker(n) {
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    const ids = devices.filter((one) => one.kind === 'audiooutput' && one.deviceId && one.deviceId !== 'default').map((one) => one.deviceId);
+    if (!ids[n]) return null;
+    await player.setSinkId(ids[n]);
+    return ids[n];
+  }
+
+  // Meet shows its mute button from the start of the call.
+  function muteButton(on) {
+    const button = document.querySelector('[data-is-muted]') ?? document.body.appendChild(document.createElement('button'));
+    button.setAttribute('aria-label', on ? 'Mikrofon einschalten' : 'Mikrofon ausschalten');
+    button.setAttribute('data-is-muted', String(on));
+  }
+  const removeMuteButton = () => document.querySelector('[data-is-muted]')?.remove();
+
+  // How often the mic said that it has ended by itself.
+  let micEnds = 0;
+  async function openDevices() {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 }, audio: true });
+    for (const track of stream.getAudioTracks()) track.addEventListener('ended', () => micEnds++);
+    if (!document.querySelector('[data-is-muted]')) muteButton(false);
+  }
+
   // What the other side of the call gets.
-  let ears = null;
+  let ears = null, player = null;
   function received(track) {
     if (track.kind === 'video') return void (remote.srcObject = new MediaStream([track]));
-    const player = new Audio();   // Chrome only decodes received sound that some element plays
+    player = new Audio();   // Chrome only decodes received sound that some element plays
     player.muted = true;
     player.srcObject = new MediaStream([track]);
     player.play();
@@ -46,6 +86,12 @@
     ears.getFloatTimeDomainData(data);
     return data.reduce((peak, value) => Math.max(peak, Math.abs(value)), 0);
   }
+  // Loudest moment at the other side within the time.
+  async function loudest(ms) {
+    let peak = 0;
+    for (const end = performance.now() + ms; performance.now() < end; await wait(20)) peak = Math.max(peak, loudness());
+    return peak;
+  }
   // A tiny grey copy of the picture, to compare two moments.
   function thumb(video) {
     const canvas = new OffscreenCanvas(32, 18), c = canvas.getContext('2d');
@@ -56,7 +102,7 @@
   }
 
   async function camOn() {
-    stream = await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 }, audio: true });
+    await openDevices();
     local.srcObject = stream;
     sender = new RTCPeerConnection();
     receiver = new RTCPeerConnection();
@@ -110,7 +156,7 @@
     };`;
   let meet = null;
   async function camOnLikeMeet(effect = false, direct = false) {
-    stream = await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 }, audio: true });
+    await openDevices();
     const [camera] = stream.getVideoTracks();
     const policy = trustedTypes.createPolicy('fake-meet', { createScriptURL: (address) => address });
     const worker = new Worker(policy.createScriptURL(URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' }))));
@@ -183,6 +229,14 @@
     return probe(local, 0, 0, 1, 1).brightness;
   }
 
+  // A small preview next to the call. Returns the width of the picture that everybody else goes on getting.
+  async function shrinkCopy() {
+    const [preview] = stream.clone().getVideoTracks();
+    await preview.applyConstraints({ width: 320, height: 180 });
+    await wait(800);
+    return { call: local.videoWidth, says: stream.getVideoTracks()[0].getSettings().width };
+  }
+
   // Mean brightness (0-255) of a box given in fractions of the frame, plus the playback clock.
   function probe(video, x, y, w, h) {
     const canvas = document.createElement('canvas');
@@ -197,7 +251,8 @@
   }
 
   window.fake = {
-    loudness, thumb: (which) => thumb({ remote, local, other }[which]), muteMic: (on) => { for (const track of stream.getAudioTracks()) track.enabled = !on; },
+    loudness, loudest, thumb: (which) => thumb({ remote, local, other }[which]), muteButton, removeMuteButton, breakMixer, speaker, shrinkCopy,
+    muteMic: (on) => { for (const track of stream.getAudioTracks()) track.enabled = !on; },
     camOn, camOnLikeMeet, backgroundEffect, otherTrackOn, camOff, violations, workerSawCameraEnd: () => meet.ended,
     framesShown: (which) => ({ remote, local, other })[which].getVideoPlaybackQuality().totalVideoFrames, cloneThenStopOriginal, stopClone, stopViaPrototype, setVideoEnabled, muteOriginalKeepCopy,
     probe: (which, x, y, w, h) => probe({ remote, local, other }[which], x, y, w, h),
@@ -205,7 +260,7 @@
     cover: (which) => cover({ remote, local, other }[which]),
     info: () => {
       const [video] = stream.getVideoTracks();
-      return { audio: stream.getAudioTracks().length, video: stream.getVideoTracks().length, label: video.label, width: video.getSettings().width, state: video.readyState };
+      return { audio: stream.getAudioTracks().length, video: stream.getVideoTracks().length, label: video.label, width: video.getSettings().width, state: video.readyState, mic: stream.getAudioTracks()[0].readyState, micEnds };
     },
   };
 </script>

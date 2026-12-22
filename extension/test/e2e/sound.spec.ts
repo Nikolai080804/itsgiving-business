@@ -1,11 +1,7 @@
 import { expect, test, type Call } from './call.ts';
 
 /** Loudest moment at the other side within the time. */
-async function loudest(call: Call, ms: number): Promise<number> {
-  let peak = 0;
-  for (const end = Date.now() + ms; Date.now() < end; ) peak = Math.max(peak, await call.do<number>('loudness'));
-  return peak;
-}
+const loudest = (call: Call, ms: number) => call.do<number>('loudest', ms);
 const FIRE = { m: 'fire', reactionId: 'money-rain' };
 
 test.describe('sounds on', () => {
