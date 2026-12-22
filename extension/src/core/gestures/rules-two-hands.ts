@@ -123,10 +123,20 @@ export function handsUp(s: Scene, head: Head): number {
 }
 
 /** Palm on the crown or at the upper sides, not beside the head and not on the face. */
-const onHead = (h: HandView, head: Head): number => all(
-  atMost(h.palmF.y, 0, 0.4), atLeast(h.palmF.y, head.at.top.y - 0.8, 0.4),
+const onHead = (h: HandView, head: Head, lowest = 0): number => all(
+  atMost(h.palmF.y, lowest, 0.4), atLeast(h.palmF.y, head.at.top.y - 0.8, 0.4),
   atMost(Math.abs(h.palmF.x), 1.2, 0.4), atMost(Math.min(...h.f.map((p) => Math.abs(p.x))), 0.7, 0.3), still(h),
 );
+
+/** One hand is seen on the head. Then the other wrist may be lower: with the palms at the temples it is next to the ear. */
+function otherHandToo(body: BodyView, seen: HandView, head: Head): number {
+  const other = seen.palm.x > 0 ? 1 : 0;
+  const [wrist, elbow] = [body.wrists[other]!, body.elbows[other]!];
+  return all(
+    onHead(seen, head, 0.12),
+    atMost(wrist.y, 0.36, 0.3), atMost(Math.abs(wrist.x), 1.35, 0.4), atLeast(elbow.y - wrist.y, 0.4, 0.4),
+  );
+}
 
 export function handsOnHead(s: Scene, head: Head): number {
   const pair = pairOf(s);
@@ -142,12 +152,14 @@ export function handsOnHead(s: Scene, head: Head): number {
   const arm = (w: Pt, elbow: Pt, sign: number) => all(
     atMost(w.y, -0.1, 0.3), atLeast(w.y, head.at.top.y - 0.6, 0.4), atMost(Math.abs(w.x), 1.25, 0.4), atLeast((elbow.x - w.x) * sign, 0.5, 0.4),
   );
-  return all(
+  const armsSeen = all(
     atLeast(s.body.wristsSeen, 0.5, 0.5), atLeast(s.body.elbowsSeen, 0.5, 0.5),
-    arm(wrists[0], elbows[0], 1), arm(wrists[1], elbows[1], -1),
     // Stretching puts the elbows next to the ears.
-    atLeast((elbows[0].y + elbows[1].y) / 2, 0.05, 0.4), ...s.hands.map((h) => onHead(h, head)),
+    atLeast((elbows[0].y + elbows[1].y) / 2, 0.05, 0.4),
   );
+  const [seen] = s.hands;
+  const wristsUp = all(arm(wrists[0], elbows[0], 1), arm(wrists[1], elbows[1], -1), seen ? onHead(seen, head) : 1);
+  return all(armsSeen, any(wristsUp, seen ? otherHandToo(s.body, seen, head) : NO));
 }
 
 export function handsBehindHead(s: Scene, head: Head): number {

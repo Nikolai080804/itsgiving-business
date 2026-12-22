@@ -57,7 +57,27 @@ try {
       const result = {};
       for (const photo of readdirSync(join(BENCH, 'poses', pose)).filter((name) => name.endsWith('.jpg'))) {
         const target = `${pose}-${photo}`;
-        execFileSync(ffmpeg, ['-v', 'error', '-y', '-i', join(BENCH, 'poses', pose, photo), '-vf', 'scale=640:360:force_original_aspect_ratio=decrease,pad=640:360:(ow-iw)/2:(oh-ih)/2:color=0xb8bcc4', '-frames:v', '1', '-q:v', '3', join(folder, target)]);
+        const cut = (filter) => execFileSync(ffmpeg, ['-v', 'error', '-y', '-i', join(BENCH, 'poses', pose, photo), '-vf', filter, '-frames:v', '1', '-q:v', '3', join(folder, target)]);
+        // Most photos are not taken by a webcam. Cut them as if they were: the face in the middle, eyes in the upper part.
+        let head = null;
+        for (const part of [1, 0.6, 0.4]) {
+          cut(`crop=iw:ih*${part}:0:0`);
+          head ??= await page.evaluate((address) => window.locate(address), `/${target}`);
+        }
+        // The border is wide enough for every cut.
+        const around = (faces) => {
+          const [w, h, border] = [head.w * faces, (head.w * faces * 9) / 16, Math.ceil(head.w * faces)];
+          return `pad=iw+${2 * border}:ih+${2 * border}:${border}:${border}:color=0xb8bcc4,crop=${Math.round(w)}:${Math.round(h)}:${Math.round(head.x + border - w / 2)}:${Math.round(head.y + border - h * 0.36)},scale=640:360`;
+        };
+        let best = { hands: -1, filter: 'scale=640:360:force_original_aspect_ratio=decrease,pad=640:360:(ow-iw)/2:(oh-ih)/2:color=0xb8bcc4' };
+        // As close as possible with all hands in the picture: that is how people sit in front of a webcam.
+        for (const faces of head ? [5.2, 7, 9.5] : []) {
+          cut(around(faces));
+          const hands = (await see([`/${target}`, `/${target}`])).at(-1).hands.length;
+          if (hands > best.hands) best = { hands, filter: around(faces) };
+        }
+        cut(best.filter);
+        if (!head) console.log(`  ${pose}/${photo}: nobody found, whole photo used`);
         result[photo] = await see(Array(HELD).fill(`/${target}`));
       }
       writeFileSync(join(out, `${pose}.json`), JSON.stringify(result));
@@ -67,5 +87,6 @@ try {
 } finally {
   await browser.close();
   server.close();
-  rmSync(folder, { recursive: true, force: true });
+  if (process.env.KEEP) console.log(folder);
+  else rmSync(folder, { recursive: true, force: true });
 }

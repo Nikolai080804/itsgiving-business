@@ -1,6 +1,7 @@
 // Parts adapted from Overreact (MIT, Taradepan R and contributors)
 /** One hand touching the head. Places on the face ruler: face widths from the point between the eyes. */
 import { depthInside, dist, distToSegment } from '../geometry.ts';
+import type { Pt } from '../types.ts';
 import { all, any, atLeast, atMost, holds } from './fit.ts';
 import { fist, folded, openHand, pointing, restful, still, up, type HandView } from './hand.ts';
 import type { Head } from './head.ts';
@@ -55,14 +56,20 @@ export function phone(s: Scene, head: Head): number {
       beside(h, 0.55, 0.28), atMost(Math.abs(h.palmF.x), 0.95, 0.3), fist(h), atLeast(up(h.dir), 0.6, 0.4), atMost(lean, 7, 6), atMost(h.size, 1, 0.3),
     );
   };
-  // Two hands at the ears adjust a headset.
-  const alone = holds(s.hands.filter((h) => Math.abs(h.palmF.x) < 1.2 && h.palmF.y < 0.6).length < 2);
-  const held = all(alone, best(s.hands, fistAtEar));
+  const held = all(alone(s), best(s.hands, fistAtEar));
   return all(stillKnown(head), any(best(s.hands, shaka), all(held, atLeast(s.dwell('phone', held > -0.15), 600, 600))));
 }
 
+/** Two hands at the ears or temples adjust a headset or glasses. The hand model may miss one of them, then the wrists tell. */
+function alone({ hands, body }: Scene): number {
+  const near = (at: Pt, low: number) => Math.abs(at.x) < 1.35 && at.y < low;
+  const wrists = body && body.wristsSeen > 0.5 ? body.wrists : [];
+  return holds(hands.filter((h) => near(h.palmF, 0.6)).length < 2 && wrists.filter((w) => near(w, 0.75)).length < 2);
+}
+
 export function templeTap(s: Scene, head: Head): number {
-  return all(stillKnown(head), best(s.hands, (h) => {
+  const fingers = s.hands.filter((h) => Math.abs(h.f[8]!.x) < 0.9 && Math.abs(h.f[8]!.y) < 0.5).length;
+  return all(stillKnown(head), alone(s), holds(fingers < 2), best(s.hands, (h) => {
     const tip = h.f[8]!;
     const side = Math.sign(tip.x) || 1;
     const temple = head.at.temples[side < 0 ? 0 : 1];
@@ -83,6 +90,7 @@ export function chinStroke(s: Scene, head: Head): number {
     const [thumb, index] = [h.f[4]!, h.f[8]!];
     const bend = dist(h.p[0]!, h.p[8]!) / (dist(h.p[0]!, h.p[6]!) || 1e-6);
     return all(
+      // Any wider, and people who laugh with a hand at the chin are taken for thinkers.
       atMost(dist(thumb, chin), 0.32, 0.3), atMost(dist(index, chin), 0.32, 0.3),
       atLeast(dist(thumb, index), 0.13, 0.15), atLeast(dist(index, mouth), 0.2, 0.2),
       // A fist under the chin has its index finger rolled in.

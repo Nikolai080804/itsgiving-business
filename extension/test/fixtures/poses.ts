@@ -74,6 +74,10 @@ export const VARIANTS: [GestureId, string, Motion][] = [
   ['cover_mouth', 'with both hands', { hands: pair({ side: 'Right', at: [-0.24, 0.58], roll: 62, yaw: 180, thumb: 'along' }) }],
   ['cover_mouth', 'with the face lost behind the hand', (ms) => ({ ...(POSES.cover_mouth as PoseSpec), face: ms < 200 ? {} : null })],
   ['hands_on_head', 'with the face lost', (ms) => ({ ...(POSES.hands_on_head as PoseSpec), face: ms < 200 ? {} : null })],
+  ['hands_on_head', 'at the sides, with only one hand found', {
+    hands: [{ side: 'Right', at: [-0.75, -0.02], roll: 20, yaw: 180 }],
+    body: { elbows: [[1.3, 1.25], [-1.3, 1.25]], wrists: [[0.8, 0.25], [-0.8, 0.3]] },
+  }],
   ['crossed_arms', 'in front of the face', (ms) => ({
     hands: pair({ side: 'Right', at: [0.55, 0], roll: 28, yaw: 180, thumb: 'along' }),
     body: { elbows: [[1.25, 1.7], [-1.25, 1.7]] },
@@ -107,6 +111,11 @@ export const STILLS: Record<string, PoseSpec> = {
   'holding a mug at the chest': { hands: [{ ...cup, at: [-0.4, 1.6] }] },
   'both hands on the headset': { hands: pair({ side: 'Right', at: [-0.72, 0.22], curl: 0.45, roll: 8, yaw: 150 }) },
   'pushing the glasses up': { hands: [{ side: 'Right', anchor: 8, at: [0, 0.06], curl: POINT, thumb: 'tucked', roll: 15, yaw: 180 }] },
+  'putting the glasses straight with both hands': { hands: pair({ side: 'Right', anchor: 8, at: [-0.52, -0.04], curl: POINT, thumb: 'tucked', roll: 40, yaw: 150 }) },
+  'one hand on the headset, the other not found': {
+    hands: [{ side: 'Right', at: [-0.72, 0.22], curl: 0.45, roll: 8, yaw: 150 }],
+    body: { elbows: [[1.3, 1.6], [-1.3, 1.6]], wrists: [[0.75, 0.6], [-0.75, 0.6]] },
+  },
   'an OK sign': { hands: [{ side: 'Right', at: [-1.2, 0.9], curl: { index: 0.45 }, thumbTo: { landmark: 8 }, spread: 8 }] },
   'holding a pen': { hands: [{ side: 'Right', at: [-0.9, 1.3], curl: { index: 0.5, middle: 0.55, ring: 0.8, pinky: 0.9 }, thumbTo: { landmark: 8, dy: -0.05 }, roll: 30 }] },
   typing: { hands: pair({ side: 'Right', at: [-0.6, 2.35], roll: 15, yaw: 180, pitch: 60, curl: 0.35 }) },

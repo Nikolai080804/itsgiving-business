@@ -6,7 +6,8 @@ import { Baseline, BaselineCollector } from '../../src/core/baseline.ts';
 import { GESTURES } from '../../src/core/gestures/catalog.ts';
 import { GestureReader } from '../../src/core/gestures/classify.ts';
 import { loadPackSync } from './pack-gestures.ts';
-import type { RawFrame, Sensitivity } from '../../src/core/types.ts';
+import { headFromBody, headFromFace } from '../../src/core/gestures/head.ts';
+import type { Pt, RawFace, RawFrame, Sensitivity } from '../../src/core/types.ts';
 
 const FRAMES = join(process.argv[2]!, 'frames');
 const LEVELS: Sensitivity[] = ['calm', 'normal', 'lively'];
@@ -41,6 +42,20 @@ function ownFace(frames: RawFrame[]): Baseline {
   return Baseline.from(collector.finish(new Date()));
 }
 
+/**
+ * A hand over the face hides it from the face model. In a call it was visible just before, in a photo never.
+ * So somebody else's resting face is shown first, in the place where the body model expects the head.
+ */
+function withFaceBefore(frames: RawFrame[], face: RawFace): RawFrame[] {
+  const [first] = frames;
+  const head = first && !first.face && first.body ? headFromBody(first.body) : null;
+  if (!first || !head) return frames;
+  const from = headFromFace(face, Baseline.from(null));
+  const move = <P extends Pt>(p: P): P => ({ ...p, x: head.eyes.x + ((p.x - from.eyes.x) * head.w) / from.w, y: head.eyes.y + ((p.y - from.eyes.y) * head.w) / from.w });
+  const before = { ...first, hands: [], face: { ...face, pts: face.pts.map(move) } };
+  return [...Array.from({ length: 6 }, (_, i) => ({ ...before, ts: first.ts - 600 + i * 100 })), ...frames];
+}
+
 const read = <T>(...path: string[]): T => JSON.parse(readFileSync(join(FRAMES, ...path), 'utf8')) as T;
 const list = (name: string) => {
   try {
@@ -65,6 +80,7 @@ for (const learned of [false, true]) {
   }
 }
 
+const resting = list('talking').flatMap((film) => read<RawFrame[]>('talking', film)).flatMap((one) => one.face ?? []).sort((a, b) => (a.shapes.jawOpen ?? 0) - (b.shapes.jawOpen ?? 0))[0];
 console.log('\nPOSES: photo held for two seconds, normal');
 const wrong: string[] = [];
 for (const file of list('poses')) {
@@ -73,7 +89,7 @@ for (const file of list('poses')) {
   let right = 0;
   const others: string[] = [];
   for (const [photo, frames] of photos) {
-    const { hits, near } = run(frames, 'normal');
+    const { hits, near } = run(resting ? withFaceBefore(frames, resting) : frames, 'normal');
     const first = hits[0]?.id;
     if (pose === 'none' ? !first : first === pose) right += 1;
     else others.push(`${photo.replace('.jpg', '')}:${first ?? `- (${near}${frames.at(-1)!.hands.length ? '' : ', no hand'}${frames.at(-1)!.face ? '' : ', no face'})`}`);
