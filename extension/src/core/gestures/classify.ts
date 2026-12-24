@@ -1,4 +1,5 @@
 import type { Baseline } from '../baseline.ts';
+import { clamp } from '../geometry.ts';
 import type { RawFrame, Sensitivity } from '../types.ts';
 import { GESTURES, type GestureId } from './catalog.ts';
 import type { Head } from './head.ts';
@@ -30,6 +31,8 @@ export type Debug = Record<string, number | boolean | string>;
 export interface Reading {
   gesture: GestureId | null;
   debug: Debug;
+  /** How close each wanted gesture is, 0..1, where 1 fires. In the order of the catalogue. For the technical view. */
+  fits: { id: GestureId; share: number }[];
 }
 
 const round = (v: number) => Math.round(v * 100) / 100;
@@ -61,14 +64,16 @@ export class GestureReader {
     let gesture: GestureId | null = null;
     let nearest: GestureId | null = null;
     let nearestFit = -1;
+    const fits: Reading['fits'] = [];
     // Every wanted rule runs on every frame: some keep time, and the debug view wants the runner-up.
     for (const { id } of GESTURES) {
       if (this.wanted && !this.wanted.has(id)) continue;
       const fit = scene.head ? RULES[id](scene, scene.head) : -1;
+      fits.push({ id, share: round(clamp((fit + 1) / (lineFor(id) + 1), 0, 1)) });
       if (fit >= lineFor(id)) gesture ??= id;
       else if (fit > nearestFit) [nearest, nearestFit] = [id, fit];
     }
-    return { gesture, debug: debugOf(scene, nearest, nearest ? lineFor(nearest) - nearestFit : 1) };
+    return { gesture, debug: debugOf(scene, nearest, nearest ? lineFor(nearest) - nearestFit : 1), fits };
   }
 }
 
