@@ -3,7 +3,7 @@
  *
  * The parts are put together like in engine/create.ts, with two differences: practising works
  * whatever is switched off for calls, and every look at the camera is passed on, because learning
- * the resting face and the tuning panel need what the detector saw.
+ * the resting face, the gesture check and the technical view need what the detector saw.
  */
 import '../../../engine/quiet.ts'; // must stay first
 import { Baseline } from '../../../core/baseline.ts';
@@ -23,17 +23,17 @@ import type { EngineMessage, EngineStatus } from '../../../shared/protocol.ts';
 import { loadBaseline, loadMutedCharacters, loadOverrides, loadSettings, onStoreChange } from '../../../shared/store.ts';
 import { loadPack } from '../../lib/library.ts';
 import { LocalLink } from './local-link.ts';
+import type { Look } from './technical/trace.ts';
 
 const BEAT_MS = 1000;
 
 export type StageSound = Extract<EngineMessage, { igb: 'sound' }>;
-export type Numbers = Record<string, number | boolean | string>;
 
 export interface LocalEngineEvents {
   onSound(sound: StageSound): void;
   onSilence(): void;
-  /** Every look at the camera: what was seen, for learning the face and checking gestures, and the numbers for tuning. */
-  onLook(frame: RawFrame, numbers: Numbers): void;
+  /** Every look at the camera: for learning the face, checking gestures and the technical view. */
+  onLook(look: Look): void;
 }
 
 class WatchedReader extends GestureReader {
@@ -43,7 +43,7 @@ class WatchedReader extends GestureReader {
 
   override read(frame: RawFrame) {
     const reading = super.read(frame);
-    this.onLook(frame, reading.debug);
+    this.onLook({ frame, reading });
     return reading;
   }
 }

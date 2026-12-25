@@ -1,9 +1,12 @@
-/** The camera picture as others see it, or the way to switch it on. */
-import type { ComponentChildren } from 'preact';
+/** The camera picture as others see it, or the way to switch it on. Nothing of ours is written on it. */
+import type { ComponentChildren, RefObject } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { Button, Progress } from '../../components/controls.tsx';
 import { gestureOf } from '../../lib/describe.ts';
+import { TechnicalLayer } from './technical/TechnicalLayer.tsx';
+import type { Technical } from './technical/useTechnical.ts';
 import { CAMERA_PROBLEMS, type Stage } from './useStage.ts';
+import './stage.css';
 
 const Sky = () => (
   <div class="os-wolken" aria-hidden="true">
@@ -19,43 +22,68 @@ interface Props {
   /** Explains what the camera is for, while it is off. */
   title: string;
   text: string;
+  /** On the right above the picture. */
+  tools?: ComponentChildren;
+  /** Draws what the detector sees over the picture. */
+  technical?: Technical | null;
+  recording?: boolean;
+  video?: RefObject<HTMLVideoElement>;
   children?: ComponentChildren;
 }
 
-export function CameraView({ stage, mirror, title, text, children }: Props) {
-  const video = useRef<HTMLVideoElement>(null);
+export function CameraView({ stage, mirror, title, text, tools, technical, recording = false, video: given, children }: Props) {
+  const own = useRef<HTMLVideoElement>(null);
+  const video = given ?? own;
   const { video: track } = stage;
   useEffect(() => {
     if (!video.current) return;
     video.current.srcObject = track && new MediaStream([track]);
-  }, [track]);
+  }, [track, video]);
 
   const problem = CAMERA_PROBLEMS[stage.camera];
+  return (
+    <div class="camera-block">
+      <div class="camera-head">
+        <PoseLine stage={stage} />
+        {tools}
+      </div>
+      <div class="camera">
+        {/* Turned round by a style, so the text on memes is drawn a second time the right way round. */}
+        <div class="camera-picture">
+          <video ref={video} autoplay muted playsInline style={mirror ? { transform: 'scaleX(-1)' } : undefined} aria-label="Your camera with memes" />
+        </div>
+        {technical && stage.video && <TechnicalLayer video={video} technical={technical} mirror={mirror} recording={recording} />}
+        {stage.camera !== 'on' && (
+          <div class="camera-off os-buehne os-buehne--flach">
+            <Sky />
+            <h2 class="os-zwischentitel">{title}</h2>
+            <p role={problem ? 'alert' : undefined}>{problem ?? text}</p>
+            <Button look="main" icon="stage" disabled={stage.camera === 'starting'} onClick={() => void stage.start()}>
+              {stage.camera === 'starting' ? 'Starting' : problem ? 'Try again' : 'Start camera'}
+            </Button>
+          </div>
+        )}
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** What is being held, above the picture. Empty while the camera is off, so that nothing jumps. */
+function PoseLine({ stage }: { stage: Stage }) {
   const held = stage.status?.gesture;
   const detector = stage.status?.detector;
-  const waiting = stage.camera === 'on' && detector !== 'ready';
+  const words = () => {
+    if (stage.camera !== 'on') return '';
+    if (detector === 'failed') return 'Gestures did not start. Reload this page.';
+    if (detector !== 'ready') return 'Gestures start in a moment';
+    return held ? gestureOf(held.id)?.label : 'Hold a gesture';
+  };
   return (
-    <div class="camera">
-      {/* Turned round by a style, so the text on memes is drawn a second time the right way round. */}
-      <div class="camera-picture">
-        <video ref={video} autoplay muted playsInline style={mirror ? { transform: 'scaleX(-1)' } : undefined} aria-label="Your camera with memes" />
-      </div>
-      {stage.camera !== 'on' && (
-        <div class="camera-off os-buehne os-buehne--flach">
-          <Sky />
-          <h2 class="os-zwischentitel">{title}</h2>
-          <p role={problem ? 'alert' : undefined}>{problem ?? text}</p>
-          <Button look="main" icon="stage" disabled={stage.camera === 'starting'} onClick={() => void stage.start()}>
-            {stage.camera === 'starting' ? 'Starting' : problem ? 'Try again' : 'Start camera'}
-          </Button>
-        </div>
-      )}
-      <div class="camera-chip" data-on={Boolean(held) || waiting}>
-        {/* Only the words. The bar changes many times a second. */}
-        <span aria-live="polite">{held ? gestureOf(held.id)?.label : detector === 'failed' ? 'Gestures did not start. Reload this page.' : 'Gestures start in a moment'}</span>
-        {detector !== 'failed' && <Progress value={held?.progress ?? 0} label="Pose held" />}
-      </div>
-      {children}
+    <div class="pose-line" data-held={Boolean(held)}>
+      {/* Only the words. The bar changes many times a second. */}
+      <span aria-live="polite">{words()}</span>
+      {held && <Progress value={held.progress} label="Pose held" />}
     </div>
   );
 }

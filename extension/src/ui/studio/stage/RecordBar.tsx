@@ -4,6 +4,7 @@ import { toast, toastError } from '../../components/toast.tsx';
 import { saveFile } from '../../lib/save-file.ts';
 import { recordingName, type Format } from './crop.ts';
 import { StageRecorder } from './recorder.ts';
+import type { Technical } from './technical/useTechnical.ts';
 import type { Stage } from './useStage.ts';
 
 const FORMATS: { value: Format; label: string }[] = [
@@ -18,10 +19,15 @@ interface Props {
   format: Format;
   onFormat: (format: Format) => void;
   onRecording: (on: boolean) => void;
+  /** Goes into the recording as well while it is shown. */
+  technical: Technical | null;
 }
 
-/** Records the picture as others see it. The file is saved as soon as recording stops. */
-export function RecordBar({ stage, format, onFormat, onRecording }: Props) {
+/** Records the picture as others see it, never mirrored. The file is saved as soon as recording stops. */
+export function RecordBar({ stage, format, onFormat, onRecording, technical }: Props) {
+  // The view may change in the middle of a recording.
+  const shown = useRef(technical);
+  shown.current = technical;
   const recorder = useRef<StageRecorder | null>(null);
   const [seconds, setSeconds] = useState<number | null>(null);
   const [voice, setVoice] = useState(true);
@@ -46,7 +52,7 @@ export function RecordBar({ stage, format, onFormat, onRecording }: Props) {
     if (!stage.video) return;
     try {
       const audio = await stage.audio.record(voice);
-      recorder.current = new StageRecorder(stage.video, audio);
+      recorder.current = new StageRecorder(stage.video, audio, (c, width, height) => shown.current?.paint(c, width, height, { mirror: false, panel: true }));
       setSeconds(0);
       onRecording(true);
     } catch (error) {

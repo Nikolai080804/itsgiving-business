@@ -1,37 +1,31 @@
-import type { GestureInfo } from '../../../core/gestures/catalog.ts';
-import { GESTURES } from '../../../core/gestures/catalog.ts';
-import type { EngineStatus } from '../../../shared/protocol.ts';
+/** What there is to try, each with a drawing of the pose. */
+import { GESTURES, type GestureInfo } from '../../../core/gestures/catalog.ts';
 import { Icon } from '../../components/Icon.tsx';
-import { Progress } from '../../components/controls.tsx';
 import type { Library } from '../../lib/library.ts';
+import { PoseDrawing } from './PoseDrawing.tsx';
 
 interface Props {
   library: Library;
-  held: EngineStatus['gesture'];
+  held: string | null;
   tried: ReadonlySet<string>;
+  mirror: boolean;
 }
 
-export function GestureList({ library, held, tried }: Props) {
+export function GestureList({ library, held, tried, mirror }: Props) {
   const used = GESTURES.filter((g) => library.byGesture.has(g.id));
   const free = GESTURES.filter((g) => !library.byGesture.has(g.id));
   return (
-    <section class="gestures" aria-label="Gestures to try">
+    <section class="stage-side" aria-label="Gestures to try">
       <header>
         <h2 class="os-zwischentitel">Try them</h2>
         <span class="os-notiz os-zahl">
           {used.filter((g) => tried.has(g.id)).length} of {used.length}
         </span>
       </header>
-      <div class="gestures-list">
-        <ul>
+      <div class="side-scroll">
+        <ul class="gestures">
           {used.map((g) => (
-            <GestureItem
-              key={g.id}
-              gesture={g}
-              memes={(library.byGesture.get(g.id) ?? []).map((r) => r.title)}
-              progress={held?.id === g.id ? held.progress : null}
-              tried={tried.has(g.id)}
-            />
+            <GestureItem key={g.id} gesture={g} meme={(library.byGesture.get(g.id) ?? []).map((r) => shortTitle(r.title)).join(', ')} held={held === g.id} tried={tried.has(g.id)} mirror={mirror} />
           ))}
         </ul>
         {free.length > 0 && (
@@ -44,20 +38,27 @@ export function GestureList({ library, held, tried }: Props) {
   );
 }
 
-function GestureItem({ gesture, memes, progress, tried }: { gesture: GestureInfo; memes: string[]; progress: number | null; tried: boolean }) {
+/** "Michael Scott, finger guns": the part behind the comma tells memes of one person apart. Here the gesture does. */
+const shortTitle = (title: string): string => title.split(',')[0]!;
+
+function GestureItem({ gesture, meme, held, tried, mirror }: { gesture: GestureInfo; meme: string; held: boolean; tried: boolean; mirror: boolean }) {
   return (
-    <li data-held={progress !== null}>
-      <span class="gesture-tick" data-on={tried}>
-        {tried && <Icon name="check" size={16} />}
-        <span class="unseen">{tried ? 'Tried' : 'Not tried yet'}</span>
+    <li data-held={held}>
+      <span class="gesture-picture">
+        <PoseDrawing gesture={gesture.id} mirror={mirror} small />
+        {tried && (
+          <span class="gesture-tried">
+            <Icon name="check" size={12} />
+            <span class="unseen">Tried</span>
+          </span>
+        )}
       </span>
       <div>
         <p class="gesture-name">
           {gesture.label}
-          <span class="os-notiz">{memes.join(', ')}</span>
+          <span class="os-notiz">{meme}</span>
         </p>
         <p class="os-notiz">{gesture.how}</p>
-        <Progress value={progress ?? 0} label={`${gesture.label} held`} />
       </div>
     </li>
   );

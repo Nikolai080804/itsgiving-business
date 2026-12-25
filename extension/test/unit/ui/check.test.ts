@@ -1,16 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { Baseline } from '../../../src/core/baseline.ts';
-import { GESTURES } from '../../../src/core/gestures/catalog.ts';
+import { GESTURES, type GestureId } from '../../../src/core/gestures/catalog.ts';
 import { GestureReader } from '../../../src/core/gestures/classify.ts';
 import { fromSmall, toSmall } from '../../../src/core/recording.ts';
 import { GestureCheck, REST_MS, TRY_MS } from '../../../src/ui/studio/stage/check.ts';
+import type { Look } from '../../../src/ui/studio/stage/technical/trace.ts';
 import { frameOf, type PoseSpec } from '../../fixtures/people.ts';
 import { POSES } from '../../fixtures/poses.ts';
 
 const [first, second, third] = GESTURES as [typeof GESTURES[number], typeof GESTURES[number], typeof GESTURES[number]];
 const start = (count = 3) => new GestureCheck([first, second, third].slice(0, count), 0);
-const look = (check: GestureCheck, times = 5) => {
-  for (let i = 0; i < times; i++) check.look(frameOf({}));
+const seeing = (spec: PoseSpec = {}, gesture: GestureId | null = null, share = 0, ts = 0): Look => ({
+  frame: frameOf(spec, { ts }),
+  reading: { gesture, debug: {}, fits: [{ id: first.id, share }] },
+});
+const look = (check: GestureCheck, times = 5, what = seeing()) => {
+  for (let i = 0; i < times; i++) check.look(what, i * 70);
 };
 
 describe('GestureCheck', () => {
@@ -35,6 +40,7 @@ describe('GestureCheck', () => {
 
   it('gives up after a while and remembers what was read instead', () => {
     const check = start(1);
+    check.step(null, 100);
     check.step(third.id, 500);
     check.step(third.id, 600);
     expect(check.step(null, TRY_MS)).toMatchObject({ name: 'resting', outcome: 'missed' });
@@ -43,9 +49,35 @@ describe('GestureCheck', () => {
     expect(check.missed).toEqual([first]);
   });
 
+  it('does not hold the gesture from before against the next one', () => {
+    const check = start(1);
+    look(check, 20, seeing({}, third.id));
+    check.step(third.id, 100);
+    check.step(third.id, 900);
+    check.step(null, 1500);
+    check.step(null, TRY_MS);
+    expect(check.results).toMatchObject([{ outcome: 'missed', instead: [], why: null }]);
+  });
+
+  it('counts the gesture from before when it is made again', () => {
+    const check = start(1);
+    for (const fired of [third.id, null, third.id]) check.step(fired, 100);
+    check.step(null, TRY_MS);
+    expect(check.results[0]!.instead).toEqual([third.id]);
+  });
+
+  it('says why a gesture was missed, how close it came and how bright the picture was', () => {
+    const check = start(1);
+    check.step(null, 0);
+    for (let i = 0; i < 30; i++) check.look(seeing({ body: null }, null, i === 9 ? 0.7 : 0.2), i * 70, 20.4);
+    expect(check.step(null, 2100)).toMatchObject({ name: 'trying', hint: 'Too dark, no hand found.' });
+    expect(check.step(null, TRY_MS)).toMatchObject({ name: 'resting', why: 'Too dark, no hand found' });
+    expect(check.results).toMatchObject([{ closest: 0.7, light: 20 }]);
+  });
+
   it('skips without counting it as missed', () => {
     const check = start(2);
-    check.look(frameOf({}));
+    look(check, 1);
     check.skip(300);
     expect(check.step(null, 301)).toMatchObject({ name: 'trying', gesture: second });
     expect(check.results).toMatchObject([{ gesture: first.id, outcome: 'skipped', frames: [] }]);
@@ -54,9 +86,9 @@ describe('GestureCheck', () => {
 
   it('keeps only the last looks of each gesture', () => {
     const check = start(2);
-    for (let ts = 0; ts < 150; ts++) check.look(frameOf({}, { ts }));
+    for (let ts = 0; ts < 150; ts++) check.look(seeing({}, null, 0, ts), ts);
     check.step(first.id, 1);
-    check.look(frameOf({}, { ts: 999 }));
+    check.look(seeing({}, null, 0, 999), 999);
     expect(check.results[0]!.frames).toHaveLength(100);
     expect(check.results[0]!.frames.at(-1)!.ts).toBe(149);
   });

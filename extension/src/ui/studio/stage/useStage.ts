@@ -1,13 +1,13 @@
 /** Camera plus engine for as long as a page needs them. The camera goes off with the page. */
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
-import type { RawFrame } from '../../../core/types.ts';
 import type { EngineStatus } from '../../../shared/protocol.ts';
 import { StageAudio } from './audio.ts';
 import type { Format } from './crop.ts';
 import { cutCamera } from './cut.ts';
-import { LocalEngine, type Numbers } from './local-engine.ts';
+import { LocalEngine } from './local-engine.ts';
+import type { Look } from './technical/trace.ts';
 
-const LOOK_EVERY_MS = 100;
+const STATUS_EVERY_MS = 100;
 /** A tall cut keeps a third of the width, so it starts from a larger picture. */
 const CAMERA: Record<Format, MediaTrackConstraints> = {
   '16:9': { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } },
@@ -43,22 +43,19 @@ export interface Stage {
   engine: LocalEngine | null;
   audio: StageAudio;
   status: EngineStatus | null;
-  numbers: Numbers;
   start: () => Promise<void>;
   stop: () => void;
-  /** Gets everything the detector sees. One listener at a time. */
-  watch: (listener: ((frame: RawFrame) => void) | null) => void;
+  /** Calls the listener with everything the detector sees. Returns how to end that. */
+  watch: (listener: (look: Look) => void) => () => void;
 }
 
 export function useStage(format: Format = '16:9'): Stage {
   const [camera, setCamera] = useState<CameraState>('off');
   const [running, setRunning] = useState<Running | null>(null);
   const [status, setStatus] = useState<EngineStatus | null>(null);
-  const [numbers, setNumbers] = useState<Numbers>({});
   const audio = useRef<StageAudio>();
   audio.current ??= new StageAudio();
-  const listening = useRef<((frame: RawFrame) => void) | null>(null);
-  const latest = useRef<Numbers>({});
+  const listeners = useRef(new Set<(look: Look) => void>());
   const now = useRef<Running | null>(null);
   /** Goes up with every start and stop, so a camera that opens too late is closed again. */
   const round = useRef(0);
@@ -87,9 +84,8 @@ export function useStage(format: Format = '16:9'): Stage {
       const engine = new LocalEngine({
         onSound: (sound) => audio.current!.play(sound),
         onSilence: () => audio.current!.silence(),
-        onLook: (frame, seen) => {
-          latest.current = seen;
-          listening.current?.(frame);
+        onLook: (look) => {
+          for (const listener of listeners.current) listener(look);
         },
       });
       const video = engine.run(cutCamera(device, () => wanted.current));
@@ -109,10 +105,15 @@ export function useStage(format: Format = '16:9'): Stage {
 
   useEffect(() => {
     if (!running) return;
+    // The page is only built anew when something it shows has changed.
+    let shown = '';
     const timer = setInterval(() => {
-      setStatus(running.engine.status());
-      setNumbers(latest.current);
-    }, LOOK_EVERY_MS);
+      const next = running.engine.status();
+      const { detector, gesture, detectMs, error } = next;
+      const now = JSON.stringify([detector, gesture, detectMs, error]);
+      if (now !== shown) setStatus(next);
+      shown = now;
+    }, STATUS_EVERY_MS);
     return () => clearInterval(timer);
   }, [running]);
 
@@ -125,8 +126,9 @@ export function useStage(format: Format = '16:9'): Stage {
     };
   }, [stop]);
 
-  const watch = useCallback((listener: ((frame: RawFrame) => void) | null) => {
-    listening.current = listener;
+  const watch = useCallback((listener: (look: Look) => void) => {
+    listeners.current.add(listener);
+    return () => void listeners.current.delete(listener);
   }, []);
 
   return {
@@ -135,7 +137,6 @@ export function useStage(format: Format = '16:9'): Stage {
     engine: running?.engine ?? null,
     audio: audio.current,
     status,
-    numbers,
     start,
     stop,
     watch,
