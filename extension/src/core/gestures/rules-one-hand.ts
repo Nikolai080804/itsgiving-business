@@ -2,7 +2,7 @@
 /** Signs of one hand. Distances in face widths, y grows downward from the eyes. */
 import { clamp, depthInside, dist, dot } from '../geometry.ts';
 import { all, any, atLeast, atMost, holds } from './fit.ts';
-import { fist, folded, openHand, out, pointing, still, up, type HandView } from './hand.ts';
+import { FINGERS, fist, folded, openHand, out, pointing, still, up, type HandView } from './hand.ts';
 import type { Head } from './head.ts';
 import type { Scene } from './measure.ts';
 import { otherArmUp, shruggingHands } from './rules-two-hands.ts';
@@ -65,8 +65,12 @@ export function pointUp(s: Scene, head: Head): number {
 /** A fist on the breastbone, still or beating. The forearm comes in from the side. Lower down people just hold something. */
 export function fistOnChest(s: Scene, head: Head): number {
   return best(s, (h) => all(
-    // Around a mug the fingers stay half open.
-    atLeast(fist(h), 0.6, 0.4),
+    any(
+      // Around a mug the fingers stay half open.
+      atLeast(fist(h), 0.6, 0.4),
+      // Seen from below, the index finger seems to stand off in space, though not in the picture.
+      h.space ? all(atLeast(folded(h, 'index', 'middle', 'ring', 'pinky'), 0.9, 0.3), atLeast(FINGERS.reduce((sum, f) => sum + h.space!.folded[f], 0) / 4, 0.72, 0.2), atLeast(fist(h), 0.25, 0.3)) : -1,
+    ),
     atMost(Math.abs(h.palm.x), 0.8, 0.3), atLeast(h.palm.y, head.at.chin.y + 0.62, 0.3), holds(h.shows !== 'palm'), atMost(h.palm.y, head.at.chin.y + 1.45, 0.4),
     // A fist that beats time while talking stands upright.
     atLeast(Math.abs(h.dir.x), 0.55, 0.3), atMost(up(h.thumbDir), 0.85, 0.2), still(h, 3),
@@ -87,7 +91,7 @@ function grip(h: HandView): number {
 export function cheers(s: Scene, head: Head): number {
   const { face } = s;
   if (!face) return -1;
-  // Laughing opens the mouth. People who smile and touch their headset keep it nearly closed.
+  // Laughing opens the mouth, again and again. People who smile and touch their headset keep it nearly closed.
   const laughs = all(atLeast(face.jaw, 0.18, 0.1), any(
     atLeast(face.smile, 0.35, 0.2),
     // The way Leo does it: eyes narrow, hardly a smile.
@@ -98,13 +102,20 @@ export function cheers(s: Scene, head: Head): number {
     ...s.hands.map((other) => (other === h ? 1 : atLeast(dist(other.palmF, FACE), 1.5, 0.3))),
     s.body && s.body.wristsSeen > 0.5 ? atLeast(Math.max(...s.body.wrists.map((w) => dist(w, FACE))), 1.5, 0.3) : 1,
   );
-  return all(laughs, best(s, (h) => all(
+  const holding = best(s, (h) => all(
     free(h),
     grip(h), atMost(indexAlone(h), 0, 0.4), atMost(thumbBeyond(h, 1), 0.3, 0.3), atLeast(up(h.dir), 0.2, 0.4),
     atMost(h.palm.y, head.at.chin.y + 0.75, 0.4), atLeast(h.palm.y, -0.6, 0.4), atLeast(Math.abs(h.palm.x), 0.6, 0.3), atMost(Math.abs(h.palm.x), 2.2, 0.5),
-    // At the mouth it is only a drink, at the temple somebody adjusts their glasses.
-    atLeast(dist(h.palmF, head.at.mouth), 0.62, 0.3), atLeast(Math.min(...[4, 8, 12].map((i) => dist(h.f[i]!, FACE))), 0.54, 0.15), still(h, 0.6),
-  )));
+    // At the mouth it is only a drink, at the temple somebody adjusts their glasses. A bottle that points at the mouth is held lower.
+    atLeast(dist(h.palmF, head.at.mouth), 0.62, 0.3),
+    any(atLeast(Math.min(...[4, 8, 12].map((i) => dist(h.f[i]!, FACE))), 0.54, 0.15), all(atLeast(h.palm.y, 0.55, 0.15), atLeast(dist(h.palmF, head.at.mouth), 0.92, 0.15))),
+    still(h, 0.6),
+  ));
+  // The glass hides the hand and the laugh comes in bursts, so both only have to be there part of the time.
+  return all(
+    atLeast(s.share('laughing', laughs >= 0, 1000), 0.3, 0.2), atLeast(s.share('glass', holding >= 0, 1000), 0.3, 0.2),
+    atLeast(Math.max(laughs, holding), -0.5, 0.5),
+  );
 }
 
 /** A hand as big as one touching the face. Bigger means it is held out toward the camera. */

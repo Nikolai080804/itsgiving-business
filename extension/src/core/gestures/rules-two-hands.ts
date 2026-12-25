@@ -96,7 +96,26 @@ function otherHandToo(body: BodyView, seen: HandView, head: Head): number {
   );
 }
 
+/**
+ * Both forearms lean inward from wide elbows: the arms form a ring round the head. Arms thrown up lean
+ * outward or stand upright. Measured from elbow to wrist: 0.9 to 1.5 against 0.8 at most for the lower of the two.
+ */
+function ring({ elbows, wrists, elbowsSeen, wristsSeen }: BodyView): number {
+  const lean = Math.min(elbows[0].x - wrists[0].x, wrists[1].x - elbows[1].x);
+  return all(atLeast(elbowsSeen, 0.5, 0.3), atLeast(wristsSeen, 0.35, 0.3), atLeast(lean, 0.85, 0.25));
+}
+
+/** People who do not reach the hair hold both hands above it. */
+const ringAboveHead = (body: BodyView, head: Head): number => all(ring(body), ...body.wrists.map((wrist, i) => all(
+  atMost(wrist.y, head.at.top.y + 0.35, 0.3), atLeast(wrist.y, head.at.top.y - 1.4, 0.4), atMost(Math.abs(wrist.x), 1.6, 0.4),
+  atLeast(body.elbows[i]!.y, -0.35, 0.4),
+)));
+
 export function handsOnHead(s: Scene, head: Head): number {
+  return any(onHair(s, head), s.body ? ringAboveHead(s.body, head) : NO);
+}
+
+function onHair(s: Scene, head: Head): number {
   const pair = pairOf(s);
   if (pair) {
     const [left, right] = leftToRight(pair);
@@ -128,7 +147,9 @@ const raised = (at: Pt, sign: number, head: Head): number => any(
 );
 
 /** Both arms thrown up, whatever the hands do. Celebrating people move, so nothing has to be still. */
-export function armsUp(s: Scene, head: Head): number {
+export const armsUp = (s: Scene, head: Head): number => all(thrownUp(s, head), s.body ? -ringAboveHead(s.body, head) : 1);
+
+function thrownUp(s: Scene, head: Head): number {
   const pair = pairOf(s);
   if (pair) {
     const [left, right] = leftToRight(pair);
@@ -201,13 +222,22 @@ export function fingerGuns(s: Scene, head: Head): number {
 
 /** Hands that meet, part and meet again in front of the chest. */
 export function clap(s: Scene, head: Head): number {
-  const { beats, blurs, together, at } = s.claps;
+  const { beats, wideBeats, sure, blurs, together, at } = s.claps;
+  const { chin } = head.at;
   return all(
-    atLeast(beats, 2.5, 2), atLeast(blurs, 2.5, 2), atLeast(together, 0.85, 0.2),
-    // Not in the lap, and not on the way from there to the face.
-    atLeast(at.y, head.at.chin.y + 0.65, 0.4), atMost(at.y, head.at.chin.y + 2.3, 0.5), atMost(Math.abs(at.x), 0.8, 0.4),
-    // A hand that holds a microphone at the mouth does not clap, however much the other one moves.
-    ...s.hands.map((h) => atLeast(h.palm.y, head.at.chin.y + 0.25, 0.3)),
+    atLeast(blurs, 2.5, 2), atLeast(together, 0.78, 0.2),
+    // Not in the lap.
+    atMost(at.y, chin.y + 2.3, 0.5), atMost(Math.abs(at.x), 0.8, 0.4),
+    any(
+      all(
+        holds(sure), atLeast(beats, 2.5, 2), atLeast(at.y, chin.y + 0.65, 0.4),
+        // A hand that holds a microphone at the mouth does not clap, however much the other one moves.
+        ...s.hands.map((h) => atLeast(h.palm.y, chin.y + 0.25, 0.3)),
+      ),
+      // Hardly seen, or in front of the neck: then only wide claps count, and only while the mouth is quiet.
+      // People who talk move their hands just like that.
+      all(holds(!s.face?.talking), atLeast(wideBeats, 2.5, 2), atLeast(at.y, chin.y - 0.4, 0.4)),
+    ),
   );
 }
 

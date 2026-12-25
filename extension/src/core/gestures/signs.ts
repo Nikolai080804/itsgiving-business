@@ -40,8 +40,8 @@ export function thumbSign(h: HandView, head: Head, way: 1 | -1): number {
   return all(
     closed, h.thumbOut + agrees(h, shape), stands,
     atMost(h.palm.y, head.at.chin.y + 2.7, 0.6), atMost(Math.abs(h.palm.x), 3.2, 0.5),
-    // A thumb pointing down next to the head belongs to a flexed arm.
-    way === 1 ? 1 : atLeast(h.palm.y, 0.2, 0.3),
+    // A thumb pointing down next to the head belongs to a flexed arm, unless it stands far out of the fist.
+    way === 1 ? 1 : any(atLeast(h.palm.y, 0.2, 0.3), says(h, shape) ? atLeast(thumbBeyond(h, -1), 0.45, 0.2) : -1),
     still(h, 1.2),
   );
 }

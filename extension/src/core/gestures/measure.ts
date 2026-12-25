@@ -5,10 +5,12 @@ import type { Pt, RawFace, RawFrame, RawHand } from '../types.ts';
 import { viewBody, type BodyView } from './body.ts';
 import { palmLength, viewHand, type HandView, type Side } from './hand.ts';
 import { headFromBody, headFromFace, type Head } from './head.ts';
-import { Claps, Dwell, HandTracks, Recent, turns, type Clapping, type HandSample } from './motion.ts';
+import { Claps, Dwell, HandTracks, Recent, Share, turns, type Clapping, type HandSample } from './motion.ts';
 
 /** How long the last face stands in for one that is hidden behind the hands. */
 export const FACE_MEMORY_MS = 1000;
+/** The body model gets sure of wrists only after a second or two. By then people have stopped clapping. */
+const WRISTS_OF_CLAPS = 0.3;
 
 /** The expression, raw and in sigmas above the user's own resting face. */
 export interface Expression {
@@ -34,6 +36,8 @@ export interface Scene {
   generic: boolean;
   /** Milliseconds a condition has been true, for signs that need extra patience. */
   dwell: (key: string, on: boolean) => number;
+  /** Share of the last `windowMs` in which a condition was true, 0..1. */
+  share: (key: string, on: boolean, windowMs: number) => number;
 }
 
 function sideOf(hand: RawHand, frame: RawFrame, head: Head): Side | null {
@@ -54,7 +58,10 @@ function sampleOf(hand: RawHand, ts: number): HandSample {
   return { ts, palm: palmOf(p), tip: p[8]!, size };
 }
 
-/** The detector sometimes reports one hand twice. Two real hands in one place have a wrist each. */
+/**
+ * The detector sometimes reports one hand twice. Two real hands in one place have a wrist each.
+ * And in a bottle or a glass it sees a second, much smaller hand right beside the real one.
+ */
 function withoutTwins(frame: RawFrame, faceWidth: number): RawHand[] {
   const [a, b] = frame.hands;
   if (!a || !b) return frame.hands;
@@ -62,7 +69,10 @@ function withoutTwins(frame: RawFrame, faceWidth: number): RawHand[] {
   const place = palmOf(a.pts);
   const wrists = frame.body && [15, 16].filter((i) => (frame.body!.visibility[i] ?? 0) > 0.3 && dist(frame.body!.pts[i]!, place) < 1.1 * faceWidth);
   const samePlace = dist(place, palmOf(b.pts)) < 0.18 * faceWidth && wrists !== null && wrists.length < 2;
-  return apart < 0.08 * faceWidth || samePlace ? [a] : frame.hands;
+  if (apart < 0.08 * faceWidth || samePlace) return [a];
+  const [small, large] = [palmLength(a.pts), palmLength(b.pts)].sort((x, y) => x - y) as [number, number];
+  if (small < 0.62 * large && dist(place, palmOf(b.pts)) < 0.75 * large) return [palmLength(a.pts) === large ? a : b];
+  return frame.hands;
 }
 
 const inPicture = (p: Pt, frame: RawFrame): boolean => p.x >= 0 && p.y >= 0 && p.x <= frame.w && p.y <= frame.h;
@@ -72,6 +82,7 @@ export class Observer {
   private readonly tracks = new HandTracks();
   private readonly claps = new Claps();
   private readonly waiting = new Dwell();
+  private readonly shares = new Share();
   private readonly jaw = new Recent(1500);
   private shoulderHeights: number[] = [];
   private shoulderAt = -Infinity;
@@ -90,9 +101,10 @@ export class Observer {
       face: frame.face ? this.expression(frame.face, base, ts) : null,
       hands,
       body,
-      claps: this.claps.update(frame.hands.length > 0, body && body.wristsSeen > 0.5 ? body.wrists : null, ts),
+      claps: this.claps.update(frame.hands.length > 0, body && body.wristsSeen > WRISTS_OF_CLAPS ? body.wrists : null, body?.wristsSeen ?? 0, ts),
       generic: base.generic,
       dwell: (key, on) => this.waiting.ms(key, on, ts),
+      share: (key, on, windowMs) => this.shares.of(key, on, ts, windowMs),
     };
   }
 

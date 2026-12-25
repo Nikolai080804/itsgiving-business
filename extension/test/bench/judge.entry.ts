@@ -158,6 +158,31 @@ for (const file of list('films')) {
   }
 }
 
+/** A run through all gestures with the times written beside it. `gesture: null`: nothing may fire. */
+interface Label {
+  from: number;
+  to: number;
+  gesture: string | null;
+}
+const USER = join(process.argv[2]!, 'user');
+for (const file of list('user')) {
+  const labels = JSON.parse(readFileSync(join(USER, file.replace('.json', '.labels.json')), 'utf8')) as Label[];
+  const frames = read<RawFrame[]>('user', file);
+  console.log(`\nUSER ${file}: every sign once, looked at as often as a fast and as a slow computer does`);
+  for (const every of [1, 2, 3]) {
+    const { hits } = run(frames.filter((_, i) => i % every === 0), 'normal');
+    // The hold time runs on a little after the last clear picture.
+    const wanted = labels.filter((label) => label.gesture);
+    const during = (label: Label) => hits.filter((one) => one.at >= label.from - 0.3 && one.at <= label.to + 0.3);
+    const at = (label: Label) => during(label).filter((one) => one.id === label.gesture || !wanted.some((other) => other !== label && other.gesture === one.id && during(other).includes(one)));
+    const right = wanted.filter((label) => at(label)[0]?.id === label.gesture);
+    const wrong = hits.filter((one) => !labels.some((label) => label.gesture === one.id && at(label).includes(one)));
+    const missed = wanted.filter((label) => !right.includes(label)).map((label) => `${label.gesture}@${label.from}:${at(label)[0]?.id ?? '-'}`);
+    console.log(`  ${(1000 / (frames[every]!.ts - frames[0]!.ts)).toFixed(0).padStart(2)} looks/s  ${right.length}/${wanted.length}  missed ${missed.join(' ') || '-'}  wrong ${wrong.map((one) => `${one.id}@${one.at.toFixed(1)}`).join(' ') || '-'}`);
+    console.log(`     wait ${right.map((label) => `${label.gesture} ${(at(label)[0]!.at - label.from).toFixed(1)}`).join(', ')}`);
+  }
+}
+
 // Reports of the gesture check in the studio, put into local/bench/checks by hand.
 const CHECKS = join(process.argv[2]!, 'checks');
 const checks = existsSync(CHECKS) ? readdirSync(CHECKS).filter((one) => one.endsWith('.json')) : [];

@@ -5,6 +5,7 @@
  *   node test/bench/extract.mjs talking [name]   local/bench/talking/*.mp4
  *   node test/bench/extract.mjs films [pose]     local/bench/films/<pose>/*.mp4, for movements
  *   node test/bench/extract.mjs poses [pose]     local/bench/poses/<pose>/*.jpg, each held for a good second
+ *   node test/bench/extract.mjs user [name]      local/bench/user/*.mp4, a run through all gestures, with <name>.labels.json
  *
  * Films are looked at as often as in a call: 14 times a second.
  */
@@ -39,7 +40,7 @@ const server = createServer((req, res) => {
 }).listen(0, '127.0.0.1');
 await new Promise((resolve) => server.once('listening', resolve));
 
-const browser = await chromium.launch({ channel: 'chromium', headless: true });
+const browser = await chromium.launch({ channel: 'chromium', headless: true, args: ['--enable-gpu', '--use-angle=metal', '--ignore-gpu-blocklist'] });
 try {
   let page;
   /** A new page now and then: one that has looked at a few thousand pictures breaks down. */
@@ -70,9 +71,9 @@ try {
     return frames;
   };
 
-  if (what === 'talking') {
-    for (const film of readdirSync(join(BENCH, 'talking')).filter((name) => name.endsWith('.mp4') && (!only || name.startsWith(only)))) {
-      writeFileSync(join(out, `${basename(film, '.mp4')}.json`), JSON.stringify(await watch(join(BENCH, 'talking', film))));
+  if (what === 'talking' || what === 'user') {
+    for (const film of readdirSync(join(BENCH, what)).filter((name) => name.endsWith('.mp4') && (!only || name.startsWith(only)))) {
+      writeFileSync(join(out, `${basename(film, '.mp4')}.json`), JSON.stringify(await watch(join(BENCH, what, film))));
     }
   } else if (what === 'films') {
     for (const pose of folders(join(BENCH, 'films'))) {

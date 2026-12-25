@@ -9,7 +9,7 @@ import { MOVING, POSES, STILLS, VARIANTS, type Motion } from '../../fixtures/pos
 
 const SCALES = [['near', NEAR], ['far', FAR]] as const;
 const IDS = Object.keys(POSES) as GestureId[];
-const NEEDS_HISTORY: GestureId[] = ['clap', 'shrug'];
+const NEEDS_HISTORY: GestureId[] = ['clap', 'shrug', 'cheers'];
 
 /** What fires while the film runs. */
 function fired(frames: RawFrame[], sensitivity: Sensitivity = 'normal'): GestureId[] {

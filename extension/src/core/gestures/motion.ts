@@ -98,6 +98,10 @@ export class Recent {
 export interface Clapping {
   /** How often the hands changed between coming together and going apart in the last moments. */
   beats: number;
+  /** The same, counting only wide movements. */
+  wideBeats: number;
+  /** The body model saw the wrists well all the time. */
+  sure: boolean;
   /** How often the detector lost all hands or found one again. Clapping hands blur, resting ones do not. */
   blurs: number;
   /** Share of the time in which the hands were close to each other. */
@@ -106,25 +110,53 @@ export interface Clapping {
   at: Pt;
 }
 
-const NO_CLAPPING: Clapping = { beats: 0, blurs: 0, together: 0, at: { x: 0, y: Infinity } };
+const NO_CLAPPING: Clapping = { beats: 0, wideBeats: 0, sure: false, blurs: 0, together: 0, at: { x: 0, y: Infinity } };
 const CLAPS_MS = 1300;
 const CLOSE = 1.5;
+/** In face widths. Wrists that the body model only guesses tremble by more than the small swing. */
+const SMALL_SWING = 0.15;
+const WIDE_SWING = 0.3;
+const SURE = 0.5;
 
 /** Follows the distance between the hands: the wrists of the body model, which sees them also when they blur. */
 export class Claps {
-  private samples: { ts: number; gap: number; seen: boolean; at: Pt }[] = [];
+  private samples: { ts: number; gap: number; seen: boolean; sure: boolean; at: Pt }[] = [];
 
-  update(seen: boolean, wrists: [Pt, Pt] | null, ts: number): Clapping {
+  /** `seen`: the hand model finds a hand. `sureness`: how well the body model sees the wrists. */
+  update(seen: boolean, wrists: [Pt, Pt] | null, sureness: number, ts: number): Clapping {
     this.samples = this.samples.filter((s) => ts - s.ts <= CLAPS_MS);
-    if (wrists) this.samples.push({ ts, gap: dist(...wrists), seen, at: mid(...wrists) });
+    if (wrists) this.samples.push({ ts, gap: dist(...wrists), seen, sure: sureness > SURE, at: mid(...wrists) });
     const { samples } = this;
-    if (samples.length < 8 || ts - samples[0]!.ts < 0.7 * CLAPS_MS) return NO_CLAPPING;
+    if (samples.length < 5 || ts - samples[0]!.ts < 0.7 * CLAPS_MS) return NO_CLAPPING;
+    const gaps = samples.map((s) => s.gap);
     return {
-      beats: turns(samples.map((s) => s.gap), 0.15),
+      beats: turns(gaps, SMALL_SWING),
+      wideBeats: turns(gaps, WIDE_SWING),
+      sure: samples.every((s) => s.sure),
       blurs: samples.filter((s, i) => i > 0 && s.seen !== samples[i - 1]!.seen).length,
       together: samples.filter((s) => s.gap < CLOSE).length / samples.length,
       at: mean(samples.map((s) => s.at)),
     };
+  }
+}
+
+/** A single look says no more than this about the time around it. */
+const LOOK_MS = 250;
+
+/**
+ * Share of the last moments in which a condition was true. For signs whose parts are seen now and then:
+ * a glass hides the hand that holds it, and a laughing mouth opens and closes.
+ */
+export class Share {
+  private readonly runs = new Map<string, { ts: number; ms: number; on: boolean }[]>();
+
+  of(key: string, on: boolean, ts: number, windowMs: number): number {
+    const looks = this.runs.get(key) ?? [];
+    const last = looks.at(-1);
+    looks.push({ ts, ms: last ? Math.min(ts - last.ts, LOOK_MS) : 0, on });
+    while (ts - looks[0]!.ts > windowMs) looks.shift();
+    this.runs.set(key, looks);
+    return looks.reduce((sum, look) => sum + (look.on ? look.ms : 0), 0) / windowMs;
   }
 }
 
