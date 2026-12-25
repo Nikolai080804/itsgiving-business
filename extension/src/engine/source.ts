@@ -2,6 +2,7 @@
 import { mergeLibrary, type Library } from '../core/merge.ts';
 import type { MediaRef, MemeReaction, Pack, SoundItem } from '../core/types.ts';
 import type { Overrides, Settings, StoredBaseline } from '../shared/settings.ts';
+import { pictureWith } from './cast.ts';
 import type { Shelf } from './media.ts';
 
 export interface Source {
@@ -32,8 +33,10 @@ export function filesAhead(library: Library, settings: Settings): { ref: MediaRe
   const byGesture = settings.gestures ? active.filter((one) => one.gesture) : [];
   const rest = active.filter((one) => !byGesture.includes(one));
   const files: { ref: MediaRef; title: string; shelf: Shelf }[] = [];
-  for (const { title, sound, ...one } of [...byGesture, ...rest]) {
-    if (one.kind === 'meme') files.push({ ref: one.media, title, shelf: 'media' });
+  for (const one of [...byGesture, ...rest]) {
+    const { title, sound } = one;
+    const picture = one.kind === 'meme' ? one.media : pictureWith(one);
+    if (picture) files.push({ ref: picture, title, shelf: 'media' });
     if (sound && settings.sounds) files.push({ ref: sound, title, shelf: 'sounds' });
   }
   return files;

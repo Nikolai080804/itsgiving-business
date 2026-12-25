@@ -36,6 +36,9 @@ export interface EffectScene {
   params: Record<string, string | number>;
   /** Whatever an effect must remember between frames, e.g. where a card was put. Starts empty. */
   memory: Record<string, unknown>;
+  /** party: a picture that is shown with it, owned by the media cache like those of a meme. */
+  frames?: ImageBitmap[];
+  delays?: number[];
 }
 
 export interface ActiveScene {
@@ -54,11 +57,8 @@ export interface DrawContext {
   h: number;
   /** 0..1 of the picture. Already mirrored when drawing the user's own mirrored preview. */
   anchors: Anchors;
-  /** Puts the person back on top of what has been drawn. Does nothing without a mask. */
-  drawPerson(): void;
+  /** True while the person's outline is known well enough to put something behind them, see trust.ts. */
   hasPerson: boolean;
-  /** The person as a flat shape in one colour, as seen `agoMs` ago. False without a mask. */
-  drawShape(colour: string, agoMs: number, place: (ctx: OffscreenCanvasRenderingContext2D) => void): boolean;
   /** The camera picture again, enlarged around a point of this pass. */
   drawZoomed(scale: number, x: number, y: number): void;
 }

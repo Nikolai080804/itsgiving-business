@@ -16,7 +16,7 @@ class FakeContext {
         if (key in target) return target[key as keyof FakeContext];
         if (key === 'measureText') return (text: string) => ({ width: text.length * 50 });
         // Gradients and pixel buffers are handed back to the drawing code, so they must exist.
-        if (key === 'createLinearGradient' || key === 'createRadialGradient') return () => ({ addColorStop: () => {} });
+        if (/^create(Linear|Radial|Conic)Gradient$/.test(key)) return () => ({ addColorStop: () => {} });
         if (key === 'createImageData') return (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) });
         return (...args: unknown[]) => {
           if (key === 'fillText') target.texts.push(String(args[0]));
@@ -91,21 +91,22 @@ describe('renderer', () => {
     expect(errors).toEqual([]);
   });
 
-  it('keeps old shapes of the person only while the party draws them', () => {
-    const made = (scene: Scene): number => {
-      clearSprites();
-      const renderer = createRenderer();
-      const mask = new Float32Array(16 * 9).fill(1);
-      for (let t = 0; t < 1500; t += 100) {
-        renderer.setMask(mask, 16, 9, 1000 + t);
-        renderer.compose(frame, [show(scene, t, 5, 5000)], anchors);
-      }
+  it('shows the picture an effect brings along, and does without it', () => {
+    class Dancer extends FakeBitmap {}
+    const picture = new Dancer(340, 282) as unknown as ImageBitmap;
+    const drawn = (scene: Scene): number => {
+      const errors: unknown[] = [];
+      const renderer = createRenderer({ onError: (e) => errors.push(e) });
       canvases = [];
-      renderer.setMask(mask, 16, 9, 2600);
-      return canvases.length;
+      renderer.compose(frame, [show(scene, 1500, 5, 5000)], anchors);
+      expect(errors).toEqual([]);
+      return canvases.flatMap((one) => one.ctx?.calls ?? []).filter((call) => call.startsWith('drawImage(Dancer')).length;
     };
-    expect(made(effect('rainbow'))).toBe(0);
-    expect(made(effect('party'))).toBe(1);
+    expect(drawn(effect('party'))).toBe(0);
+    expect(drawn({ ...effect('party'), frames: [picture], delays: [40] })).toBe(1);
+    // Closed too early or broken: the scene goes, the camera picture stays.
+    (picture as unknown as FakeBitmap).broken = true;
+    expect(() => createRenderer().compose(frame, [show({ ...effect('party'), frames: [picture], delays: [40] }, 1500)], anchors)).not.toThrow();
   });
 
   it('draws the same thing twice for the same moment', () => {

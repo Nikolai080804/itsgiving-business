@@ -6,10 +6,12 @@ import { loadFonts } from './fonts.ts';
 import type { ResolveUrl } from './fonts.ts';
 import { facePx, flip, unitOf } from './layout.ts';
 import { drawMeme } from './meme.ts';
+import { Till } from './bills/till.ts';
 import type { Pass } from './pass.ts';
 import { glide } from './pass.ts';
 import { PersonLayer } from './person.ts';
 import { clearSprites } from './sprites.ts';
+import type { Verdict } from './trust.ts';
 
 type Ctx = OffscreenCanvasRenderingContext2D;
 type Picture = ImageBitmap | OffscreenCanvas;
@@ -28,6 +30,8 @@ export interface RendererOptions {
   resolveUrl?: ResolveUrl;
   /** Told once per showing that had to be dropped. */
   onError?: (error: unknown, scene: Scene) => void;
+  /** Uses the graphics path even where it is emulated in software. For the storyboard. */
+  slowIsFine?: boolean;
 }
 
 const MAX_SHOWINGS = 24;
@@ -56,15 +60,18 @@ export class CanvasRenderer implements Renderer {
   #canvas: OffscreenCanvas | null = null;
   #ctx: Ctx | null = null;
   #person = new PersonLayer();
+  #till: Till;
   #showings = new Map<string, Showing>();
   #options: RendererOptions;
 
   constructor(options: RendererOptions = {}) {
     this.#options = options;
+    this.#till = new Till(options.slowIsFine);
   }
 
   async init(): Promise<void> {
-    await loadFonts(this.#options.resolveUrl ?? ((path) => chrome.runtime.getURL(path)));
+    const resolveUrl = this.#options.resolveUrl ?? ((path: string) => chrome.runtime.getURL(path));
+    await Promise.all([loadFonts(resolveUrl), this.#till.load(resolveUrl)]);
     // Anything painted before that has the wrong letters.
     clearSprites();
   }
@@ -73,12 +80,18 @@ export class CanvasRenderer implements Renderer {
     return scenes.some((a) => a.scene.type === 'effect' && WITH_PERSON.has(a.scene.effect) && !this.#showings.get(keyOf(a))?.failed);
   }
 
-  setMask(data: Float32Array | null, width: number, height: number, now = performance.now()): void {
-    this.#person.setMask(data, width, height, now);
+  setMask(data: Float32Array | null, width: number, height: number): void {
+    this.#person.setMask(data, width, height);
+  }
+
+  /** What the check of the person's outline found last. For the storyboard. */
+  get verdict(): Verdict {
+    return this.#person.verdict;
   }
 
   compose(frame: Picture, scenes: ActiveScene[], anchors: Anchors): ImageBitmap {
-    this.#person.newFrame();
+    this.#person.see(anchors.face);
+    this.#till.newFrame();
     return this.#paint(frame, scenes, anchors, false);
   }
 
@@ -174,9 +187,7 @@ export class CanvasRenderer implements Renderer {
       h,
       u: unitOf(w, h),
       anchors: mirrored ? mirrorAnchors(anchors) : anchors,
-      hasPerson: this.#person.ready,
-      drawPerson: () => this.#person.draw(ctx, frame, mirrored),
-      drawShape: (colour, agoMs, place) => this.#person.drawShape(ctx, { w, h }, mirrored, colour, agoMs, place),
+      hasPerson: this.#person.trusted,
       drawZoomed: (scale, zx, zy) => {
         ctx.save();
         ctx.translate(zx, zy);
@@ -187,6 +198,9 @@ export class CanvasRenderer implements Renderer {
         ctx.restore();
       },
       mirrored,
+      frame,
+      outline: this.#person.outline,
+      till: this.#till,
       face: { x, y, w: fw, h: fh },
       sawFace: s.sawFace,
       memo: scene.type === 'effect' ? scene.memory : s.memo,
