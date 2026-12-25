@@ -135,7 +135,7 @@ export interface BridgeKeyMessage {
   key: string;
 }
 
-/** What the engine answers to 'fire', 'fire-quote' and 'random'. False: the call is not in front, or has no camera. */
+/** What the engine answers to 'fire', 'fire-quote', 'random' and 'sound'. False: the call is not in front, has no camera, or its mic does not take our sounds. */
 export interface FireAnswer {
   shown: boolean;
 }
@@ -146,10 +146,12 @@ export type RuntimeMessage =
   | { m: 'status?' }
   /** To one tab. The bridge answers with true when it is connected to this version of the extension. */
   | { m: 'here?' }
-  /** These three are answered with a FireAnswer. */
+  /** These four are answered with a FireAnswer. */
   | { m: 'fire'; reactionId: string }
   | { m: 'fire-quote'; characterId: string; quoteId?: string }
   | { m: 'random' }
+  /** Only a sound from the library, over whatever is on screen. */
+  | { m: 'sound'; soundId: string }
   | { m: 'clear' }
   /** Uploads or overrides changed: reload the library. */
   | { m: 'library-changed' };

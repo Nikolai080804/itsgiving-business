@@ -3,7 +3,8 @@
  *
  * pack/ holds what may be shared. Most famous memes belong to somebody, so their pictures are not in
  * this repository. They live in local/ next to it, which git ignores. A build on a computer that has
- * them is complete, every other build leaves those entries out.
+ * them is complete. In every other build those memes are there without a picture: their caption stands
+ * over the person's own camera picture, and the user can add a picture in the studio.
  */
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -16,7 +17,7 @@ const LOCAL_SHELVES = { media: join(LOCAL, 'memes') };
 
 const json = async (name) => JSON.parse(await readFile(join(SHARED, name), 'utf8'));
 
-/** @param {{ free?: boolean }} [options] free leaves out everything that is only in local/. */
+/** @param {{ free?: boolean }} [options] free leaves out every picture that is only in local/. */
 export async function loadPack({ free = false } = {}) {
   const [reactions, { characters, requestPhrases }, sounds] = await Promise.all([json('reactions.json'), json('characters.json'), json('sounds.json')]);
   const files = [];
@@ -37,13 +38,11 @@ export async function loadPack({ free = false } = {}) {
   const soundOf = new Map(sounds.map((one) => [one.id, { ...one, media: ref('sounds', one.media), origin: 'pack' }]));
   const pack = {
     version: 2,
-    reactions: reactions.flatMap((one) => {
+    reactions: reactions.map((one) => {
       const sound = one.sound ? soundOf.get(one.sound) : null;
       if (one.sound && !sound) throw new Error(`pack/reactions.json: ${one.id} wants the sound ${one.sound}, which is not in sounds.json`);
       const full = { enabled: true, origin: 'pack', ...one, sound: sound?.media ?? null };
-      if (one.kind !== 'meme') return [full];
-      const media = ref('media', one.media);
-      return media ? [{ ...full, media }] : [];
+      return one.kind === 'meme' ? { ...full, media: ref('media', one.media) } : full;
     }),
     characters: characters.map((one) => ({ enabled: true, ...one })),
     sounds: [...soundOf.values()].filter((one) => one.media),
@@ -59,6 +58,6 @@ export async function buildPack(outDir, options) {
   await Promise.all(['media', 'sounds'].map((shelf) => mkdir(join(target, shelf), { recursive: true })));
   await Promise.all(files.map(({ from, to }) => cp(from, join(target, to))));
   await writeFile(join(target, 'pack.json'), JSON.stringify(pack));
-  const left = missing.length ? `, left out ${missing.length} whose picture is not on this computer` : '';
+  const left = missing.length ? `, ${missing.length} of them as lettering, their pictures are not in this build` : '';
   return `pack: ${pack.reactions.length} reactions, ${pack.characters.length} film characters, ${pack.sounds.length} sounds${left}`;
 }

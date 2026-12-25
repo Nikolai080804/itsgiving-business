@@ -1,8 +1,10 @@
 /** A meme while it is being edited. Lists are plain text with one entry per line. Pure. */
-import type { Layout, MediaRef, MemeReaction, Reaction } from '../../../core/types.ts';
+import type { Layout, MediaRef, Reaction, UserMeme } from '../../../core/types.ts';
 
 export interface Draft {
   title: string;
+  /** Null for effects, and for memes that come without a picture. */
+  media: MediaRef | null;
   captions: string;
   gesture: string | null;
   phrases: string;
@@ -16,6 +18,7 @@ export const LIMITS = { title: 80, entries: 12, caption: 120, phrase: 80 } as co
 
 export const draftOf = (reaction: Reaction): Draft => ({
   title: reaction.title,
+  media: reaction.kind === 'meme' ? reaction.media : null,
   captions: reaction.kind === 'meme' ? reaction.captions.join('\n') : '',
   gesture: reaction.gesture,
   phrases: reaction.phrases.join('\n'),
@@ -49,7 +52,10 @@ export function applyDraft<T extends Reaction>(reaction: T, draft: Draft): T {
     layout: draft.layout,
     durationMs: draft.durationMs,
   };
-  if (out.kind === 'meme') out.captions = linesOf(draft.captions, LIMITS.caption);
+  if (out.kind === 'meme') {
+    out.captions = linesOf(draft.captions, LIMITS.caption);
+    out.media = draft.media;
+  }
   return out as T;
 }
 
@@ -63,7 +69,7 @@ export function problemWith(draft: Draft): string | null {
 /** One common word would go off in the middle of normal talk. */
 export const riskyPhrases = (draft: Draft): string[] => linesOf(draft.phrases.toLowerCase(), LIMITS.phrase).filter((p) => !p.includes(' '));
 
-export const newMeme = (id: string, title: string): MemeReaction => ({
+export const newMeme = (id: string, title: string): UserMeme => ({
   id,
   kind: 'meme',
   title,

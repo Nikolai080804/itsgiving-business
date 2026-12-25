@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { MemeReaction, SoundItem } from '../../../src/core/types.ts';
-import { deleteUserMeme, deleteUserSound, getFile, listUserMemes, listUserSounds, saveUserMeme, saveUserSound } from '../../../src/shared/library.ts';
+import type { UserMeme, SoundItem } from '../../../src/core/types.ts';
+import { deleteUserMeme, deleteUserPicture, deleteUserSound, getFile, listUserMemes, listUserSounds, saveUserMeme, saveUserPicture, saveUserSound } from '../../../src/shared/library.ts';
 import { loadMutedCharacters, loadOverrides, saveMutedCharacters, saveOverrides } from '../../../src/shared/store.ts';
 import { newMeme } from '../../../src/ui/studio/memes/draft.ts';
 import { exportBackup, importBackup, importedText, type Openers } from '../../../src/ui/studio/settings/backup.ts';
@@ -16,7 +16,7 @@ vi.stubGlobal('chrome', {
   },
 });
 
-const meme = (change: Partial<MemeReaction> = {}): MemeReaction => ({ ...newMeme('meme-1', 'Stonks'), captions: ['UP'], phrases: ['to the moon'], ...change });
+const meme = (change: Partial<UserMeme> = {}): UserMeme => ({ ...newMeme('meme-1', 'Stonks'), captions: ['UP'], phrases: ['to the moon'], ...change });
 const boo: SoundItem = { id: 'sound-1', title: 'Boo', media: { store: 'user', key: 'sound-1' }, durationMs: 1200, origin: 'user' };
 
 /** Stand-ins for the browser: a file is good unless it says "broken". */
@@ -130,6 +130,22 @@ describe('export and import', () => {
     await expect(importBackup(backup({ memes: Array(501).fill(null) }), openers())).rejects.toThrow('too many entries');
     await expect(importBackup({ size: 201 * 1024 * 1024 } as Blob, openers())).rejects.toThrow('The limit is 200 MB.');
   });
+});
+
+it('takes the own picture of a shipped meme along, but not over one that is already here', async () => {
+  const media = await saveUserPicture(new Blob(['me'], { type: 'image/png' }));
+  await saveOverrides({ stonks: { media }, fine: { media: { store: 'user', key: 'gone' } } });
+  const saved = await exportBackup();
+  const before = openers();
+  expect(await importBackup(saved, before)).toMatchObject({ changes: 0 });
+  expect(before.opened).toEqual([]);
+
+  await empty();
+  await deleteUserPicture(media);
+  expect(await importBackup(saved, openers())).toMatchObject({ changes: 1, skipped: 1 });
+  const { stonks } = await loadOverrides();
+  expect(stonks!.media!.key).not.toBe(media.key);
+  expect(await (await getFile(stonks!.media!.key))!.text()).toBe('me');
 });
 
 it('says what an import did', () => {

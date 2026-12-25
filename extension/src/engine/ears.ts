@@ -1,6 +1,7 @@
 /** Speech: tells the bridge when to listen, turns what was heard into requests. Nothing is stored. */
 import type { Library } from '../core/merge.ts';
 import type { Pack } from '../core/types.ts';
+import { SPEECH } from '../shared/features.ts';
 import type { BridgeCommand, BridgeMessage, VoiceStatus } from '../shared/protocol.ts';
 import type { Settings } from '../shared/settings.ts';
 import { IntentReader, type Intent } from '../voice/intents.ts';
@@ -28,7 +29,7 @@ export class Ears {
   }
 
   get on(): boolean {
-    return this.#settings.enabled && this.#settings.voice;
+    return SPEECH && this.#settings.enabled && this.#settings.voice;
   }
 
   configure(settings: Settings, library: Library, pack: Pack): void {

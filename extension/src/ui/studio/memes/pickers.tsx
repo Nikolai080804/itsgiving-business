@@ -1,4 +1,5 @@
 import type { MediaRef, SoundItem } from '../../../core/types.ts';
+import { SPEECH } from '../../../shared/features.ts';
 import { GESTURES } from '../../../core/gestures/catalog.ts';
 import { Button, Field } from '../../components/controls.tsx';
 import { gestureOf } from '../../lib/describe.ts';
@@ -16,7 +17,7 @@ export function GestureSelect(p: { value: string | null; own: string; library: L
   const chosen = gestureOf(p.value);
   const others = chosen ? users(chosen.id) : [];
   const hint = !chosen
-    ? 'Without a gesture it only comes by phrase, click or at random.'
+    ? `Without a gesture it only comes by ${SPEECH ? 'phrase, ' : ''}click or at random.`
     : `${chosen.how}${others.length ? ` ${others.join(' and ')} ${others.length > 1 ? 'use' : 'uses'} it too, so they take turns.` : ''}`;
   return (
     <Field label="Gesture" hint={hint}>
@@ -57,7 +58,7 @@ export function SoundSelect(p: { value: MediaRef | null; sounds: SoundItem[]; vo
   const included = list('pack');
   const playing = chosen ? player.isPlaying(chosen.media) : false;
   return (
-    <Field label="Sound" hint={`Plays only while Sounds are on.${own.length ? '' : ' To use your own, save this first and add one under Sounds.'}`}>
+    <Field label="Sound" hint={'Plays only while Sounds are on. Add your own under Sounds.'}>
       {(id, note) => (
         <div class="with-button">
           <select id={id} class="os-feld" aria-describedby={note} value={chosen?.id ?? ''} onChange={(e) => p.onChange(p.sounds.find((s) => s.id === e.currentTarget.value)?.media ?? null)}>

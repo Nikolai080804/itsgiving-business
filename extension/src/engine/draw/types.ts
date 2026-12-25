@@ -7,7 +7,7 @@ export type Scene = MemeScene | FilmScene | EffectScene;
 export interface MemeScene {
   type: 'meme';
   layout: Layout;
-  /** One bitmap for stills, several for GIFs. Owned by the media cache: never close them here. */
+  /** One bitmap for stills, several for GIFs, none when the caption alone is the meme. Owned by the media cache: never close them here. */
   frames: ImageBitmap[];
   /** Milliseconds per frame, same length as frames. */
   delays: number[];

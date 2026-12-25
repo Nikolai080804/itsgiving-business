@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { character, effect, meme, pack } from './helpers.ts';
 import { Rig } from './harness.ts';
+import type { Settings } from '../../../src/shared/settings.ts';
 
 const stonks = meme('stonks', { gesture: 'thumb_up', captions: ['STONKS'] });
 const rain = effect('rain', { gesture: 'thumb_up' });
@@ -388,4 +389,56 @@ it('reports the status the popup expects', async () => {
   });
   rig.t += 3000;
   expect(rig.engine.status().video).toBe('waiting');
+});
+
+describe('a meme without a picture', () => {
+  const bare = (captions: string[]) => new Rig({}, pack({ reactions: [{ ...meme('stonks'), media: null, captions }] }));
+
+  it('is its caption, over the camera picture', async () => {
+    rig = await bare(['REVENUE UP 4 EUROS']).start();
+    await rig.run(200);
+    rig.engine.fire('stonks');
+    await rig.run(200);
+    expect(rig.scenes.at(-1)?.scene).toMatchObject({ type: 'meme', frames: [], caption: 'REVENUE UP 4 EUROS' });
+    expect(rig.engine.status().error).toBeNull();
+  });
+
+  it('shows its name when the user has deleted all captions', async () => {
+    rig = await bare([]).start();
+    await rig.run(200);
+    rig.engine.fire('stonks');
+    await rig.run(200);
+    expect(rig.scenes.at(-1)?.scene).toMatchObject({ caption: 'Title of stonks' });
+  });
+});
+
+describe('a sound without a picture', () => {
+  const horn = { id: 'air-horn', title: 'Air horn', media: { store: 'pack' as const, key: 'horn.mp3' }, durationMs: 100, origin: 'pack' as const };
+  const rigWith = (settings: Partial<Settings>) => new Rig(settings, pack({ sounds: [horn] })).start();
+  const sounds = (rig: Rig) => rig.sent.filter((message) => message.igb === 'sound').length;
+
+  it('goes into the call at once, without a camera and without anything on screen', async () => {
+    rig = await rigWith({ sounds: true });
+    rig.engine.receive({ igb: 'mic', mode: 'mixed' });
+    expect(rig.engine.playSound('air-horn')).toBe(true);
+    await rig.settle();
+    expect(sounds(rig)).toBe(1);
+    expect(rig.engine.status().lastShown).toBeNull();
+  });
+
+  it('says so when nobody would hear it', async () => {
+    const quiet = await rigWith({ sounds: false });
+    quiet.engine.receive({ igb: 'mic', mode: 'mixed' });
+    const early = await rigWith({ sounds: true });
+    early.engine.receive({ igb: 'mic', mode: 'raw' });
+    const off = await rigWith({ sounds: true, enabled: false });
+    off.engine.receive({ igb: 'mic', mode: 'mixed' });
+    for (const one of [quiet, early, off]) {
+      expect(one.engine.playSound('air-horn')).toBe(false);
+      await one.settle();
+      expect(sounds(one)).toBe(0);
+    }
+    early.engine.receive({ igb: 'mic', mode: 'mixed' });
+    expect(early.engine.playSound('no-such-sound')).toBe(false);
+  });
 });

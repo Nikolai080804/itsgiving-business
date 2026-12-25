@@ -79,3 +79,12 @@ dialog::backdrop { background: var(--os-schleier); }
   @keyframes from-right { from { transform: translateX(32px); opacity: 0; } }
   @keyframes rise { from { transform: translateY(8px); opacity: 0; } }
 }
+
+/* A meme without a picture shows its words, in letters that grow with the tile. */
+.thumb[data-kind='letters'] { container-type: inline-size; }
+.thumb[data-kind='letters'] > span { padding: 0 5cqw; text-align: center; text-wrap: balance; font: 400 18cqw / 1.17 'Anton', Impact, sans-serif; letter-spacing: 0; text-transform: uppercase; color: var(--os-tinte); }
+
+/* As the engine draws it over the camera picture, see engine/draw/lettering.ts. */
+.meme-caption { position: absolute; left: 0; right: 0; bottom: 4%; padding: 0 5%; text-align: center; text-wrap: balance; font: 400 9cqw / 1.12 'Anton', Impact, sans-serif; letter-spacing: 0; text-transform: uppercase; color: var(--os-logo-grund); -webkit-text-stroke: 0.14em var(--os-nacht); paint-order: stroke fill; }
+.link--quiet { color: var(--os-tinte-2); gap: var(--os-2); }
+.link--quiet:hover:not(:disabled) { color: var(--os-tinte); }

@@ -44,6 +44,8 @@ export interface ReactionOverride {
   gesture?: string | null;
   phrases?: string[];
   captions?: string[];
+  /** The user's own picture for a shipped meme. */
+  media?: import('../core/types.ts').MediaRef;
   sound?: import('../core/types.ts').MediaRef | null;
   layout?: import('../core/types.ts').Layout;
   durationMs?: number;

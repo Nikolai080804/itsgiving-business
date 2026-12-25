@@ -5,6 +5,7 @@
  * Also gets Chrome's language pack when it is missing. Chrome only starts install() shortly after a
  * click on that very page. So a missing pack is not a dead end: the next click into the call fetches it.
  */
+import { SPEECH } from '../shared/features.ts';
 import type { BridgeCommand, BridgeMessage, MicProcessing, VoiceStatus } from '../shared/protocol.ts';
 import { installLanguagePack, languagePack, Recognizer, type RecognizerOptions } from '../voice/recognizer.ts';
 import type { MicButton } from './muted.ts';
@@ -97,6 +98,8 @@ export class Listening {
   }
 
   listen(command: Listen): void {
+    // The last lock: this is the only place that opens a microphone for speech.
+    if (!SPEECH) return this.quiet();
     this.#command = command;
     this.#tries = 0;
     this.#update();

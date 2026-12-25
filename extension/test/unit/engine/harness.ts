@@ -1,6 +1,6 @@
 import type { GestureId } from '../../../src/core/gestures/catalog.ts';
 import { seededRandom } from '../../../src/core/picker.ts';
-import type { MemeReaction, Pack, RawFrame, SoundItem } from '../../../src/core/types.ts';
+import type { UserMeme, Pack, RawFrame, SoundItem } from '../../../src/core/types.ts';
 import { Engine } from '../../../src/engine/engine.ts';
 import { MediaStore } from '../../../src/engine/media.ts';
 import type { Detector, Parts } from '../../../src/engine/pace.ts';
@@ -20,7 +20,7 @@ export class Rig {
   commands: BridgeCommand[] = [];
   settings: Settings;
   overrides: Overrides = {};
-  userMemes: MemeReaction[] = [];
+  userMemes: UserMeme[] = [];
   userSounds: SoundItem[] = [];
   muted: string[] = [];
   /** Every bitmap that came in as a camera frame. */

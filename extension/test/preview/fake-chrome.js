@@ -8,19 +8,19 @@
     runtime: {
       id: 'preview',
       getURL: (path) => `${location.origin}/${path}`,
-      sendMessage: async (message) => (message.m === 'status?' ? copy(setup.status) : undefined),
+      sendMessage: async (message) => (message.m === 'status?' ? copy(setup.status) : /^(fire|random|sound)/.test(message.m) ? { shown: true } : undefined),
       onMessage: { addListener() {}, removeListener() {} },
       openOptionsPage: async () => {},
     },
+    action: { getUserSettings: async () => ({ isOnToolbar: setup.pinned === true }) },
     tabs: {
       query: async () => [{ id: 1, url: setup.tabUrl }],
-      sendMessage: async (_id, message) => (message.m === 'status?' ? copy(setup.status) : undefined),
+      sendMessage: async (_id, message) => (message.m === 'status?' ? copy(setup.status) : message.m === 'here?' ? setup.connected : undefined),
       create: async () => {},
     },
     commands: {
       getAll: async () => [
         { name: 'toggle-all', shortcut: '⌥⇧M' },
-        { name: 'toggle-voice', shortcut: '⌥⇧V' },
         { name: 'random-meme', shortcut: '⌥⇧R' },
         { name: 'clear', shortcut: '⌥⇧X' },
       ],

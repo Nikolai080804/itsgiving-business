@@ -1,5 +1,5 @@
 /**
- * Packs the extension for giving away: this-couldve-been-a-meme-<version>.zip, without the memes that
+ * Packs the extension for giving away: meme-business-<version>.zip, without the memes that
  * belong to somebody. A zip of dist/ would contain them.
  */
 import { execFileSync } from 'node:child_process';
@@ -10,7 +10,7 @@ import { loadPack } from './pack.mjs';
 const ROOT = join(import.meta.dirname, '..');
 const FOLDER = join(ROOT, 'dist-free');
 const { version } = JSON.parse(readFileSync(join(ROOT, 'public/manifest.json'), 'utf8'));
-const target = join(ROOT, `this-couldve-been-a-meme-${version}.zip`);
+const target = join(ROOT, `meme-business-${version}.zip`);
 
 execFileSync('node', [join(ROOT, 'scripts/build.mjs'), '--free'], { stdio: 'inherit' });
 

@@ -97,6 +97,11 @@ chrome.runtime.onMessage.addListener((message: RuntimeMessage | BridgeKeyMessage
       return show(() => running.fireQuote(message.characterId, message.quoteId));
     case 'random':
       return show(() => running.random());
+    case 'sound':
+      // Needs the mic, not the camera.
+      if (document.visibilityState !== 'visible' || !running.playSound(message.soundId)) return later((): FireAnswer => ({ shown: false }));
+      respond({ shown: true } satisfies FireAnswer);
+      return undefined;
     case 'clear':
       running.clear();
       break;

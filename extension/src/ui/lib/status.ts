@@ -26,23 +26,30 @@ export function pickStatus(answers: (EngineStatus | null | undefined)[]): Engine
   return real.find((a) => a.video === 'live') ?? real[0] ?? null;
 }
 
-export function statusLine(o: { enabled: boolean; status: EngineStatus | null; activeSite: string | null; connected: boolean }): Line {
-  if (!o.enabled) return { text: 'Switched off. Your camera goes through unchanged.', tone: 'quiet' };
-  const { status } = o;
+interface Situation {
+  settings: Pick<Settings, 'enabled' | 'sounds'>;
+  status: EngineStatus | null;
+  activeSite: string | null;
+  connected: boolean;
+}
+
+/** One line for everything, so each text fits into the popup's width: 44 characters at most. */
+export function statusLine({ settings, status, activeSite, connected }: Situation): Line {
+  if (!settings.enabled) return { text: 'Off, your camera goes through unchanged', tone: 'quiet' };
   if (!status) {
-    if (o.activeSite && !o.connected) return { text: `Reload this tab once, then it works in ${o.activeSite}.`, tone: 'problem' };
+    if (activeSite && !connected) return { text: 'Reload this tab once to start', tone: 'problem' };
     // The engine starts with the camera.
-    if (o.activeSite) return { text: `Turn on your camera in ${o.activeSite}.`, tone: 'quiet' };
-    return { text: 'Open a call and turn on your camera.', tone: 'quiet' };
+    return { text: activeSite ? `Turn on your camera in ${activeSite}` : 'Join a call with your camera on', tone: 'quiet' };
   }
+  if (soundsNeedRejoin(settings, status)) return { text: 'Reload the call so others hear sounds', tone: 'problem' };
   const where = siteName(status.host) ?? status.host;
   if (status.video === 'waiting') {
     // The error can be an old, small one, so this does not claim that nothing works.
-    if (status.error) return { text: 'Something went wrong. If your camera is on, reload this tab.', tone: 'problem' };
-    return { text: `Turn on your camera in ${where}. If it is on, wait a moment.`, tone: 'quiet' };
+    if (status.error) return { text: 'Camera on, but no memes? Reload this tab', tone: 'problem' };
+    return { text: `Turn on your camera in ${where}`, tone: 'quiet' };
   }
-  if (status.detector === 'failed') return { text: 'Gesture detection could not start. Memes work by click.', tone: 'problem' };
-  if (status.detector === 'loading') return { text: `Live in ${where}. Gestures start in a moment.`, tone: 'live' };
+  if (status.detector === 'failed') return { text: 'Gestures did not start, clicks still work', tone: 'problem' };
+  if (status.detector === 'loading') return { text: `Live in ${where}, gestures are loading`, tone: 'live' };
   return { text: `Live in ${where}`, tone: 'live' };
 }
 

@@ -1,4 +1,5 @@
 import { useEffect } from 'preact/hooks';
+import { SPEECH } from '../../shared/features.ts';
 import { Switch } from '../components/controls.tsx';
 import { Icon, type IconName } from '../components/Icon.tsx';
 import { Toasts } from '../components/toast.tsx';
@@ -16,7 +17,7 @@ const NAV: { route: Route; label: string; icon: IconName }[] = [
   { route: 'stage', label: 'Stage', icon: 'stage' },
   { route: 'memes', label: 'Memes', icon: 'memes' },
   { route: 'sounds', label: 'Sounds', icon: 'sounds' },
-  { route: 'quotes', label: 'Quotes', icon: 'quotes' },
+  ...(SPEECH ? [{ route: 'quotes', label: 'Quotes', icon: 'quotes' } as const] : []),
   { route: 'settings', label: 'Settings', icon: 'settings' },
 ];
 
@@ -43,7 +44,7 @@ export function Studio() {
 
   useEffect(() => {
     const page = NAV.find((n) => n.route === route)?.label ?? 'Welcome';
-    document.title = `${page} | This could've been a meme`;
+    document.title = `${page} | Meme Business`;
   }, [route]);
 
   if (error) {
@@ -65,7 +66,7 @@ export function Studio() {
     <div class="studio">
       <header class="studio-head">
         <a class="os-wortmarke" href="#stage">
-          This could've been a meme
+          Meme Business
         </a>
         <label class="studio-master">
           <span class="os-text-klein">{settings.enabled ? 'On in your calls' : 'Off in your calls'}</span>
@@ -96,7 +97,7 @@ function Loading() {
   return (
     <div class="studio" aria-busy="true">
       <header class="studio-head">
-        <span class="os-wortmarke">This could've been a meme</span>
+        <span class="os-wortmarke">Meme Business</span>
       </header>
       <nav aria-hidden="true" />
       <main>

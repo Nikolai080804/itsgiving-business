@@ -18,19 +18,21 @@ export function Switch(p: { label: string; checked: boolean; onChange: (on: bool
   );
 }
 
-/** A switch with its name and one line about what it does. The whole row can be clicked. */
-export function SwitchRow(p: { title: string; hint: string; checked: boolean; onChange: (on: boolean) => void; children?: ComponentChildren }) {
+/** A switch with its name and, where the name does not say it all, one line about what it does. The whole row can be clicked. */
+export function SwitchRow(p: { title: string; hint?: string; checked: boolean; onChange: (on: boolean) => void; children?: ComponentChildren }) {
   const id = useId();
   return (
     <div class="switch-row">
       <label class="switch-row-main" for={id}>
         <span>
           <span class="switch-row-title">{p.title}</span>
-          <span class="os-notiz" id={`${id}-hint`}>
-            {p.hint}
-          </span>
+          {p.hint && (
+            <span class="os-notiz" id={`${id}-hint`}>
+              {p.hint}
+            </span>
+          )}
         </span>
-        <Switch id={id} label={p.title} checked={p.checked} onChange={p.onChange} describedBy={`${id}-hint`} />
+        <Switch id={id} label={p.title} checked={p.checked} onChange={p.onChange} describedBy={p.hint && `${id}-hint`} />
       </label>
       {p.children}
     </div>

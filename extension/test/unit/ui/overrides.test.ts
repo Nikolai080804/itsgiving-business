@@ -34,6 +34,14 @@ describe('changes to a shipped meme', () => {
     expect(overrideFor(stonks, { ...stonks, ...changed, layout: 'side' } as MemeReaction)).toEqual({ enabled: false });
   });
 
+  it('keeps a picture of the user, and forgets it when it is taken away again', () => {
+    const bare = { ...stonks, media: null };
+    const mine = { store: 'user', key: 'picture-1' } as const;
+    expect(overrideFor(bare, { ...bare, media: mine })).toEqual({ media: mine });
+    expect(overrideFor(bare, { ...bare })).toBeNull();
+    expect(overrideFor(stonks, { ...stonks, media: mine })).toEqual({ media: mine });
+  });
+
   it('calls a meme changed when more than its switch differs', () => {
     const all = { stonks: { enabled: false }, drake: { enabled: true, gesture: null } };
     expect([isEdited(all, 'stonks'), isEdited(all, 'drake'), isEdited(all, 'fine'), isEdited(all, 'toString')]).toEqual([false, true, false, false]);

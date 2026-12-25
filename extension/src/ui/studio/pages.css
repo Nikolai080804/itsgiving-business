@@ -43,7 +43,7 @@
 .gesture-name > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
 
 /* Memes */
-.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: var(--os-6) 0 var(--os-4); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: var(--os-4); }
 .meme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(216px, 1fr)); gap: var(--os-5) var(--os-4); }
 .meme-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--os-2); align-content: start; min-width: 0; }
 .meme-open { padding: 0; border: 1px solid var(--os-linie); border-radius: var(--os-radius-karte); background: none; overflow: hidden; cursor: pointer; transition: border-color var(--os-dauer-aus) var(--ease-standard); }
@@ -51,12 +51,15 @@
 .meme-card[data-off='true'] .meme-open { opacity: 0.45; }
 .meme-name { display: flex; align-items: center; justify-content: space-between; gap: var(--os-2); }
 .meme-name h2 { cursor: pointer; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.marks { display: flex; flex-wrap: wrap; gap: 4px; }
-.marks .os-kat { display: block; max-width: 100%; line-height: 22px; overflow: hidden; text-overflow: ellipsis; }
-.marks .os-kat::before { display: inline-block; margin-right: 6px; vertical-align: middle; }
+
+.meme-cue { display: flex; justify-content: space-between; gap: var(--os-2); margin-top: calc(-1 * var(--os-1)); font-size: 13px; color: var(--os-tinte-3); }
+.meme-cue > :first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.own-picture { display: grid; gap: var(--os-3); font-size: 14px; color: var(--os-tinte-2); }
+.own-picture .buttons { align-items: center; gap: var(--os-2) var(--os-4); }
+.own-picture > [role='alert']:empty { display: none; }
 
 .preview { margin: 0; display: grid; gap: var(--os-2); }
-.preview-frame { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--os-radius-karte); background: var(--os-flaeche-3); }
+.preview-frame { position: relative; container-type: inline-size; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--os-radius-karte); background: var(--os-flaeche-3); }
 .preview-frame > svg { position: absolute; inset: 0; fill: var(--os-linie-stark); }
 .preview-meme { position: absolute; display: grid; place-items: center; container-type: size; }
 .preview-picture { position: relative; width: min(100cqw, 100cqh * var(--shape)); aspect-ratio: var(--shape); container-type: size; }
@@ -66,15 +69,15 @@
 .preview-frame[data-layout='side'] .preview-meme { left: 1.5%; top: 10%; width: 38%; }
 .preview-frame[data-layout='lower'] .preview-meme { left: 27%; bottom: 2%; height: 44%; }
 .preview-frame[data-layout='full'] .preview-meme { inset: 0; width: 100%; height: 100%; }
-.meme-caption { position: absolute; left: 0; right: 0; bottom: 2%; padding: 0 4%; text-align: center; font-family: 'Anton', var(--font-os); font-weight: 400; font-size: 9cqw; line-height: 1.1; letter-spacing: 0; text-transform: uppercase; color: var(--os-logo-grund); -webkit-text-stroke: 0.1em var(--os-nacht); paint-order: stroke fill; }
 .preview-effect { position: absolute; inset: auto 0 0; padding: var(--os-3); text-align: center; font-size: 13px; color: var(--os-tinte-2); background: var(--os-flaeche); }
 .preview figcaption { display: flex; justify-content: space-between; font-size: 13px; }
 
 /* Sounds */
-.volume-row { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); align-items: center; gap: var(--os-6); margin: var(--os-6) 0 var(--os-4); }
+.volume-row { max-width: 420px; margin-bottom: var(--os-4); }
 .sound-list { border-top: 1px solid var(--os-linie); }
 .sound-list .os-zeile { display: grid; grid-template-columns: 36px 220px auto minmax(0, 1fr) 56px 76px; }
 .sound-list .os-zeile-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sound-list:not(:has(.sound-actions)) .os-zeile { grid-template-columns: 36px 220px auto minmax(0, 1fr) 56px; }
 .sound-users { grid-column: 4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sound-list .os-zeile-meta { text-align: right; }
 .sound-actions { display: flex; }

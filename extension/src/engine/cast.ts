@@ -41,20 +41,21 @@ export class Cast {
         release: () => {},
       };
     }
-    const picture = await this.#o.media.picture(reaction.media, reaction.title);
+    const picture = reaction.media && (await this.#o.media.picture(reaction.media, reaction.title));
+    const caption = this.#o.picker.caption(reaction.id, reaction.captions);
     return {
       ...base,
       gesture: cause === 'gesture' ? reaction.gesture : null,
       scene: {
         type: 'meme',
         layout: this.#layout(reaction.layout),
-        frames: picture.frames,
-        delays: picture.delays,
+        frames: picture?.frames ?? [],
+        delays: picture?.delays ?? [],
         // The card that stands in for a broken file already carries the title.
-        caption: picture.broken ? '' : this.#o.picker.caption(reaction.id, reaction.captions),
+        caption: picture ? (picture.broken ? '' : caption) : caption || reaction.title,
         captionRoom: reaction.captionRoom ?? CAPTION_ROOM,
       },
-      release: () => picture.release(),
+      release: () => picture?.release(),
     };
   }
 

@@ -10,9 +10,9 @@ describe('how a meme is fired, in words', () => {
     expect(howToFire({ ...meme, phrases: [] })).toBe('Thumb up');
     expect(cue(meme)).toBe('Thumb up');
     expect(cue({ gesture: null, phrases: ['buy high sell low'] })).toBe('"buy high sell low"');
-    expect(cue({ gesture: null, phrases: [] })).toBe('Click only');
+    expect(cue({ gesture: null, phrases: [] })).toBe('By click');
     expect(howToFire({ ...meme, gesture: null })).toBe('Say "to the moon"');
-    expect(howToFire({ gesture: 'gone_from_a_later_version', phrases: [] })).toBe('Only by click or at random');
+    expect(howToFire({ gesture: 'gone_from_a_later_version', phrases: [] })).toBe('By click');
   });
 });
 

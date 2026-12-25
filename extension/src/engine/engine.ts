@@ -162,6 +162,14 @@ export class Engine {
     if (reaction && this.#on) void this.#show.reaction(reaction, 'user');
   }
 
+  /** Plays a sound into the call without a picture. False when nobody in the call would hear it. */
+  playSound(soundId: string): boolean {
+    const sound = this.#library.sounds.find((one) => one.id === soundId);
+    if (!sound || !this.#on || !this.#settings.sounds || this.#mic !== 'mixed') return false;
+    void this.#show.sound(sound.media);
+    return true;
+  }
+
   /** The stop button: takes everything off the screen and stops sounds. */
   clear(): void {
     this.#frames.forgetPose();

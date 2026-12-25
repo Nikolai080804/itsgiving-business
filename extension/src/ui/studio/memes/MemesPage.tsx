@@ -1,8 +1,8 @@
 import { useCallback, useState } from 'preact/hooks';
-import type { MemeReaction, Reaction } from '../../../core/types.ts';
+import type { Reaction, UserMeme } from '../../../core/types.ts';
 import type { Overrides } from '../../../shared/settings.ts';
 import { newId, saveUserMeme } from '../../../shared/library.ts';
-import { Horizon, pasteKey, UploadZone, type Refused } from '../../components/UploadZone.tsx';
+import { pasteKey, UploadZone, type Refused } from '../../components/UploadZone.tsx';
 import { toast, toastError } from '../../components/toast.tsx';
 import { libraryChanged, saveShipped } from '../../lib/library.ts';
 import { isEdited } from '../../lib/overrides.ts';
@@ -15,14 +15,12 @@ import { MemeEditor } from './MemeEditor.tsx';
 const FILTERS = {
   all: { label: 'All', test: () => true },
   mine: { label: 'Mine', test: (r: Reaction) => r.origin === 'user' },
-  gestures: { label: 'Gestures', test: (r: Reaction) => r.gesture !== null },
-  speech: { label: 'Speech', test: (r: Reaction) => r.phrases.length > 0 },
   changed: { label: 'Changed', test: (r: Reaction, overrides: Overrides) => isEdited(overrides, r.id) },
 };
 type Filter = keyof typeof FILTERS;
 
 export interface Upload {
-  meme: MemeReaction;
+  meme: UserMeme;
   file: Blob;
 }
 
@@ -56,8 +54,8 @@ export function MemesPage({ settings, library, reload }: PageProps) {
   }, []);
 
   const save = async (reaction: Reaction, file?: Blob) => {
-    if (reaction.origin === 'user') await saveUserMeme(reaction as MemeReaction, file);
-    else await saveShipped(reaction);
+    if (reaction.origin === 'user') await saveUserMeme(reaction as UserMeme, file);
+    else await saveShipped(reaction, file);
     await reload();
     void libraryChanged();
   };
@@ -65,17 +63,18 @@ export function MemesPage({ settings, library, reload }: PageProps) {
 
   const { reactions, overrides } = library;
   const passing = (key: Filter) => reactions.filter((r) => FILTERS[key].test(r, overrides));
-  const shown = passing(filter);
+  /** Nothing to sort out before the user has added or changed something. */
+  const filters = (Object.keys(FILTERS) as Filter[]).filter((key) => key === 'all' || passing(key).length > 0);
+  const shown = passing(filters.includes(filter) ? filter : 'all');
   const own = [...shown].sort((a, b) => Number(b.origin === 'user') - Number(a.origin === 'user'));
-  const empty = filter === 'mine' && !shown.length;
   const upload = waiting[0];
   const editor = upload?.meme ?? editing;
 
   return (
     <>
-      <PageHead title="Memes." more="Yours and ours." />
+      <PageHead title="Memes" />
       <UploadZone
-        title={empty ? 'No memes of your own yet' : 'Add your own'}
+        title="Add your own"
         hint={`Drop pictures here or paste with ${pasteKey()}. PNG, JPG, WebP, AVIF or GIF up to ${IMAGE_LIMIT_MB} MB.`}
         button="Choose pictures"
         accept="image/png,image/jpeg,image/webp,image/avif,image/gif,.heic"
@@ -83,17 +82,17 @@ export function MemesPage({ settings, library, reload }: PageProps) {
         busy={busy}
         refused={refused}
         onFiles={onFiles}
-      >
-        {empty && <Horizon />}
-      </UploadZone>
+      />
 
-      <div class="chips" role="group" aria-label="Filter">
-        {(Object.keys(FILTERS) as Filter[]).filter((key) => key !== 'changed' || key === filter || passing(key).length > 0).map((key) => (
-          <button key={key} type="button" class="os-chip" aria-pressed={filter === key} onClick={() => setFilter(key)}>
-            {FILTERS[key].label} <span class="os-anzahl os-zahl">{passing(key).length}</span>
-          </button>
-        ))}
-      </div>
+      {filters.length > 1 && (
+        <div class="chips" role="group" aria-label="Filter">
+          {filters.map((key) => (
+            <button key={key} type="button" class="os-chip" aria-pressed={filter === key} onClick={() => setFilter(key)}>
+              {FILTERS[key].label} <span class="os-anzahl os-zahl">{passing(key).length}</span>
+            </button>
+          ))}
+        </div>
+      )}
 
       <ul class="meme-grid">
         {own.map((reaction) => (
@@ -108,8 +107,8 @@ export function MemesPage({ settings, library, reload }: PageProps) {
           upload={upload && { file: upload.file, place: total - waiting.length + 1, total }}
           library={library}
           volume={settings.volume}
-          onSave={async (next) => {
-            await save(next, upload?.file);
+          onSave={async (next, picture) => {
+            await save(next, upload?.file ?? picture ?? undefined);
             toast(`Saved "${next.title}"`);
           }}
           onDeleted={reload}

@@ -1,4 +1,4 @@
-import type { EffectReaction, Character, MemeReaction, Pack } from '../../../src/core/types.ts';
+import type { EffectReaction, Character, UserMeme, Pack } from '../../../src/core/types.ts';
 import type { Showing } from '../../../src/engine/director.ts';
 
 /** Counts closings: a bitmap that is never closed leaks, one that is closed twice was used after it was gone. */
@@ -25,7 +25,7 @@ export class FakeBitmap {
 export const asBitmap = (fake: FakeBitmap): ImageBitmap => fake as unknown as ImageBitmap;
 export const fakeBitmap = (name?: string, width?: number, height?: number): ImageBitmap => asBitmap(new FakeBitmap(name, width, height));
 
-export const meme = (id: string, change: Partial<MemeReaction> = {}): MemeReaction => ({
+export const meme = (id: string, change: Partial<UserMeme> = {}): UserMeme => ({
   id,
   kind: 'meme',
   title: `Title of ${id}`,

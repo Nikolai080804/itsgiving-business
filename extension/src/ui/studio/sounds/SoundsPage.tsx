@@ -78,7 +78,7 @@ export function SoundsPage({ settings, change, library, reload }: PageProps) {
 
   return (
     <>
-      <PageHead title="Sounds." more="Up to ten seconds." />
+      <PageHead title="Sounds" />
       <UploadZone
         title="Add your own"
         hint={`Drop sounds here or paste with ${pasteKey()}. MP3, WAV, OGG or M4A up to ${SOUND_LIMIT_MB} MB. You pick the best ${MAX_SECONDS} seconds.`}
@@ -91,7 +91,6 @@ export function SoundsPage({ settings, change, library, reload }: PageProps) {
       />
       <div class="volume-row">
         <Slider label="Volume in calls" value={Math.round(settings.volume * 100)} min={0} max={100} step={1} shown={percent(settings.volume)} onChange={(v) => change({ volume: v / 100 })} />
-        <p class="os-notiz">Playing a sound here uses the same volume.</p>
       </div>
       <ul class="sound-list">
         {[...library.sounds].sort((a, b) => Number(b.origin === 'user') - Number(a.origin === 'user')).map((sound) => {
@@ -110,14 +109,12 @@ export function SoundsPage({ settings, change, library, reload }: PageProps) {
                 {users.length ? users.join(', ') : 'Not used'}
               </span>
               <span class="os-zeile-meta os-zahl">{seconds(sound.durationMs)}</span>
-              <span class="sound-actions">
-                {sound.origin === 'user' && (
-                  <>
-                    <IconButton icon="edit" label={`Rename ${sound.title}`} onClick={() => setRenaming(sound)} />
-                    <IconButton icon="trash" label={`Delete ${sound.title}`} onClick={() => askDelete(sound)} />
-                  </>
-                )}
-              </span>
+              {sound.origin === 'user' && (
+                <span class="sound-actions">
+                  <IconButton icon="edit" label={`Rename ${sound.title}`} onClick={() => setRenaming(sound)} />
+                  <IconButton icon="trash" label={`Delete ${sound.title}`} onClick={() => askDelete(sound)} />
+                </span>
+              )}
             </li>
           );
         })}

@@ -3,8 +3,8 @@
  * pictures and sounds pass the same checks as an upload, and no value is trusted to have the right type.
  */
 import { gestureToday } from '../../../core/gestures/catalog.ts';
-import type { Layout, MediaRef, MemeReaction, SoundItem } from '../../../core/types.ts';
-import { getFile, listUserMemes, listUserSounds, newId, saveUserMeme, saveUserSound } from '../../../shared/library.ts';
+import type { Layout, MediaRef, SoundItem, UserMeme } from '../../../core/types.ts';
+import { getFile, listUserMemes, listUserSounds, newId, saveUserMeme, saveUserPicture, saveUserSound } from '../../../shared/library.ts';
 import type { Overrides, ReactionOverride } from '../../../shared/settings.ts';
 import { loadMutedCharacters, loadOverrides } from '../../../shared/store.ts';
 import { addChanges } from '../../lib/library.ts';
@@ -23,9 +23,9 @@ interface Backup {
   format: typeof FORMAT;
   /** 1 had no overrides, 2 had people instead of film characters. */
   version: 3;
-  memes: MemeReaction[];
+  memes: UserMeme[];
   sounds: SoundItem[];
-  /** Changes to shipped memes. */
+  /** Changes to shipped memes. A picture of the user's own is in `files`. */
   overrides: Overrides;
   mutedCharacters: string[];
   files: Record<string, { type: string; base64: string }>;
@@ -41,7 +41,8 @@ async function toBase64(blob: Blob): Promise<string> {
 export async function exportBackup(): Promise<Blob> {
   const [memes, sounds, overrides, mutedCharacters] = await Promise.all([listUserMemes(), listUserSounds(), loadOverrides(), loadMutedCharacters()]);
   const files: Backup['files'] = {};
-  for (const key of [...memes, ...sounds].map((item) => item.media.key)) {
+  const pictures = Object.values(overrides).flatMap(({ media }) => (media ? [{ media }] : []));
+  for (const key of [...memes, ...sounds, ...pictures].map((item) => item.media.key)) {
     const blob = await getFile(key);
     if (blob) files[key] = { type: blob.type, base64: await toBase64(blob) };
   }
@@ -119,13 +120,16 @@ export async function importBackup(backup: Blob, open: Openers = { picture: prep
     return out;
   }
 
+  function fileOf(media: unknown): { key: string; file: Blob } {
+    if (!isObject(media) || !isText(media.key, 80)) throw new Error('Not a file');
+    const stored = Object.hasOwn(files, media.key) ? files[media.key] : null;
+    if (!isObject(stored) || typeof stored.base64 !== 'string') throw new Error('No file');
+    return { key: media.key, file: new Blob([Uint8Array.from(atob(stored.base64), (c) => c.charCodeAt(0))]) };
+  }
+
   function openEntry(entry: unknown): { entry: Json; title: string; key: string; file: Blob } {
-    if (!isObject(entry) || !isObject(entry.media) || !isText(entry.media.key, 80) || !isText(entry.title, LIMITS.title)) throw new Error('Not an entry');
-    const { key } = entry.media;
-    const title = entry.title.trim();
-    const stored = Object.hasOwn(files, key) ? files[key] : null;
-    if (!title || !isObject(stored) || typeof stored.base64 !== 'string') throw new Error('No name or no file');
-    return { entry, title, key, file: new Blob([Uint8Array.from(atob(stored.base64), (c) => c.charCodeAt(0))]) };
+    if (!isObject(entry) || !isText(entry.title, LIMITS.title) || !entry.title.trim()) throw new Error('Not an entry');
+    return { entry, title: entry.title.trim(), ...fileOf(entry.media) };
   }
 
   /** Sound ids of the file and what they are called here. */
@@ -171,13 +175,17 @@ export async function importBackup(backup: Blob, open: Openers = { picture: prep
   const memes = await readEach(content.memes, async (raw) => {
     const { entry, title, file } = openEntry(raw);
     const picture = await open.picture(file);
-    const item: MemeReaction = { ...newMeme(newId('meme'), title), ...fieldsFrom(entry) };
+    const item: UserMeme = { ...newMeme(newId('meme'), title), ...fieldsFrom(entry) };
     return { item, file: picture.file };
   });
-  const overrides = await readEach(changed, ([id, raw]) => {
-    const fields = isObject(raw) && /^[a-z0-9][\w-]{0,79}$/i.test(id) ? fieldsFrom(raw) : {};
-    if (!Object.keys(fields).length) throw new Error('No change');
-    return [id, fields] as const;
+  /** What the user has changed here already stays, so its pictures are not needed. */
+  const here = await loadOverrides();
+  const overrides = await readEach(changed, async ([id, raw]) => {
+    if (!isObject(raw) || !/^[a-z0-9][\w-]{0,79}$/i.test(id)) throw new Error('Not a change');
+    const picture = raw.media === undefined || Object.hasOwn(here, id) ? undefined : (await open.picture(fileOf(raw.media).file)).file;
+    const fields = fieldsFrom(raw);
+    if (!picture && !Object.keys(fields).length) throw new Error('No change');
+    return { id, fields, picture };
   });
   const muted = await readEach(characters, (id) => {
     if (!isText(id, 80)) throw new Error('Not a person');
@@ -186,7 +194,9 @@ export async function importBackup(backup: Blob, open: Openers = { picture: prep
 
   for (const { item, file } of sounds) await saveUserSound(item, file);
   for (const { item, file } of memes) await saveUserMeme(item, file);
-  const changes = await addChanges(Object.fromEntries(overrides), muted);
+  const fresh: Overrides = {};
+  for (const { id, fields, picture } of overrides) fresh[id] = picture ? { ...fields, media: await saveUserPicture(picture) } : fields;
+  const changes = await addChanges(fresh, muted);
   return { memes: memes.length, sounds: sounds.length, changes, skipped };
 }
 

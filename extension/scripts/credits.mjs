@@ -9,7 +9,7 @@ const table = (rows) => ['| What | By | Licence | Where from |', '|---|---|---|-
 
 export async function credits() {
   const { pack } = await loadPack({ free: true });
-  const memes = pack.reactions.filter((one) => one.kind === 'meme');
+  const memes = pack.reactions.filter((one) => one.kind === 'meme' && one.media);
   return `# Credits
 
 Made by \`npm run credits\` from the data in this folder. Do not edit by hand.

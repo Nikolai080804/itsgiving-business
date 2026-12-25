@@ -1,5 +1,6 @@
 /** Settings and small state in chrome.storage.local. Uploads live in IndexedDB, see library.ts. */
 import { gestureToday } from '../core/gestures/catalog.ts';
+import { SPEECH } from './features.ts';
 import { DEFAULT_SETTINGS, type Overrides, type Settings, type StoredBaseline } from './settings.ts';
 
 interface Stored {
@@ -31,7 +32,9 @@ export function withDefaults(stored: Partial<Settings>): Settings {
   return out;
 }
 
-export const loadSettings = async (): Promise<Settings> => withDefaults(await read('settings'));
+/** While speech is on hold, a stored "on" from an earlier version counts as off. */
+const inForce = (settings: Settings): Settings => (SPEECH ? settings : { ...settings, voice: false });
+export const loadSettings = async (): Promise<Settings> => inForce(withDefaults(await read('settings')));
 /** A change to a gesture that has gone since is dropped, so the meme is back on its own gesture. */
 export const loadOverrides = async (): Promise<Overrides> => {
   const stored = Object.entries(await read('overrides'));
@@ -45,9 +48,9 @@ export const loadMutedCharacters = (): Promise<string[]> => read('mutedCharacter
 export const loadOnboarded = (): Promise<boolean> => read('onboarded');
 
 export async function saveSettings(change: Partial<Settings>): Promise<Settings> {
-  const next = { ...(await loadSettings()), ...change };
+  const next = { ...withDefaults(await read('settings')), ...change };
   await chrome.storage.local.set({ settings: next });
-  return next;
+  return inForce(next);
 }
 export const saveOverrides = (overrides: Overrides): Promise<void> => chrome.storage.local.set({ overrides });
 export const saveBaseline = (baseline: StoredBaseline | null): Promise<void> => chrome.storage.local.set({ baseline });
