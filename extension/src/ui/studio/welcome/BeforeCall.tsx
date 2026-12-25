@@ -23,7 +23,7 @@ export function BeforeCall({ settings, change }: Pick<PageProps, 'settings' | 'c
   return (
     <ul class="before-call">
       <li>
-        <SwitchRow title="Sounds" hint="An air horn for Stonks, applause for claps. Everyone in the call hears them." checked={settings.sounds} onChange={(sounds) => change({ sounds })} />
+        <SwitchRow title="Sounds" hint="An air horn for two thumbs up, applause when you clap. Everyone in the call hears them." checked={settings.sounds} onChange={(sounds) => change({ sounds })} />
       </li>
       <li>
         <div>
