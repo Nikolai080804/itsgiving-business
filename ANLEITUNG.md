@@ -26,7 +26,7 @@ Halte die Geste etwa eine halbe Sekunde. Bevor dieselbe noch einmal zündet, mus
 | Fingerpistolen mit beiden Händen | Michael Scott | Daumen abspreizen, in die Kamera oder zur Seite zielen. Eine Hand allein zählt nicht |
 | Klatschen | Leo klatscht | Vor der Brust, weiterklatschen, bis es kommt |
 | Glas, Tasse oder Flasche neben dem Gesicht, dabei lachen | Leo lacht | Neben die Wange halten und mit offenem Mund lachen |
-| Mit einem Finger auf den Bildschirm oder zur Seite zeigen | Leo zeigt auf den Fernseher | Hand auf Brusthöhe oder höher, vom Körper weg |
+| Mit einem Finger auf den Bildschirm oder zur Seite zeigen | Leo zeigt auf den Fernseher | Hand auf Brusthöhe oder höher, vom Körper weg. Nicht so nah an die Kamera, dass die Hand aus dem Bild ragt |
 | Faust auf die Brust | Wolf of Wall Street, „rookie numbers“ | So hoch, dass die Kamera die ganze Faust sieht. Halten reicht, trommeln geht auch |
 | Zur Seite schielen | Monkey Puppet | Kopf fast still, die Augen ganz zur Seite, eine Sekunde |
 | Beide Hände auf den Kopf | This Is Fine | Hände auf die Haare, Ellenbogen weit raus. Weit über dem Kopf zählt es als „Arme hoch“ |
@@ -74,7 +74,7 @@ Im Studio unter **Memes** oder **Sounds** die Datei ins Fenster ziehen. Bilder u
 
 Einen echten Call habe ich nicht geführt. Geprüft ist die Erweiterung in einem nachgebauten Meet mit zwei Teilnehmern: Meme beim Gegenüber, Spiegelbild, Stummschalten, Sounds, Kamera aus und an, Hintergrund-Effekt.
 
-Dein Video vom 25.12.2026 habe ich der fertigen Erweiterung als Kamera vorgespielt: Alle zwölf Gesten daraus kamen mindestens einmal, meist nach ein bis drei Sekunden. Version 0.2 erkannte in demselben Video 6 bis 8 von 14 Versuchen, jetzt sind es 10 bis 11. Was noch danebengeht: eine Faust, die unten aus dem Bild ragt, ein Glas ohne Lachen und Hände weit über dem Kopf. Das Video ist auch das, womit ich die Regeln eingestellt habe. Wie gut es an einem anderen Tag läuft, zeigt erst dein nächster Test.
+Dein Video vom 25.12.2026 habe ich der fertigen Erweiterung als Kamera vorgespielt: Alle zwölf Gesten daraus kamen, in zwei Durchläufen hintereinander, meist nach ein bis drei Sekunden. Version 0.2 erkannte in demselben Video 6 bis 8 von 14 Versuchen, jetzt sind es 12. Klatschen braucht manchmal einen Klatscher mehr. Was noch danebengeht: eine Faust, die unten aus dem Bild ragt, ein Glas bei geschlossenem Mund und Hände weit über dem Kopf (die lösen die Party aus). Das Video ist auch das, womit ich die Regeln eingestellt habe. Wie gut es an einem anderen Tag läuft, zeigt erst dein nächster Test.
 
 Dazu fremde Fotos und Videos, bei normaler Empfindlichkeit:
 

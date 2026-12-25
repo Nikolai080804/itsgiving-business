@@ -118,6 +118,8 @@ export interface UserMeme extends MemeReaction {
 export interface EffectReaction extends ReactionBase {
   kind: 'effect';
   effect: EffectId;
+  /** A picture the effect may bring along. Left out of the pack where the file is missing, see scripts/pack.mjs. */
+  media?: MediaRef;
 }
 
 export type Reaction = MemeReaction | EffectReaction;
