@@ -4,7 +4,8 @@
 #   scripts/sync-upstream.sh          show what is new, then merge
 #   scripts/sync-upstream.sh --check  only show
 #
-# Our code lives in its own folders, so merges normally go through without conflicts.
+# Our code lives in its own folders, so merges normally go through without conflicts. The README is the
+# one file both have: ours stays, and docs/original-readme.md becomes a copy of the new original.
 # Never pushes anything.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -28,11 +29,23 @@ if [ "$new" -gt 0 ] && [ "${1:-}" != "--check" ]; then
   if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
     echo; echo "You have uncommitted changes. Commit them first, then run this again."; exit 1
   fi
-  if ! git merge --no-edit upstream/main; then
-    git merge --abort
-    echo; echo "The merge has conflicts and was undone. Nothing changed. Ask Claude to merge it by hand."; exit 1
+  # Stops before the commit, also without conflicts, so that the README can be put right first.
+  git merge --no-commit --no-ff upstream/main >/dev/null || true
+  if ! git rev-parse --quiet --verify MERGE_HEAD >/dev/null; then
+    echo; echo "The merge did not start. Nothing changed."; exit 1
   fi
-  echo "Merged."
+  git checkout --quiet HEAD -- README.md
+  if git cat-file -e upstream/main:README.md 2>/dev/null; then
+    git show upstream/main:README.md > docs/original-readme.md
+    git add docs/original-readme.md
+  fi
+  conflicts=$(git ls-files --unmerged | cut -f2 | sort -u)
+  if [ -n "$conflicts" ]; then
+    git merge --abort
+    echo; echo "The merge has conflicts and was undone. Nothing changed. Ask Claude to merge it by hand:"; echo "$conflicts"; exit 1
+  fi
+  git commit --quiet -m "Merge updates from the original"
+  echo "Merged. README.md is still ours, the original's is in docs/original-readme.md."
 fi
 
 # Merging brings her Python program up to date. The extension has its own TypeScript version of the
