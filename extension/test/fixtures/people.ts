@@ -55,6 +55,8 @@ export interface BodySpec {
   /** [person's left, person's right]. */
   elbows?: [[number, number], [number, number]];
   wrists?: [[number, number], [number, number]];
+  /** Tips of the index fingers, as the body model guesses them. */
+  tips?: [[number, number], [number, number]];
   /** Visibility of elbows and wrists that were given by hand. */
   visibility?: number;
 }
@@ -260,6 +262,8 @@ function bodyPoints(spec: BodySpec, hands: { side: Side; pts: Pt[] }[]): RawBody
     if (wristAt) put(wrist, wristAt[0], wristAt[1], given);
     else if (hand) put(wrist, hand.pts[0]!.x, hand.pts[0]!.y, 0.95);
     else put(wrist, sign * 0.9, 3.4, 0.1);
+    const tipAt = spec.tips?.[i];
+    if (tipAt) put(19 + i, tipAt[0], tipAt[1], given);
   });
   return { pts, visibility };
 }

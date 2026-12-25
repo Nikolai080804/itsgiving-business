@@ -34,8 +34,18 @@ function thumb(s: Scene, head: Head, way: 1 | -1): number {
 export const thumbUp = (s: Scene, head: Head): number => thumb(s, head, 1);
 export const thumbDown = (s: Scene, head: Head): number => thumb(s, head, -1);
 
+/** Halfway between up and aside, by a hand in front of the face and not at it: there it would be 0.7 long at most. */
+const slanted = (h: HandView): number => all(
+  atLeast(aside(h), 0.72, 0.2), atMost(up(pointing(h, 'index')), 0.69, 0.2), atLeast(up(pointing(h, 'index')), 0.4, 0.2),
+  atLeast(h.size, 0.85, 0.1), atMost(h.f[8]!.y, 0.4, 0.2),
+);
+
 /** Leo in front of the TV: the index finger at the camera or to the side, the arm raised. */
 export function point(s: Scene, head: Head): number {
+  // A raised finger is a remark while somebody talks. Held up with a quiet mouth it points.
+  const spoke = s.share('spoke-pointing', s.face?.talking ?? false, 1300);
+  const slants = s.hands.map((h) => all(indexAlone(h), slanted(h), atMost(spoke, 0.1, 0.2)));
+  const held = atLeast(s.dwell('slanted', any(...slants) >= 0), 400, 400);
   return alone(s, head, 'point', (h) => all(
     indexAlone(h),
     // A finger that goes up is a remark, one that goes down points at the desk.
@@ -43,7 +53,7 @@ export function point(s: Scene, head: Head): number {
       atLeast(aside(h), 0.8, 0.2), atMost(Math.abs(up(pointing(h, 'index'))), 0.55, 0.2),
       // One that ends in front of the own neck points at nothing. It holds a small microphone.
       atLeast(Math.abs(h.f[8]!.x), 0.6, 0.3),
-    )),
+    ), all(slants[s.hands.indexOf(h)]!, held)),
     atMost(h.palm.y, head.at.chin.y + 1.5, 0.4), awayFromFace(h, 0.75), still(h, 0.8),
     // A finger on the lips asks for silence. It goes up, not toward the camera.
     any(atLeast(dist(h.f[8]!, head.at.mouth), 0.5, 0.3), all(atLeast(dist(h.f[8]!, head.at.mouth), 0.32, 0.12), atLeast(atCamera(h), 0.5, 0.2))),
@@ -64,17 +74,21 @@ export function pointUp(s: Scene, head: Head): number {
 
 /** A fist on the breastbone, still or beating. The forearm comes in from the side. Lower down people just hold something. */
 export function fistOnChest(s: Scene, head: Head): number {
-  return best(s, (h) => all(
-    any(
-      // Around a mug the fingers stay half open.
-      atLeast(fist(h), 0.6, 0.4),
-      // Seen from below, the index finger seems to stand off in space, though not in the picture.
-      h.space ? all(atLeast(folded(h, 'index', 'middle', 'ring', 'pinky'), 0.9, 0.3), atLeast(FINGERS.reduce((sum, f) => sum + h.space!.folded[f], 0) / 4, 0.72, 0.2), atLeast(fist(h), 0.25, 0.3)) : -1,
-    ),
+  const closed = (h: HandView) => any(
+    // Around a mug the fingers stay half open.
+    atLeast(fist(h), 0.6, 0.4),
+    // Seen from below, the index finger seems to stand off in space, though not in the picture.
+    h.space ? all(atLeast(folded(h, 'index', 'middle', 'ring', 'pinky'), 0.9, 0.3), atLeast(FINGERS.reduce((sum, f) => sum + h.space!.folded[f], 0) / 4, 0.72, 0.2), atLeast(fist(h), 0.25, 0.3)) : -1,
+  );
+  const onChest = (h: HandView) => all(
     atMost(Math.abs(h.palm.x), 0.8, 0.3), atLeast(h.palm.y, head.at.chin.y + 0.62, 0.3), holds(h.shows !== 'palm'), atMost(h.palm.y, head.at.chin.y + 1.45, 0.4),
     // A fist that beats time while talking stands upright.
     atLeast(Math.abs(h.dir.x), 0.55, 0.3), atMost(up(h.thumbDir), 0.85, 0.2), still(h, 3),
-  ));
+  );
+  const clear = best(s, (h) => all(closed(h), onChest(h)));
+  // The model changes its mind about the fingers of a fist that rests. Seen clearly a third of the time, it is one.
+  const often = atLeast(s.share('fist', clear >= 0, 900), 0.34, 0.15);
+  return any(clear, all(often, best(s, (h) => all(onChest(h), still(h, 0.4), atLeast(folded(h, 'middle', 'ring', 'pinky'), 0.4, 0.3)))));
 }
 
 /** Fingers and thumb around a glass or a mug. */

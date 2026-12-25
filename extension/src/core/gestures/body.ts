@@ -7,6 +7,8 @@ export interface BodyView {
   shoulders: [Pt, Pt];
   elbows: [Pt, Pt];
   wrists: [Pt, Pt];
+  /** Tips of the index fingers. Rough, but there even when the hand model finds no hand. */
+  tips: [Pt, Pt];
   /** Lower of the two visibilities. */
   elbowsSeen: number;
   wristsSeen: number;
@@ -20,7 +22,7 @@ export function viewBody(raw: RawBody, head: Head): BodyView {
   const seen = (a: number, b: number) => Math.min(raw.visibility[a] ?? 0, raw.visibility[b] ?? 0);
   const shoulders = two(11, 12);
   return {
-    shoulders, elbows: two(13, 14), wrists: two(15, 16),
+    shoulders, elbows: two(13, 14), wrists: two(15, 16), tips: two(19, 20),
     elbowsSeen: seen(13, 14), wristsSeen: seen(15, 16),
     shoulderY: mean(shoulders).y,
     raised: null,

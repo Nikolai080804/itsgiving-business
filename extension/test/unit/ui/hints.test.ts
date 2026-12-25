@@ -27,7 +27,13 @@ describe('hintFor', () => {
   });
 
   it('names what it reads instead', () => {
-    expect(ask('hands_on_head', FIST, { gesture: 'arms_up' }).why).toBe('Read as Arms up');
+    expect(ask('heart', FIST, { gesture: 'arms_up' }).why).toBe('Read as Arms up');
+  });
+
+  it('says what makes the difference between two signs that look alike', () => {
+    expect(ask('hands_on_head', FIST, { gesture: 'arms_up' }).text).toBe('Your hands are in the air. Lay them on your hair.');
+    expect(ask('arms_up', FIST, { gesture: 'hands_on_head' }).text).toBe('Your hands touch your head. Throw them up in the air.');
+    expect(ask('cheers', FIST, { gesture: 'point' }).text).toBe('I need a real glass or bottle in that hand.');
   });
 });
 

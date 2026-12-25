@@ -4,11 +4,11 @@
  *
  *   node test/bench/live.mjs take-1-part-3 [from] [seconds] [--poses]
  *
- * With --poses it also says which pose was building up when.
+ * With --poses it also says which pose was building up when. Every look is kept in local/bench/frames/live/<film>.json.
  */
 import { chromium } from '@playwright/test';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -31,6 +31,7 @@ const gestures = new Map(JSON.parse(readFileSync(join(root, 'pack/reactions.json
 const page = readFileSync(join(root, 'test/e2e/meet/index.html'), 'utf8').replaceAll('__NONCE__', 'x');
 const server = createServer((_, res) => res.writeHead(200, { 'content-type': 'text/html' }).end(page));
 await new Promise((done) => server.listen(0, '127.0.0.1', done));
+let since = null;
 const context = await chromium.launchPersistentContext(join(folder, 'profile'), {
   channel: 'chromium', headless: true, viewport: { width: 1400, height: 800 },
   args: [
@@ -43,6 +44,11 @@ try {
   const id = new URL(worker.url()).host;
   const tab = await context.newPage();
   await tab.goto(`http://127.0.0.1:${server.address().port}/`);
+  const looks = [];
+  tab.on('console', (message) => {
+    const text = message.text();
+    if (since !== null && text.startsWith('look ')) looks.push(JSON.parse(text.slice(5)));
+  });
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${id}/popup.html`);
   await tab.bringToFront();
@@ -61,7 +67,6 @@ try {
     if (status) costs.push(Math.round(status.detectMs));
   }, 1000);
   const held = [];
-  let since = null;
   const follow = poses && setInterval(async () => {
     const status = await popup.evaluate(() => chrome.runtime.sendMessage({ m: 'status?' })).catch(() => null);
     if (since === null || !status?.gesture) return;
@@ -83,6 +88,8 @@ try {
     }
     return { list, error: hook().lastError };
   }, Number(seconds) * 1000);
+  mkdirSync(join(user, '../frames/live'), { recursive: true });
+  writeFileSync(join(user, `../frames/live/${film}.json`), JSON.stringify(looks));
   const offset = Number(from);
   for (const { id: meme, at } of seen.list) {
     const t = at + offset;

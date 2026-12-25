@@ -84,6 +84,9 @@ export const POSES: Record<GestureId, Motion> = {
   side_eye: { face: { shapes: gaze('Left', 0.85) } },
 };
 
+/** The arms of somebody who makes a T beside the face, as the body model saw them. */
+const TEE = { elbows: [[2.28, 0.45], [-1.6, 1.7]], wrists: [[0.85, -0.3], [-1.23, 0.35]], tips: [[0.52, -0.37], [-1.08, -0.08]] } satisfies PoseSpec['body'];
+
 /** A second way people make the same sign. */
 export const VARIANTS: [GestureId, string, Motion][] = [
   ['facepalm', 'with the face lost behind the hand', (ms) => ({ ...(POSES.facepalm as PoseSpec), face: ms < 200 ? {} : null })],
@@ -92,11 +95,6 @@ export const VARIANTS: [GestureId, string, Motion][] = [
     hands: [{ side: 'Right', at: [-0.75, -0.02], roll: 20, yaw: 180 }],
     body: { elbows: [[1.3, 1.25], [-1.3, 1.25]], wrists: [[0.8, 0.25], [-0.8, 0.3]] },
   }],
-  ['hands_on_head', 'with the arms round above the head', {
-    hands: pair({ side: 'Right', at: [-1.15, -1.1], roll: 40, yaw: 150 }),
-    body: { elbows: [[2.65, 0.4], [-2.65, 0.4]], wrists: [[1.3, -0.75], [-1.3, -0.75]] },
-  }],
-  ['hands_on_head', 'with the arms round above the head and no hand found', { body: { elbows: [[2.65, 0.6], [-2.65, 0.6]], wrists: [[1.4, -0.7], [-1.4, -0.7]] } }],
   ['crossed_arms', 'in front of the face', (ms) => ({
     hands: pair({ side: 'Right', at: [0.55, 0], roll: 28, yaw: 180, thumb: 'along' }),
     body: { elbows: [[1.25, 1.7], [-1.25, 1.7]] },
@@ -107,6 +105,17 @@ export const VARIANTS: [GestureId, string, Motion][] = [
   ['arms_up', 'with the hands above the picture', { body: { elbows: [[1.6, -0.8], [-1.6, -0.8]], wrists: [[0.9, -0.2], [-0.9, -0.2]], visibility: 0.7 } }],
   ['arms_up', 'straight up', { hands: pair({ side: 'Right', at: [-0.6, -1.7], roll: 5, yaw: 180 }), body: { elbows: [[0.95, -0.3], [-0.95, -0.3]] } }],
   ['arms_up', 'with one arm leaning in', { hands: pair({ side: 'Right', at: [-1.4, -1.2], roll: 20 }), body: { elbows: [[2.4, 0.2], [-1.7, 0.2]], wrists: [[1.4, -0.9], [-1.5, -0.9]] } }],
+  // Measured: open hands beside the hair that lean in, the forearms too. Nothing touches the head.
+  ['arms_up', 'with open hands that lean in toward the head', {
+    hands: [{ side: 'Right', at: [-1.6, -0.5], roll: 47 }, { side: 'Left', at: [1.2, -0.6], roll: -56 }],
+    body: { elbows: [[2.85, 1.1], [-2.9, 1.3]], wrists: [[1.62, -0.27], [-2.05, -0.1]] },
+  }],
+  ['arms_up', 'round above the head', {
+    hands: pair({ side: 'Right', at: [-1.35, -1.25], roll: 40 }),
+    body: { elbows: [[2.65, 0.4], [-2.65, 0.4]], wrists: [[1.5, -0.8], [-1.5, -0.8]] },
+  }],
+  ['time_out', 'with only the arms found, the hands seen from their edges', { body: TEE }],
+  ['time_out', 'with only the upright hand found', { hands: [{ side: 'Right', at: [-1.25, 0.6], yaw: 60, roll: 4, thumb: 'along' }], body: TEE }],
   ['arms_up', 'jumping', (ms) => ({ hands: pair({ side: 'Right', at: [-1.5, -0.5 + 0.3 * wave(ms, 1.8)], curl: 0.9, thumb: 'tucked' }) })],
   ['two_thumbs_up', 'with one hand seen badly', {
     hands: [
@@ -121,6 +130,7 @@ export const VARIANTS: [GestureId, string, Motion][] = [
     body: { elbows: [[1.7, 2.6], [-1.7, 2.6]], wrists: [[1.4, 1.6], [-1.4, 1.6]] },
   }],
   ['point', 'to the side', { hands: [gun([-1.3, 1.1], { roll: -88 })] }],
+  ['point', 'slanting up at the side', { hands: [gun([-1.5, 0.6], { roll: 50, thumb: 'tucked', scale: 1.3 })] }],
   ['point', 'with the other hand', { hands: [{ ...gun([1.1, 0.9], { pitch: 80, thumb: 'tucked' }), side: 'Left' }] }],
   ['fist_on_chest', 'beating', (ms) => ({ hands: [handOnChest(ms)] })],
   ['cheers', 'while the hand is lost behind the bottle half of the time', (ms) => ({ face: LAUGH, hands: ms % 300 < 150 ? [glass] : [] })],
@@ -151,6 +161,17 @@ const openTalk = (x: number, y: number, roll: number): HandSpec => ({ side: 'Rig
 /** Still poses of a normal working day. */
 export const STILLS: Record<string, PoseSpec> = {
   'sitting quietly': {},
+  // The other half was not found. The hand is in front of the face, not on the head.
+  'one hand of a heart in front of the face': {
+    hands: [{ side: 'Right', anchor: 8, at: [-0.04, -0.1], aim: { landmark: 4, at: [-0.04, 0.42] }, yaw: 70, thumb: 'opposed', curl: 0.45 }],
+    body: { elbows: [[2.1, 1.0], [-2.2, 1.1]], wrists: [[1.1, 0.02], [-1.2, 0.07]] },
+  },
+  'one hand in the hair, the other one resting at the chin': {
+    body: { elbows: [[2.2, 0.4], [-1.4, 2.3]], wrists: [[0.8, -0.35], [-0.5, 1.1]], tips: [[0.4, -0.5], [-0.25, 0.8]] },
+  },
+  'one hand in the hair, the other one raised beside the face': {
+    body: { elbows: [[2.2, 0.4], [-1.9, 1.7]], wrists: [[0.8, -0.35], [-1.9, 0.5]], tips: [[0.4, -0.5], [-1.95, 0.1]] },
+  },
   'one raised pistol hand while talking': { hands: [gun([-1.4, 1.2], { curl: { ring: 1, pinky: 1 }, spread: 1, roll: 15, pitch: 30, thumb: 'out' })] },
   'a fist in front of the belly': { hands: [{ side: 'Right', at: [0.02, 2.55], curl: 1, thumb: 'tucked', yaw: 180, roll: 75 }] },
   'steepled fingers': { hands: pair({ side: 'Right', anchor: 12, at: [-0.03, 1.1], roll: 25, yaw: 100, thumb: 'along', spread: 3 }) },

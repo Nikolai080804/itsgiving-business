@@ -11,6 +11,9 @@ import type { Report } from '../../src/ui/studio/stage/check.ts';
 import type { Pt, RawFace, RawFrame, Sensitivity } from '../../src/core/types.ts';
 
 const FRAMES = join(process.argv[2]!, 'frames');
+/** Parts that do not depend on each other, so that judge.mjs can run them side by side. */
+const PART = process.argv[3];
+const part = (name: string): boolean => !PART || PART === name;
 const LEVELS: Sensitivity[] = ['calm', 'normal', 'lively'];
 const used = usedGestures();
 /** Folders with another name than their gesture. Folders of signs we do not have must stay quiet. */
@@ -80,8 +83,8 @@ function outOfStep(frames: RawFrame[], seed: number): RawFrame[] {
   return frames.filter(() => (state = (state * 48271) % 2147483647) / 2147483647 < 0.75);
 }
 
-console.log('TALKING: everything here is a false alarm');
-for (const learned of [false, true]) {
+if (part('talking')) console.log('TALKING: everything here is a false alarm');
+for (const learned of part('talking') ? [false, true] : []) {
   for (const level of LEVELS) {
     let minutes = 0;
     const all: string[] = [];
@@ -95,7 +98,7 @@ for (const learned of [false, true]) {
   }
 }
 
-{
+if (part('steps')) {
   const all = new Map<string, number>();
   let minutes = 0;
   for (const frames of [...list('talking').map((film) => read<RawFrame[]>('talking', film)), ...Object.values(read<Record<string, RawFrame[]>>('films', 'talking_hands.json'))]) {
@@ -113,8 +116,8 @@ const why = (near: string, frames: RawFrame[]) => {
 };
 const line = (folder: string, right: number, count: number, others: string[]) => console.log(`  ${(expected(folder) ? '' : 'not ') + folder} `.padEnd(24), `${right}/${count}  ${others.join('  ')}`);
 
-console.log('\nPOSES: photo held for two seconds, normal');
-for (const file of list('poses')) {
+if (part('poses')) console.log('\nPOSES: photo held for two seconds, normal');
+for (const file of part('poses') ? list('poses') : []) {
   const folder = file.replace('.json', '');
   const wanted = expected(folder);
   const photos = Object.entries(read<Record<string, RawFrame[]>>('poses', file));
@@ -135,7 +138,7 @@ for (const file of list('poses')) {
  */
 const laughing = list('poses').flatMap((file) => Object.values(read<Record<string, RawFrame[]>>('poses', file))).flatMap((frames) => frames.at(-1)!)
   .find((one) => one.face && Math.min(one.face.shapes.mouthSmileLeft ?? 0, one.face.shapes.mouthSmileRight ?? 0) > 0.7 && (one.face.shapes.jawOpen ?? 0) > 0.1);
-if (laughing) {
+if (laughing && part('poses')) {
   console.log('\nGLASS: real hands moved beside a laughing face, normal');
   const head = headFromFace(laughing.face!, Baseline.from(null));
   for (const [title, folders, wanted] of [['around a glass', ['drinking', 'cheers'], 'cheers'], ['doing something else', ['stop_palm', 'arms_up', 'jaw_drop', 'shrug', 'none', 'thumb_up', 'two_thumbs_up', 'thumb_down', 'prayer'], null]] as const) {
@@ -166,8 +169,8 @@ if (laughing) {
   }
 }
 
-console.log('\nFILMS: seconds at which something fires, normal');
-for (const file of list('films')) {
+if (part('films')) console.log('\nFILMS: seconds at which something fires, normal');
+for (const file of part('films') ? list('films') : []) {
   const folder = file.replace('.json', '');
   for (const [film, frames] of Object.entries(read<Record<string, RawFrame[]>>('films', file))) {
     const { hits } = run(frames, 'normal');
@@ -183,7 +186,7 @@ interface Label {
   gesture: string | null;
 }
 const USER = join(process.argv[2]!, 'user');
-for (const file of list('user')) {
+for (const file of list('user').filter((one) => part('user') || part(one.replace('.json', '')))) {
   const labels = JSON.parse(readFileSync(join(USER, file.replace('.json', '.labels.json')), 'utf8')) as Label[];
   const frames = read<RawFrame[]>('user', file);
   console.log(`\nUSER ${file}: every sign once, looked at as often as a fast and as a slow computer does`);
@@ -220,14 +223,18 @@ for (const file of list('user')) {
 
 // Reports of the gesture check in the studio, put into local/bench/checks by hand.
 const CHECKS = join(process.argv[2]!, 'checks');
-const checks = existsSync(CHECKS) ? readdirSync(CHECKS).filter((one) => one.endsWith('.json')) : [];
+const checks = part('checks') && existsSync(CHECKS) ? readdirSync(CHECKS).filter((one) => one.endsWith('.json')) : [];
 if (checks.length) console.log('\nCHECKS: what the studio said then, and what these rules say to the same looks');
 for (const file of checks) {
   const report = JSON.parse(readFileSync(join(CHECKS, file), 'utf8')) as Report;
   console.log(`  ${file}, version ${report.version}`);
   for (const { gesture, outcome, instead, frames } of report.results) {
     if (!frames.length) continue;
-    const { hits, near } = run(frames.map(fromSmall), 'normal');
+    // A report ends when the rules of that day fired. If today's ones need a moment longer, the last look is held.
+    const looks = frames.map(fromSmall);
+    const last = looks.at(-1)!;
+    const longer = outcome === 'seen' ? Array.from({ length: 6 }, (_, i) => ({ ...last, ts: last.ts + (i + 1) * 100 })) : [];
+    const { hits, near } = run([...looks, ...longer], 'normal');
     const today = hits.map((one) => `${one.id}@${one.at.toFixed(1)}`).join(' ') || `- (${near})`;
     console.log(`    ${gesture.padEnd(16)} then ${outcome}${instead.length ? `, read ${instead.join(' ')}` : ''}  now ${today}`);
   }

@@ -10,6 +10,7 @@ import type { Scene } from './measure.ts';
 import { atCamera, barrelOfTwo, indexAlone, palmOut, pistolRoughly, thumbSign, thumbUpRoughly } from './signs.ts';
 
 const NO = -1;
+const FINGERTIPS = [4, 8, 12, 16, 20];
 const pairOf = (s: Scene): [HandView, HandView] | null => (s.hands.length >= 2 ? [s.hands[0]!, s.hands[1]!] : null);
 const both = (pair: [HandView, HandView], check: (h: HandView) => number): number => all(check(pair[0]), check(pair[1]));
 const close = (a: Pt, b: Pt, limit: number): number => atMost(dist(a, b), limit, limit);
@@ -18,7 +19,7 @@ const leftToRight = ([a, b]: [HandView, HandView]): [HandView, HandView] => (a.p
 
 export function timeOut(s: Scene, head: Head): number {
   const pair = pairOf(s);
-  if (!pair) return NO;
+  if (!pair) return teeOfArms(s, head);
   const tee = (roof: HandView, post: HandView) => all(
     atLeast(Math.abs(roof.dir.x), 0.8, 0.3),
     atLeast(up(post.dir), 0.75, 0.3), atLeast(up(pointing(post, 'middle')), 0.6, 0.4),
@@ -27,6 +28,34 @@ export function timeOut(s: Scene, head: Head): number {
     atLeast(post.palm.y - roof.palm.y, 0.25, 0.3), atMost(post.palm.y, head.at.chin.y + 2, 0.5),
   );
   return all(any(tee(pair[0], pair[1]), tee(pair[1], pair[0])), both(pair, still));
+}
+
+/**
+ * Seen exactly from its edge, the upper hand is not found, and often the lower one neither. The arms still make
+ * the T: one forearm stands upright beside the head, the other one comes in from its own side and ends above it.
+ */
+function teeOfArms(s: Scene, head: Head): number {
+  const { body } = s;
+  if (!body) return NO;
+  const tee = (roof: 0 | 1) => {
+    const post = roof === 0 ? 1 : 0;
+    const side = roof === 0 ? 1 : -1;
+    const [elbow, wrist, tip] = [body.elbows[post], body.wrists[post], body.tips[post]];
+    const [roofElbow, roofWrist, roofTip] = [body.elbows[roof], body.wrists[roof], body.tips[roof]];
+    return all(
+      atLeast(elbow.y - wrist.y, 0.85, 0.3), atMost(Math.abs(elbow.x - wrist.x), 0.6, 0.3), atLeast(wrist.y - tip.y, 0.2, 0.15),
+      atLeast(-side * wrist.x, 0.7, 0.3), atMost(wrist.y, head.at.chin.y, 0.3),
+      // The upper hand lies level and reaches toward the other one, just above its fingertips.
+      atLeast((roofElbow.x - roofWrist.x) * side, 0.75, 0.3), atLeast((roofWrist.x - roofTip.x) * side, 0.17, 0.12),
+      atMost(Math.abs(roofWrist.y - roofTip.y), 0.3, 0.15), atLeast(roofElbow.y - roofTip.y, 0.2, 0.3),
+      atLeast(tip.y - roofTip.y, 0.08, 0.15), atMost(tip.y - roofTip.y, 0.75, 0.3), atMost(Math.abs(tip.x - roofTip.x), 2.1, 0.25),
+      // If one hand is seen, it is the upright one.
+      ...s.hands.map((h) => all(atLeast(up(h.dir), 0.85, 0.2), openHand(h, 3), atLeast(-side * h.palm.x, 0.6, 0.3), still(h))),
+    );
+  };
+  const fit = all(atLeast(body.elbowsSeen, 0.6, 0.3), atLeast(body.wristsSeen, 0.6, 0.3), any(tee(0), tee(1)));
+  // The wrists of the body model jump, so half of the looks have to fit. Arms on their way to the hair fit for less.
+  return atLeast(s.share('tee', fit >= 0, 900), 0.5, 0.4);
 }
 
 export function heart(s: Scene, head: Head): number {
@@ -81,9 +110,11 @@ export function prayer(s: Scene, head: Head): number {
 }
 
 /** Palm on the crown or at the upper sides, not beside the head and not on the face. */
-const onHead = (h: HandView, head: Head, lowest = 0): number => all(
+const onHead = (h: HandView, head: Head, lowest = 0, calm = 0.9): number => all(
+  // Half a heart in front of the face is up there too, but its fingers cover the nose.
+  -any(...FINGERTIPS.map((i) => all(atLeast(h.f[i]!.y, 0.2, 0.15), atMost(Math.abs(h.f[i]!.x), 0.42, 0.15)))),
   atMost(h.palmF.y, lowest, 0.4), atLeast(h.palmF.y, head.at.top.y - 0.8, 0.4),
-  atMost(Math.abs(h.palmF.x), 1.2, 0.4), atMost(Math.min(...h.f.map((p) => Math.abs(p.x))), 0.7, 0.3), still(h),
+  atMost(Math.abs(h.palmF.x), 1.2, 0.4), atMost(Math.min(...h.f.map((p) => Math.abs(p.x))), 0.7, 0.3), still(h, calm),
 );
 
 /** One hand is seen on the head. Then the other wrist may be lower: with the palms at the temples it is next to the ear. */
@@ -96,63 +127,40 @@ function otherHandToo(body: BodyView, seen: HandView, head: Head): number {
   );
 }
 
-/**
- * Both forearms lean inward from wide elbows: the arms form a ring round the head. Arms thrown up lean
- * outward or stand upright. Measured from elbow to wrist: 0.9 to 1.5 against 0.8 at most for the lower of the two.
- */
-function ring({ elbows, wrists, elbowsSeen, wristsSeen }: BodyView): number {
-  const lean = Math.min(elbows[0].x - wrists[0].x, wrists[1].x - elbows[1].x);
-  return all(atLeast(elbowsSeen, 0.5, 0.3), atLeast(wristsSeen, 0.35, 0.3), atLeast(lean, 0.85, 0.25));
-}
-
-/** The same when both hands are seen: they show it better than the wrists, which jump. Fingers point inward too. */
-function ringOfHands({ elbows, elbowsSeen }: BodyView, [left, right]: [HandView, HandView]): number {
-  // Two thumbs held high stand like this as well.
-  const noThumbs = -Math.max(thumbUpRoughly(left), thumbUpRoughly(right));
-  const lean = Math.min(elbows[0].x - right.palm.x, left.palm.x - elbows[1].x);
-  const inward = Math.min(left.dir.x, -right.dir.x);
-  return all(atLeast(elbowsSeen, 0.5, 0.3), atLeast(lean, 0.6, 0.25), atLeast(inward, 0.3, 0.2), noThumbs);
-}
-
-/** People who do not reach the hair hold both hands above it. */
-function ringAboveHead(s: Scene, body: BodyView, head: Head): number {
-  const pair = pairOf(s);
-  const above = (at: Pt, elbow: Pt) => all(
-    atMost(at.y, head.at.top.y + 0.35, 0.3), atLeast(at.y, head.at.top.y - 1.4, 0.4), atMost(Math.abs(at.x), 1.6, 0.4),
-    atLeast(elbow.y, -0.35, 0.4),
-  );
-  const byArms = all(ring(body), above(body.wrists[0], body.elbows[0]), above(body.wrists[1], body.elbows[1]));
-  if (!pair) return byArms;
+function bothInHair(pair: [HandView, HandView], head: Head): number {
   const [left, right] = leftToRight(pair);
-  return any(byArms, all(ringOfHands(body, [left, right]), above(right.palm, body.elbows[0]), above(left.palm, body.elbows[1])));
+  // Both hands flat over the eyes is a facepalm with two hands.
+  const eyesFree = atMost(Math.max(depthInside({ x: 0, y: 0 }, left.f), depthInside({ x: 0, y: 0 }, right.f)), 0.1, 0.2);
+  // On the head the palms were 1.1 to 2.2 face widths apart, thrown up beside it 2.6 and more.
+  const apart = right.palmF.x - left.palmF.x;
+  // Two hands on the hair are no accident, so they may still be settling.
+  return all(onHead(left, head, 0, 1.6), onHead(right, head, 0, 1.6), atLeast(apart, 0.3, 0.4), atMost(apart, 2.3, 0.3), eyesFree);
 }
 
+/** The hands touch the head. Hands in the air beside or above it are arms thrown up. */
 export function handsOnHead(s: Scene, head: Head): number {
-  return any(onHair(s, head), s.body ? ringAboveHead(s, s.body, head) : NO);
-}
-
-function onHair(s: Scene, head: Head): number {
   const pair = pairOf(s);
-  if (pair) {
-    const [left, right] = leftToRight(pair);
-    // Both hands flat over the eyes is a facepalm with two hands.
-    const eyesFree = atMost(Math.max(depthInside({ x: 0, y: 0 }, left.f), depthInside({ x: 0, y: 0 }, right.f)), 0.1, 0.2);
-    return all(onHead(left, head), onHead(right, head), atLeast(right.palmF.x - left.palmF.x, 0.3, 0.4), eyesFree);
-  }
+  const inHair = pair ? bothInHair(pair, head) : NO;
+  const both = s.share('in-hair', inHair >= 0, 4000);
+  if (pair) return inHair;
   // Hands in the hair are easily missed. The wrists of the body model then have to be up there.
   if (!s.body) return NO;
   const { wrists, elbows } = s.body;
   const arm = (w: Pt, elbow: Pt, sign: number) => all(
-    atMost(w.y, -0.1, 0.3), atLeast(w.y, head.at.top.y - 0.6, 0.4), atMost(Math.abs(w.x), 1.25, 0.4), atLeast((elbow.x - w.x) * sign, 0.5, 0.4),
+    atMost(w.y, -0.1, 0.3), atLeast(w.y, head.at.top.y - 0.6, 0.4), atMost(Math.abs(w.x), 1.45, 0.4), atLeast((elbow.x - w.x) * sign, 0.5, 0.4),
   );
+  const [seen] = s.hands;
   const armsSeen = all(
-    atLeast(s.body.wristsSeen, 0.5, 0.5), atLeast(s.body.elbowsSeen, 0.5, 0.5),
+    // The wrist of a hand that is seen may be hidden in the hair.
+    atLeast(s.body.wristsSeen, seen ? 0.36 : 0.5, seen ? 0.2 : 0.5), atLeast(s.body.elbowsSeen, 0.5, 0.5),
     // Stretching puts the elbows next to the ears.
     atLeast((elbows[0].y + elbows[1].y) / 2, 0.05, 0.4),
   );
-  const [seen] = s.hands;
-  const wristsUp = all(arm(wrists[0], elbows[0], 1), arm(wrists[1], elbows[1], -1), seen ? onHead(seen, head) : 1);
-  return all(armsSeen, any(wristsUp, seen ? otherHandToo(s.body, seen, head) : NO));
+  // One of two hands in the hair gets lost easily, and the wrists of the body model jump. If both were just there,
+  // one of them and two raised elbows keep the sign.
+  const kept = seen ? all(holds(both > 0), onHead(seen, head, 0.12), atMost(Math.max(elbows[0].y, elbows[1].y), 2.1, 0.3)) : NO;
+  const wristsUp = all(atMost(wrists[0].x - wrists[1].x, 2.5, 0.6), arm(wrists[0], elbows[0], 1), arm(wrists[1], elbows[1], -1), seen ? onHead(seen, head) : 1);
+  return any(kept, all(armsSeen, any(wristsUp, seen ? otherHandToo(s.body, seen, head) : NO)));
 }
 
 /** One arm in the air: the hand beside the head at eye level or higher, or above the head. `sign`: 1 for the right side of the picture. */
@@ -163,9 +171,7 @@ const raised = (at: Pt, sign: number, head: Head): number => any(
 );
 
 /** Both arms thrown up, whatever the hands do. Celebrating people move, so nothing has to be still. */
-export const armsUp = (s: Scene, head: Head): number => all(thrownUp(s, head), s.body ? -ringAboveHead(s, s.body, head) : 1);
-
-function thrownUp(s: Scene, head: Head): number {
+export function armsUp(s: Scene, head: Head): number {
   const pair = pairOf(s);
   if (pair) {
     const [left, right] = leftToRight(pair);
@@ -186,6 +192,9 @@ function thrownUp(s: Scene, head: Head): number {
   return all(
     atLeast(s.body.elbowsSeen, 0.5, 0.5),
     arm(elbows[0], wrists[0], 1), arm(elbows[1], wrists[1], -1),
+    // A hand that is seen knows better than the wrists. Half a heart is no raised arm, and neither is one of two thumbs.
+    // One that is many times too big belongs to somebody else.
+    ...s.hands.filter((h) => h.size < 2.5).map((h) => all(raised(h.palm, Math.sign(h.palm.x), head), -thumbUpRoughly(h))),
   );
 }
 

@@ -27,7 +27,7 @@ const HANDS: Record<GestureId, 0 | 1 | 2> = {
   jaw_drop: 0, side_eye: 0,
 };
 /** These also count by the arms alone, so a hand that is not found is no reason. */
-const BY_THE_ARMS: ReadonlySet<GestureId> = new Set(['clap', 'arms_up', 'hands_on_head', 'crossed_arms']);
+const BY_THE_ARMS: ReadonlySet<GestureId> = new Set(['clap', 'arms_up', 'hands_on_head', 'crossed_arms', 'time_out']);
 
 const SHAPE: Partial<Record<HandShape, string>> = {
   Closed_Fist: 'a closed fist', Open_Palm: 'an open palm', Pointing_Up: 'one finger up', Thumb_Down: 'a thumb down', Thumb_Up: 'a thumb up', Victory: 'a V',
@@ -35,6 +35,13 @@ const SHAPE: Partial<Record<HandShape, string>> = {
 /** What the hand model calls the shape that is wanted. Seeing it means that only the place is wrong. */
 const WANTED_SHAPE: Partial<Record<GestureId, HandShape>> = {
   fist_on_chest: 'Closed_Fist', thumb_up: 'Thumb_Up', two_thumbs_up: 'Thumb_Up', thumb_down: 'Thumb_Down', victory: 'Victory', stop_palm: 'Open_Palm', point_up: 'Pointing_Up',
+};
+
+/** Signs that get mixed up, and what makes the difference. */
+const MIXED_UP: Partial<Record<GestureId, Partial<Record<GestureId, string>>>> = {
+  hands_on_head: { arms_up: 'Your hands are in the air. Lay them on your hair.' },
+  arms_up: { hands_on_head: 'Your hands touch your head. Throw them up in the air.' },
+  cheers: { point: 'I need a real glass or bottle in that hand.' },
 };
 
 /** Average brightness of the picture, 0..255. Below this, hands are often missed. */
@@ -60,7 +67,7 @@ export function hintFor(wanted: GestureId, { frame, reading }: Look, light: numb
   if (!frame.face && !frame.body && !hands.length) return { id: 'nobody', text: 'I cannot see you.', why: 'You were not in the picture' };
   if (reading.gesture) {
     const other = gestureOf(reading.gesture)!.label;
-    return { id: 'other', text: `That reads as ${other}.`, why: `Read as ${other}` };
+    return { id: 'other', text: MIXED_UP[wanted]?.[reading.gesture] ?? `That reads as ${other}.`, why: `Read as ${other}` };
   }
   const cut = need ? hands.map((hand) => cutOff(hand.pts, frame.w, frame.h)).find(Boolean) : null;
   if (cut) return { id: 'cut-off', text: `Your hand is cut off at the ${cut}.`, why: `Hand cut off at the ${cut}` };

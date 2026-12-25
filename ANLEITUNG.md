@@ -25,13 +25,13 @@ Halte die Geste etwa eine halbe Sekunde. Bevor dieselbe noch einmal zündet, mus
 | Daumen runter | Not Stonks | |
 | Fingerpistolen mit beiden Händen | Michael Scott | Daumen abspreizen, in die Kamera oder zur Seite zielen. Eine Hand allein zählt nicht |
 | Klatschen | Leo klatscht | Vor der Brust, weiterklatschen, bis es kommt |
-| Glas, Tasse oder Flasche neben dem Gesicht, dabei lachen | Leo lacht | Neben die Wange halten und mit offenem Mund lachen |
-| Mit einem Finger auf den Bildschirm oder zur Seite zeigen | Leo zeigt auf den Fernseher | Hand auf Brusthöhe oder höher, vom Körper weg. Nicht so nah an die Kamera, dass die Hand aus dem Bild ragt |
+| Glas, Tasse oder Flasche neben dem Gesicht, dabei lachen | Leo lacht | Ein echtes Glas neben die Wange halten und mit offenem Mund lachen. Ein gespieltes Glas liest er als Zeigen |
+| Mit einem Finger auf den Bildschirm oder zur Seite zeigen | Leo zeigt auf den Fernseher | Hand auf Brusthöhe oder höher, vom Körper weg. Schräg nach oben geht auch, solange du nicht redest. Nicht so nah an die Kamera, dass die Hand aus dem Bild ragt |
 | Faust auf die Brust | Wolf of Wall Street, „rookie numbers“ | So hoch, dass die Kamera die ganze Faust sieht. Halten reicht, trommeln geht auch |
 | Zur Seite schielen | Monkey Puppet | Kopf fast still, die Augen ganz zur Seite, eine Sekunde |
-| Beide Hände auf den Kopf | This Is Fine | Hände auf die Haare, Ellenbogen weit raus. Weit über dem Kopf zählt es als „Arme hoch“ |
+| Beide Hände auf den Kopf | This Is Fine | Hände auf die Haare legen, Ellenbogen weit raus. Sind die Hände nur in der Nähe des Kopfes, zählt es als „Arme hoch“ |
 | T aus zwei Händen | Was dieses Meeting kostet | |
-| Beide Arme hoch | Party: Discolicht, echte Dollarscheine, Leo tanzt | |
+| Beide Arme hoch | Party: Discolicht, echte Dollarscheine, Leo tanzt | Hände in die Luft, weg vom Kopf |
 | Herz aus beiden Händen | Regenbogen, „Buy high, sell low“ | Vor der Brust oder neben dem Gesicht |
 
 Unterarme zum X, Handflächen aneinander, Facepalm, Schulterzucken, Zeigefinger hoch, flache Hand, Victory-Zeichen und offener Mund werden auch erkannt. Sie sind frei für deine eigenen Memes.
@@ -74,7 +74,9 @@ Im Studio unter **Memes** oder **Sounds** die Datei ins Fenster ziehen. Bilder u
 
 Einen echten Call habe ich nicht geführt. Geprüft ist die Erweiterung in einem nachgebauten Meet mit zwei Teilnehmern: Meme beim Gegenüber, Spiegelbild, Stummschalten, Sounds, Kamera aus und an, Hintergrund-Effekt.
 
-Dein Video vom 25.12.2026 habe ich der fertigen Erweiterung als Kamera vorgespielt: Alle zwölf Gesten daraus kamen, in zwei Durchläufen hintereinander, meist nach ein bis drei Sekunden. Version 0.2 erkannte in demselben Video 6 bis 8 von 14 Versuchen, jetzt sind es 12. Klatschen braucht manchmal einen Klatscher mehr. Was noch danebengeht: eine Faust, die unten aus dem Bild ragt, ein Glas bei geschlossenem Mund und Hände weit über dem Kopf (die lösen die Party aus). Das Video ist auch das, womit ich die Regeln eingestellt habe. Wie gut es an einem anderen Tag läuft, zeigt erst dein nächster Test.
+Dein Video vom 25.12.2026 habe ich der fertigen Erweiterung als Kamera vorgespielt: Alle zwölf Gesten daraus kamen, in zwei Durchläufen hintereinander, meist nach ein bis drei Sekunden. Version 0.2 erkannte in demselben Video 6 bis 8 von 14 Versuchen, jetzt sind es 12. Klatschen braucht manchmal einen Klatscher mehr. Was noch danebengeht: eine Faust, die unten aus dem Bild ragt, und ein Glas bei geschlossenem Mund.
+
+Dein dritter Test (Version 0.3.0, noch am selben Tag) zeigte, was an einem anderen Platz hakt. Version 0.3.1 behebt das: Party und Hände auf dem Kopf sind klar getrennt (Hände müssen die Haare berühren), das T zählt auch, wenn die Kamera die obere Hand nur von der Kante sieht, und Zeigen schräg nach oben kommt nach gut einer Sekunde statt nach fünf. Tipp für Aufnahmen, die Claude auswerten soll: Ansicht **Normal** einstellen. Die Linien der technischen Ansicht liegen sonst mit im Video und verdecken beim Nachspielen die Hände.
 
 Dazu fremde Fotos und Videos, bei normaler Empfindlichkeit:
 
@@ -111,4 +113,4 @@ In Desktop-Apps kommt keine Chrome-Erweiterung hinein. Dafür gibt es `desktop/s
 
 Die Meme-Bilder sind Filmbilder, Stockfotos und Zeichnungen, die jemandem gehören. Sie liegen nur auf diesem Rechner in `local/` und kommen beim Bauen dazu. Im öffentlichen Repo landen sie nicht. `npm run zip` im Ordner `extension` baut eine Fassung zum Weitergeben ohne diese Bilder. Dort steht der Meme-Text groß über der Person selbst, und jeder kann im Studio unter **Memes** ein eigenes Bild einsetzen (**Add your picture**).
 
-Die `README.md` schickt neue Nutzer auf die Releases-Seite bei GitHub. Das Zip `extension/meme-business-0.3.0.zip` muss dort als Release liegen, sonst führt der Link ins Leere.
+Die `README.md` schickt neue Nutzer auf die Releases-Seite bei GitHub. Dort liegt seit dem 25.12.2026 Version 0.3.0. Kommt eine neue Version, baut `npm run zip` das Paket, und Claude lädt es als neues Release hoch.

@@ -1,4 +1,5 @@
 /** From camera picture to "this pose is being held": runs the detector, reads the gesture, times the hold. */
+import { toSmall } from '../core/recording.ts';
 import { Arming } from '../core/arming.ts';
 import { Baseline } from '../core/baseline.ts';
 import type { GestureId } from '../core/gestures/catalog.ts';
@@ -57,6 +58,8 @@ export function atReadingWidth(frame: RawFrame): RawFrame {
 }
 
 export const noAnchors = (ts: number): Anchors => ({ ts, face: null });
+
+declare const __E2E__: boolean;
 
 export class Sight {
   #o: SightParts;
@@ -141,6 +144,8 @@ export class Sight {
     }
     this.#anchors = this.#o.anchorsOf(frame);
     if (frame.hands.length) this.#handsAt = now;
+    // For test/bench/live.mjs. Not in the build people get.
+    if (typeof __E2E__ !== 'undefined' && __E2E__) console.debug('look', JSON.stringify(toSmall(frame)));
     if (!o.read) return NOTHING;
     const { fired, held, progress } = this.#arming.update(this.#o.reader.read(atReadingWidth(frame)).gesture, frame.ts);
     this.gesture = held && { id: held, progress };
