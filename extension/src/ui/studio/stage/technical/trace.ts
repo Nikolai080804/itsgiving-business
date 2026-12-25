@@ -89,6 +89,9 @@ class Presence {
   gone(now: number): void {
     this.#lost ??= now;
   }
+  over(now: number): boolean {
+    return this.#lost !== null && this.alpha(now) === 0;
+  }
   alpha(now: number): number {
     const shown = Math.min(1, Math.max(0, now - this.#since) / FADE_IN_MS);
     return this.#lost === null ? shown : Math.max(0, 1 - (now - this.#lost) / FADE_OUT_MS);
@@ -153,36 +156,44 @@ export class Trace {
   #ruler: Part | null = null;
   #rulerLive = false;
   #fits: Reading['fits'] = [];
+  #nextFits: Reading['fits'] = [];
   #looks: number[] = [];
   #lookAt = -Infinity;
-  #glideMs = FADE_IN_MS;
+  #glide = { from: 0, ms: 1, even: false };
 
-  look({ frame, reading }: Look, now: number): void {
+  /**
+   * One look at the camera. Live, the points hurry to where they were seen, most of the way to the next look
+   * but never so slow that they trail behind the picture. With `arrive` the moment is known at which they
+   * have to be there, and they go evenly.
+   */
+  look({ frame, reading }: Look, now: number, arrive?: number): void {
     const { w, h, face, body } = frame;
     this.#move(now);
-    // Most of the way to the next look, but never so slow that the points trail behind the picture.
-    this.#glideMs = Math.min(90, Math.max(50, 0.5 * (now - this.#lookAt)));
-    this.#lookAt = now;
-    this.#looks = [...this.#looks.filter((at) => now - at <= PACE_MS), now];
-    this.#fits = reading.fits;
-    this.#seeHands(frame.hands, w, h, now);
-    this.#face = follow(this.#face, face?.pts ?? null, w, h, now);
-    const part = follow(this.#body, body?.pts ?? null, w, h, now);
+    const there = Math.max(now, arrive ?? now);
+    this.#glide = { from: now, ms: arrive === undefined ? Math.min(90, Math.max(50, 0.5 * (now - this.#lookAt))) : Math.max(1, there - now), even: arrive !== undefined };
+    if (this.#lookAt <= now) this.#fits = this.#nextFits;
+    this.#nextFits = reading.fits;
+    this.#lookAt = there;
+    this.#looks = [...this.#looks.filter((at) => there - at <= PACE_MS), there];
+    this.#seeHands(frame.hands, w, h, now, there);
+    this.#face = follow(this.#face, face?.pts ?? null, w, h, now, there);
+    const part = follow(this.#body, body?.pts ?? null, w, h, now, there);
     this.#body = part && { ...part, seen: body?.visibility ?? this.#body?.seen ?? [] };
     const ruler = rulerOf(frame);
     this.#rulerLive = face !== null;
     // While the face is hidden the rules go on with the last one for a second. So does the ruler, dashed.
-    if (ruler || reading.debug.head !== 'recent') this.#ruler = follow(this.#ruler, ruler, w, h, now);
+    if (ruler || reading.debug.head !== 'recent') this.#ruler = follow(this.#ruler, ruler, w, h, now, there);
   }
 
   at(now: number): Traced {
     if (now - this.#lookAt > STALE_MS) this.#loseAll(this.#lookAt + STALE_MS);
     this.#move(now);
-    this.#hands = this.#hands.filter((one) => one.presence.alpha(now) > 0);
+    if (now >= this.#lookAt) this.#fits = this.#nextFits;
+    this.#hands = this.#hands.filter((one) => !one.presence.over(now));
     const shown = <P extends Part>(part: P | null) => (part && part.presence.alpha(now) > 0 ? part : null);
     const [face, body, ruler] = [shown(this.#face), shown(this.#body), shown(this.#ruler)];
     return {
-      hands: this.#hands.map(({ side, shape, score, cut, points, presence }) => ({ side, shape, score, cut, at: points.at, alpha: presence.alpha(now) })),
+      hands: this.#hands.filter((one) => one.presence.alpha(now) > 0).map(({ side, shape, score, cut, points, presence }) => ({ side, shape, score, cut, at: points.at, alpha: presence.alpha(now) })),
       face: face && { at: face.points.at, alpha: face.presence.alpha(now) },
       ruler: ruler && { at: ruler.points.at, live: this.#rulerLive, alpha: ruler.presence.alpha(now) },
       body: body && { at: body.points.at, seen: body.seen, alpha: body.presence.alpha(now) },
@@ -201,13 +212,14 @@ export class Trace {
   }
 
   #move(now: number): void {
-    const t = Math.min(1, Math.max(0, now - this.#lookAt) / this.#glideMs);
-    const k = 1 - (1 - t) ** 2;
+    const { from, ms, even } = this.#glide;
+    const t = Math.min(1, Math.max(0, now - from) / ms);
+    const k = even ? t : 1 - (1 - t) ** 2;
     for (const part of this.#parts()) part.points.move(k);
   }
 
   /** The detector lists hands in no fixed order, so they are followed by place. */
-  #seeHands(hands: readonly RawHand[], w: number, h: number, now: number): void {
+  #seeHands(hands: readonly RawHand[], w: number, h: number, now: number, there: number): void {
     const free = new Set(this.#hands);
     const taken = new Set<Side>();
     for (const hand of hands) {
@@ -228,23 +240,23 @@ export class Trace {
         known.points.aim(hand.pts, w, h);
         known.presence.seen(now);
         Object.assign(known, seen);
-      } else this.#hands.push({ ...seen, points: new Gliding(hand.pts, w, h), presence: new Presence(now) });
+      } else this.#hands.push({ ...seen, points: new Gliding(hand.pts, w, h), presence: new Presence(there) });
     }
     for (const part of free) part.presence.gone(now);
   }
 
   #loseAll(at: number): void {
     for (const part of this.#parts()) part.presence.gone(at);
-    this.#fits = this.#fits.map(({ id }) => ({ id, share: 0 }));
+    this.#fits = this.#nextFits = this.#nextFits.map(({ id }) => ({ id, share: 0 }));
   }
 }
 
-function follow<P extends Part>(part: P | null, pts: readonly Pt[] | null, w: number, h: number, now: number): Part | null {
+function follow<P extends Part>(part: P | null, pts: readonly Pt[] | null, w: number, h: number, now: number, there: number): Part | null {
   if (!pts) {
     part?.presence.gone(now);
     return part;
   }
-  if (!part || part.presence.alpha(now) === 0) return { points: new Gliding(pts, w, h), presence: new Presence(now) };
+  if (!part || part.presence.over(now)) return { points: new Gliding(pts, w, h), presence: new Presence(there) };
   part.points.aim(pts, w, h);
   part.presence.seen(now);
   return part;

@@ -77,7 +77,7 @@ export function StagePage({ settings, library }: PageProps) {
           </CameraView>
           {stage.camera === 'on' && (
             <div class="stage-bar">
-              <RecordBar stage={stage} format={format} onFormat={setFormat} onRecording={setRecording} technical={view === 'technical' ? technical : null} />
+              <RecordBar stage={stage} format={format} onFormat={setFormat} onRecording={setRecording} technical={technical} measuring={view === 'technical'} />
               <Button look="quiet" icon="exit" onClick={stop}>
                 Camera off
               </Button>

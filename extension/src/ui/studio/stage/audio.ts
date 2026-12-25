@@ -4,7 +4,8 @@ import type { StageSound } from './local-engine.ts';
 export class StageAudio {
   #context: AudioContext | null = null;
   #speakers: GainNode | null = null;
-  #recording: MediaStreamAudioDestinationNode | null = null;
+  /** What goes into a recording, as late as its picture. */
+  #recording: DelayNode | null = null;
   #playing = new Set<AudioBufferSourceNode>();
   #mic: MediaStream | null = null;
 
@@ -37,15 +38,17 @@ export class StageAudio {
   }
 
   /** The sound track for a recording. The mic is only opened when `voice` is wanted. */
-  async record(voice: boolean): Promise<MediaStreamTrack> {
+  async record(voice: boolean, delayMs = 0): Promise<MediaStreamTrack> {
     this.start();
     const context = this.#context!;
-    this.#recording = context.createMediaStreamDestination();
+    const track = context.createMediaStreamDestination();
+    this.#recording = new DelayNode(context, { delayTime: delayMs / 1000, maxDelayTime: 1 });
+    this.#recording.connect(track);
     if (voice) {
       this.#mic = await navigator.mediaDevices.getUserMedia({ audio: true });
       context.createMediaStreamSource(this.#mic).connect(this.#recording);
     }
-    return this.#recording.stream.getAudioTracks()[0]!;
+    return track.stream.getAudioTracks()[0]!;
   }
 
   endRecording(): void {

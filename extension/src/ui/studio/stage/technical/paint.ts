@@ -3,7 +3,7 @@
  * so both look the same. Everything here was measured; what is unsure is drawn fainter, never made up.
  */
 import { ARMS, FACE_LINES, FINGERTIPS, HAND_BONES } from './bones.ts';
-import { paintReadout, type Reading } from './paint-readout.ts';
+import { paintReadout, panelBox, type Reading } from './paint-readout.ts';
 import { font, INK, penFor, percent, text, type Context, type Pen } from './pen.ts';
 import type { Traced, TracedHand } from './trace.ts';
 
@@ -51,7 +51,8 @@ export function paint(c: Context, w: number, h: number, mirror: boolean, picture
   if (traced.face) paintFace(pen, traced.face);
   if (traced.ruler) paintRuler(pen, traced.ruler);
   for (const hand of traced.hands) paintHand(pen, hand);
-  for (const hand of traced.hands) paintHandLabel(pen, hand);
+  const panel = picture.panel ? panelBox(pen, picture.rows.length) : null;
+  for (const hand of traced.hands) paintHandLabel(pen, hand, panel);
   c.globalAlpha = 1;
   if (picture.panel) paintReadout(pen, picture);
   c.restore();
@@ -160,7 +161,7 @@ function paintHand(pen: Pen, hand: TracedHand): void {
 }
 
 /** Beside the wrist, on the side away from the fingers: that is the arm, where nothing else is drawn. */
-function paintHandLabel(pen: Pen, hand: TracedHand): void {
+function paintHandLabel(pen: Pen, hand: TracedHand, panel: ReturnType<typeof panelBox> | null): void {
   const { c, u, w, h } = pen;
   const { at, alpha, cut } = hand;
   const [wx, wy] = [px(pen, at, 0), py(pen, at, 0)];
@@ -178,6 +179,9 @@ function paintHandLabel(pen: Pen, hand: TracedHand): void {
     x = right ? w - 10 * u : 10 * u;
     align = right ? 'right' : 'left';
   }
-  const top = Math.min(Math.max(wy + (down ? 4 : -44) * u, 24 * u), h - rows.length * 20 * u);
+  let top = Math.min(Math.max(wy + (down ? 4 : -44) * u, 24 * u), h - rows.length * 20 * u);
+  // Never behind the panel, where two texts would lie on each other.
+  const start = align === 'left' ? x : x - wide;
+  if (panel && start < panel.x + panel.width && top < panel.y + panel.height + 16 * u) top = panel.y + panel.height + 22 * u;
   rows.forEach(([words, color], i) => text(pen, words, x, top + i * 20 * u, { size: 15, align, color, alpha }));
 }

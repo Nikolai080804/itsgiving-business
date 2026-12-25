@@ -21,12 +21,16 @@ export function TechnicalLayer({ video, technical, mirror, recording }: Props) {
     const c = layer?.getContext('2d');
     if (!picture || !layer || !c) return;
     let waiting = 0;
+    // Kept, because asking for the size while drawing makes the browser lay out the whole page first.
+    let room = { width: picture.clientWidth, height: picture.clientHeight };
+    const sizes = new ResizeObserver(() => (room = { width: picture.clientWidth, height: picture.clientHeight }));
+    sizes.observe(picture);
     const draw = () => {
       waiting = picture.requestVideoFrameCallback(draw);
-      const { videoWidth, videoHeight, clientWidth, clientHeight } = picture;
-      if (!videoWidth) return;
+      const { videoWidth, videoHeight } = picture;
+      if (!videoWidth || !room.width) return;
       // The canvas has the shape of the picture and is fitted into the frame the same way.
-      const fit = Math.min(clientWidth / videoWidth, clientHeight / videoHeight) * devicePixelRatio;
+      const fit = Math.min(room.width / videoWidth, room.height / videoHeight) * devicePixelRatio;
       const scale = Math.min(fit, MOST_PIXELS_ACROSS / videoWidth);
       const [width, height] = [Math.round(videoWidth * scale), Math.round(videoHeight * scale)];
       if (layer.width !== width || layer.height !== height) Object.assign(layer, { width, height });
@@ -34,7 +38,10 @@ export function TechnicalLayer({ video, technical, mirror, recording }: Props) {
       technical.paint(c, width, height, { mirror, panel: recording });
     };
     waiting = picture.requestVideoFrameCallback(draw);
-    return () => picture.cancelVideoFrameCallback(waiting);
+    return () => {
+      sizes.disconnect();
+      picture.cancelVideoFrameCallback(waiting);
+    };
   }, [video, technical, mirror, recording]);
   return <canvas ref={canvas} class="technical-layer" aria-hidden="true" />;
 }

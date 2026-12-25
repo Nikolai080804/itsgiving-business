@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Reading } from '../../../src/core/gestures/classify.ts';
 import type { RawFrame } from '../../../src/core/types.ts';
 import { nearest } from '../../../src/ui/studio/stage/technical/nearest.ts';
+import { delayFor, Replay } from '../../../src/ui/studio/stage/technical/replay.ts';
 import { cutOff, FADE_OUT_MS, Trace } from '../../../src/ui/studio/stage/technical/trace.ts';
 import { frameOf, type PoseSpec } from '../../fixtures/people.ts';
 
@@ -64,6 +65,44 @@ describe('Trace', () => {
     const trace = new Trace();
     for (let i = 0; i <= 20; i++) see(trace, {}, i * 100);
     expect(trace.at(2000).looksPerSecond).toBeCloseTo(10, 5);
+  });
+});
+
+describe('Replay', () => {
+  const at = (x: number | null, ts: number) => ({ frame: frameOf(x === null ? {} : open(x), { ts }), reading: { ...nothing, fits: [{ id: 'point' as const, share: ts / 1000 }] } });
+  const seenAt = (x: number) => frameOf(open(x)).hands[0]!.pts[0]!.x / frameOf({}).w;
+
+  it('has a moving hand where it was at that moment, not where it was a look ago', () => {
+    const replay = new Replay();
+    for (const [x, ts] of [[1, 100], [1.4, 200], [1.2, 300]] as const) replay.look(at(x, ts));
+    const x = (moment: number) => replay.at(moment).hands[0]!.at[0]!;
+    replay.at(90);
+    expect(x(200)).toBeCloseTo(seenAt(1.4), 5);
+    expect(x(250)).toBeCloseTo((seenAt(1.4) + seenAt(1.2)) / 2, 5);
+    expect(x(300)).toBeCloseTo(seenAt(1.2), 5);
+    expect(x(400)).toBeCloseTo(seenAt(1.2), 5);
+  });
+
+  it('shows a new hand only when it was there, and lets a lost one go', () => {
+    const replay = new Replay();
+    for (const [x, ts] of [[null, 100], [1, 200], [null, 300]] as const) replay.look(at(x, ts));
+    expect(replay.at(100).hands).toEqual([]);
+    expect(replay.at(190).hands).toEqual([]);
+    expect(replay.at(201 + 80).hands).toHaveLength(1);
+    expect(replay.at(200 + FADE_OUT_MS + 90).hands).toEqual([]);
+  });
+
+  it('shows how close a gesture was at that moment', () => {
+    const replay = new Replay();
+    for (const ts of [100, 200, 300]) replay.look(at(1, ts));
+    expect([100, 199, 200, 299, 300].map((moment) => replay.at(moment).fits[0]!.share)).toEqual([0.1, 0.1, 0.2, 0.2, 0.3]);
+  });
+
+  it('waits longer for a slow detector, within limits', () => {
+    expect(delayFor(14, 25)).toBe(120);
+    expect(delayFor(8, 40)).toBe(203);
+    expect(delayFor(2, 200)).toBe(320);
+    expect(delayFor(0, 0)).toBe(320);
   });
 });
 

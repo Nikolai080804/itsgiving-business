@@ -19,15 +19,16 @@ const nameOf = (id: string): string => gestureOf(id)?.label ?? id;
 const WIDTH = 292;
 const ROW = 26;
 
+/** Where the panel lies. At the very top of a tall picture the apps put their own buttons. */
+export function panelBox({ u, w, h }: Pen, rows: number): { x: number; y: number; width: number; height: number } {
+  return { x: 20 * u, y: w >= h ? 20 * u : 0.12 * h, width: WIDTH * u, height: (52 + rows * ROW + 34) * u };
+}
+
 export function paintReadout(pen: Pen, { traced, rows, held, msPerLook }: Reading): void {
-  const { c, u, w, h } = pen;
+  const { c, u } = pen;
   const pad = 16 * u;
-  const width = WIDTH * u;
-  const height = (52 + rows.length * ROW + 34) * u;
-  const x = 20 * u;
-  // At the very top of a tall picture the apps put their own buttons.
-  const y = w >= h ? 20 * u : 0.12 * h;
-  c.globalAlpha = 0.72;
+  const { x, y, width, height } = panelBox(pen, rows.length);
+  c.globalAlpha = 0.82;
   c.fillStyle = `rgb(${INK.ground})`;
   c.beginPath();
   c.roundRect(x, y, width, height, 10 * u);

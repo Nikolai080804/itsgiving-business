@@ -19,18 +19,20 @@ interface Props {
   format: Format;
   onFormat: (format: Format) => void;
   onRecording: (on: boolean) => void;
-  /** Goes into the recording as well while it is shown. */
-  technical: Technical | null;
+  technical: Technical;
+  /** Whether the technical view is on. Then it goes into the recording as well. */
+  measuring: boolean;
 }
 
 /** Records the picture as others see it, never mirrored. The file is saved as soon as recording stops. */
-export function RecordBar({ stage, format, onFormat, onRecording, technical }: Props) {
+export function RecordBar({ stage, format, onFormat, onRecording, technical, measuring }: Props) {
   // The view may change in the middle of a recording.
-  const shown = useRef(technical);
-  shown.current = technical;
+  const drawn = useRef(measuring);
+  drawn.current = measuring;
   const recorder = useRef<StageRecorder | null>(null);
   const [seconds, setSeconds] = useState<number | null>(null);
   const [voice, setVoice] = useState(true);
+  const [saving, setSaving] = useState(false);
   const recording = seconds !== null;
 
   const stop = async () => {
@@ -39,8 +41,12 @@ export function RecordBar({ stage, format, onFormat, onRecording, technical }: P
     recorder.current = null;
     setSeconds(null);
     onRecording(false);
-    const file = await current.stop();
-    stage.audio.endRecording();
+    setSaving(true);
+    const file = await current.stop().finally(() => {
+      stage.audio.endRecording();
+      technical.endRecording();
+      setSaving(false);
+    });
     if (!file.size) return toastError('Nothing was recorded.');
     saveFile(file, recordingName(current.type, format, new Date()));
     toast('Saved to your downloads');
@@ -51,12 +57,15 @@ export function RecordBar({ stage, format, onFormat, onRecording, technical }: P
   const start = async () => {
     if (!stage.video) return;
     try {
-      const audio = await stage.audio.record(voice);
-      recorder.current = new StageRecorder(stage.video, audio, (c, width, height) => shown.current?.paint(c, width, height, { mirror: false, panel: true }));
+      technical.startRecording();
+      const delayMs = measuring ? technical.delayMs : 0;
+      const audio = await stage.audio.record(voice, delayMs);
+      recorder.current = new StageRecorder(stage.video, audio, { delayMs, draw: (taken) => (drawn.current ? technical.later(taken) : null) });
       setSeconds(0);
       onRecording(true);
     } catch (error) {
       stage.audio.endRecording();
+      technical.endRecording();
       const refused = error instanceof DOMException && error.name === 'NotAllowedError';
       toastError(refused ? 'Chrome may not use your microphone here. Allow it or record without your voice.' : error);
     }
@@ -73,10 +82,10 @@ export function RecordBar({ stage, format, onFormat, onRecording, technical }: P
 
   return (
     <div class="record">
-      <Button look={recording ? 'main' : 'second'} icon={recording ? 'stop' : 'record'} disabled={!stage.video} onClick={() => void (recording ? stop() : start()).catch(toastError)}>
+      <Button look={recording ? 'main' : 'second'} icon={recording ? 'stop' : 'record'} disabled={!stage.video || saving} onClick={() => void (recording ? stop() : start()).catch(toastError)}>
         <span class="os-zahl">{recording ? `Stop ${clock(seconds)}` : 'Record'}</span>
       </Button>
-      <fieldset disabled={recording}>
+      <fieldset disabled={recording || saving}>
         <Choice label="Format" value={format} options={FORMATS} onChange={onFormat} />
         <label class="inline-switch">
           <Switch label="Record my voice" checked={voice} onChange={setVoice} />
