@@ -1,12 +1,12 @@
 /** What is looked at. `setup` fills the fake extension APIs, `act` clicks before the picture is taken. */
-const settings = (change = {}) => ({ settings: { voice: true, sounds: true, ...change } });
+const settings = (change = {}) => ({ settings: { sounds: true, ...change } });
 const status = (change = {}) => ({
   title: 'Weekly',
   host: 'meet.google.com',
   video: 'live',
   mic: 'mixed',
   detector: 'ready',
-  voice: { state: 'listening', where: 'device' },
+  voice: { state: 'off' },
   gesture: null,
   lastShown: null,
   lastHeard: '',
@@ -19,11 +19,12 @@ const POPUP = { width: 360, height: 600 };
 const WIDE = { width: 1440, height: 900 };
 const NARROW = { width: 1100, height: 800 };
 
-const popup = (name, setup, more = {}) => ({ name, url: 'popup.html', size: POPUP, setup: { tabUrl: MEET, ...setup }, ...more });
+/** The picture is cut to the height of the window, which is also printed. */
+const popup = (name, setup, more = {}) => ({ name, url: 'popup.html', size: POPUP, fit: '.popup', setup: { tabUrl: MEET, connected: true, ...setup }, ...more });
 const studio = (name, page, more = {}) => ({ name, url: `studio.html#${page}`, size: WIDE, setup: { stored: settings() }, ...more });
 
 /** A tiny real picture and a one second beep, made in the page and given to the file field. */
-const addPicture = async (page) => {
+const aPicture = async (page) => {
   const png = await page.evaluate(async () => {
     const canvas = new OffscreenCanvas(480, 360);
     const c = canvas.getContext('2d');
@@ -33,22 +34,59 @@ const addPicture = async (page) => {
     c.fillRect(90, 80, 300, 200);
     return [...new Uint8Array(await (await canvas.convertToBlob()).arrayBuffer())];
   });
+  return Buffer.from(png);
+};
+const addPicture = async (page) => {
+  const png = await aPicture(page);
   await page.setInputFiles('input[type=file]', [
-    { name: 'my-boss_when (2).png', mimeType: 'image/png', buffer: Buffer.from(png) },
+    { name: 'my-boss_when (2).png', mimeType: 'image/png', buffer: png },
     { name: 'IMG_2231.HEIC', mimeType: 'image/heic', buffer: Buffer.from('\0\0\0\x18ftypheic\0\0\0\0mif1heic', 'latin1') },
   ]);
 };
 const addSound = async (page, { root }) => {
-  await page.setInputFiles('input[type=file]', `${root}/../local/sounds/opening-bell.mp3`);
+  await page.setInputFiles('input[type=file]', `${root}/pack/sounds/opening-bell.mp3`);
   await page.waitForSelector('.wave');
 };
 
 const startAndFire = async (page) => {
   await page.click('text=Start camera');
   await page.waitForTimeout(900);
-  await page.fill('.speech-test input', 'Straight to the moon');
-  await page.click('text=Test it');
-  await page.waitForTimeout(1500);
+  await page.selectOption('.show-meme select', { label: 'Stonks' });
+  await page.click('.show-meme .os-knopf');
+  await page.waitForTimeout(1200);
+};
+const hover = (n) => (page) => page.hover(`.board-grid li:nth-child(${n}) button`);
+
+/** Puts own memes into the page's library, so that there are many. */
+const withMany = (then) => async (page) => {
+  await page.evaluate(async () => {
+    const db = await new Promise((done) => (indexedDB.open('its-giving-business', 1).onsuccess = (e) => done(e.target.result)));
+    const names = ['Budget cat', 'Sprint dog', 'Q4 goose', 'Friday face', 'Deck fox'];
+    const tx = db.transaction(['files', 'memes'], 'readwrite');
+    for (let i = 0; i < 27; i++) {
+      const canvas = new OffscreenCanvas(320, 240);
+      const c = canvas.getContext('2d');
+      c.fillStyle = `hsl(${i * 47} 35% ${45 + (i % 4) * 8}%)`;
+      c.fillRect(0, 0, 320, 240);
+      c.fillStyle = '#fff8';
+      c.beginPath();
+      c.arc(100 + (i * 37) % 140, 120, 50, 0, 7);
+      c.fill();
+      const bytes = canvas.transferToImageBitmap();
+      const small = document.createElement('canvas');
+      small.width = 320;
+      small.height = 240;
+      small.getContext('2d').drawImage(bytes, 0, 0);
+      const blob = new Blob([Uint8Array.from(atob(small.toDataURL('image/png').split(',')[1]), (x) => x.charCodeAt(0))], { type: 'image/png' });
+      const id = `meme-${i}`;
+      tx.objectStore('files').put(blob, id);
+      tx.objectStore('memes').put({ id, kind: 'meme', title: `${names[i % 5]} ${i + 1}`, media: { store: 'user', key: id }, captions: [], gesture: null, phrases: [], sound: null, layout: 'side', durationMs: 3500, enabled: true, origin: 'user' });
+    }
+    await new Promise((done) => (tx.oncomplete = done));
+  });
+  await page.reload();
+  await page.waitForTimeout(500);
+  await then?.(page);
 };
 
 export const SETS = {
@@ -56,26 +94,28 @@ export const SETS = {
     columns: 4,
     width: 1500,
     scenes: [
-      popup('live', { stored: settings(), status: status() }),
-      popup('pose', { stored: settings({ voice: false, sounds: false }), status: status({ voice: { state: 'off' }, gesture: { id: 'thumb_up', progress: 0.6 } }) }, { act: (p) => p.hover('.board-grid button') }),
-      popup('needs pack', { stored: settings(), status: status({ mic: 'raw', voice: { state: 'needs-language-pack' } }) }),
-      popup('fresh, reload', { stored: {}, status: undefined }),
-      popup('live dark', { stored: settings(), status: status({ detector: 'failed' }) }, { dark: true }),
-      popup('off dark', { stored: settings({ enabled: false }), status: status() }, { dark: true }),
-      popup('no site', { stored: settings({ voice: false, sounds: false }), tabUrl: undefined }),
-      popup('blocked', { stored: settings(), status: status({ voice: { state: 'blocked', reason: 'Allow the microphone for this site, then switch speech on again.' } }) }, { dark: true }),
+      popup('no call open', { stored: {}, tabUrl: undefined, connected: false }),
+      popup('tab older than the extension', { stored: {}, connected: false }),
+      popup('call without camera', { stored: {} }),
+      popup('live, new user', { stored: {}, status: status({ mic: 'raw' }) }, { act: hover(2) }),
+      popup('live, pose held, sounds', { stored: settings(), status: status({ gesture: { id: 'thumb_up', progress: 0.6 } }) }),
+      popup('sounds need a rejoin', { stored: settings(), status: status({ mic: 'raw' }) }, { act: async (p) => { await p.click('.board-grid li:nth-child(4) button'); } }),
+      popup('gestures did not start, dark', { stored: settings(), status: status({ detector: 'failed' }) }, { dark: true, act: hover(7) }),
+      popup('off, dark', { stored: settings({ enabled: false }), status: status() }, { dark: true }),
+      popup('40 memes', { stored: settings(), status: status() }, { act: withMany(hover(3)) }),
+      popup('40 memes, found', { stored: settings(), status: status() }, { dark: true, act: withMany((p) => p.fill('.search input', 'goose')) }),
     ],
   },
   studio: {
     columns: 2,
     width: 1900,
     scenes: [
-      studio('stage', 'stage'),
       studio('memes', 'memes'),
       studio('sounds', 'sounds'),
-      studio('quotes', 'quotes'),
       studio('settings', 'settings'),
       studio('welcome', 'welcome', { size: NARROW }),
+      studio('welcome, before the call', 'welcome', { size: NARROW, act: async (p) => { await p.click('text=Next'); await p.waitForTimeout(200); } }),
+      studio('stage', 'stage'),
     ],
   },
   editors: {
@@ -83,15 +123,15 @@ export const SETS = {
     width: 1900,
     scenes: [
       studio('edit shipped', 'memes', { act: (p) => p.click('.meme-open') }),
-      studio('new meme', 'memes', { size: NARROW, dark: true, act: async (p) => { await addPicture(p); await p.waitForSelector('.drawer'); await p.waitForTimeout(200); } }),
-      studio('mine empty, refused', 'memes', {
-        size: NARROW,
+      studio('own picture for a shipped meme', 'memes', {
         act: async (p) => {
-          await p.click('.os-chip:nth-child(2)');
-          await p.setInputFiles('input[type=file]', { name: 'IMG_2231.HEIC', mimeType: 'image/heic', buffer: Buffer.from('\0\0\0\x18ftypheic\0\0\0\0mif1heic', 'latin1') });
-          await p.waitForTimeout(200);
+          await p.click('.meme-open');
+          const [chooser] = await Promise.all([p.waitForEvent('filechooser'), p.click('.own-picture .os-knopf')]);
+          await chooser.setFiles({ name: 'me.png', mimeType: 'image/png', buffer: await aPicture(p) });
+          await p.waitForTimeout(400);
         },
       }),
+      studio('new meme', 'memes', { size: NARROW, dark: true, act: async (p) => { await addPicture(p); await p.waitForSelector('.drawer'); await p.waitForTimeout(200); } }),
       studio('new sound', 'sounds', { size: NARROW, dark: true, act: addSound }),
       studio('discard', 'memes', { size: NARROW, act: async (p) => { await p.click('.meme-open'); await p.fill('textarea', 'CHANGED'); await p.keyboard.press('Escape'); await p.waitForTimeout(200); } }),
       studio('delete all', 'settings', { size: NARROW, dark: true, act: async (p) => { await p.click('text=Delete everything of mine'); await p.waitForTimeout(200); } }),
@@ -102,12 +142,12 @@ export const SETS = {
     columns: 3,
     width: 2100,
     scenes: [
-      studio('welcome 2', 'welcome', { size: NARROW, act: async (p) => { await p.click('text=Start camera'); await p.waitForTimeout(700); await p.click('text=Next'); await p.waitForTimeout(200); } }),
-      studio('welcome 3', 'welcome', { size: NARROW, dark: true, act: async (p) => { await p.click('text=Next'); await p.click('text=Do this later'); await p.waitForTimeout(200); } }),
-      studio('settings, shortcuts', 'settings', { size: NARROW, act: (p) => p.mouse.wheel(0, 700) }),
+      studio('memes, own and changed', 'memes', { act: withMany() }),
+      studio('before the call, pinned, dark', 'welcome', { size: NARROW, dark: true, setup: { stored: settings(), pinned: true }, act: async (p) => { await p.click('text=Next'); await p.waitForTimeout(200); } }),
+      studio('settings, shortcuts', 'settings', { size: NARROW, act: async (p) => { await p.mouse.wheel(0, 700); await p.waitForTimeout(400); } }),
       studio('settings, end', 'settings', { size: NARROW, dark: true, act: async (p) => { await p.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true))); await p.waitForTimeout(150); await p.evaluate(() => document.querySelector('main').lastElementChild.scrollIntoView({ block: 'end' })); await p.waitForTimeout(150); } }),
       studio('sound added', 'sounds', { size: NARROW, act: async (p, set) => { await addSound(p, set); await p.click('.drawer footer .end .os-knopf:last-child'); await p.waitForTimeout(600); } }),
-      studio('stage, wide, dark', 'stage', { dark: true }),
+      studio('memes, dark', 'memes', { size: NARROW, dark: true }),
     ],
   },
   /** The running stage without detection: camera, memes in the picture, recording. */
@@ -151,6 +191,17 @@ export const SETS = {
     detect: true,
     camera: 'face.mjpeg',
     scenes: [
+      studio('first run, first meme', 'welcome', {
+        size: NARROW,
+        setup: { stored: {} },
+        act: async (page) => {
+          const started = Date.now();
+          await page.click('text=Start camera');
+          await page.waitForSelector('.welcome-optional', { timeout: 20000 });
+          console.log(`first meme ${((Date.now() - started) / 1000).toFixed(1)} s after the click on Start camera`);
+          await page.waitForTimeout(600);
+        },
+      }),
       studio('learn my face', 'stage', {
         size: NARROW,
         act: async (page) => {

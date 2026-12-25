@@ -29,8 +29,8 @@ in this repository. `reactions.json` names the owner of each one, as far as we c
 | Money counter | madvedj | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [source](https://freesound.org/people/madvedj/sounds/178097/) |
 | Typewriter | _stubb | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [source](https://freesound.org/people/_stubb/sounds/406242/) |
 | Champagne cork | Kate_is_yellow | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [source](https://freesound.org/people/Kate_is_yellow/sounds/708201/) |
-| Boom | Its Giving Business | MIT | source |
-| Hold music | Its Giving Business | MIT | source |
+| Boom | Made for this project | MIT | source |
+| Hold music | Made for this project | MIT | source |
 | Disco | Made for this project with scripts/sounds.py | MIT | source |
 | Rainbow chime | Made for this project with scripts/sounds.py | MIT | source |
 | Ta-da | Made for this project with scripts/sounds.py | MIT | source |

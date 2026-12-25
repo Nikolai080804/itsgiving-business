@@ -53,6 +53,18 @@ describe('the business pack', () => {
     expect(free.missing.filter((name) => !/\.(jpe?g|png|gif|webp)$/i.test(name))).toEqual([]);
   });
 
+  it('keeps every reaction in the version that is given away, the famous ones without their picture', () => {
+    expect(pack.reactions.map((one) => one.id)).toEqual(written.map((one) => one.id));
+    const memes = pack.reactions.filter((one) => one.kind === 'meme');
+    expect(memes.filter((one) => one.media).map((one) => one.id)).toEqual([]);
+    // Then the caption is the meme, and the studio links to where the original is described.
+    for (const one of memes) expect([one.captions.length > 0, /^https:/.test(one.credit?.sourceUrl ?? '')], one.id).toEqual([true, true]);
+  });
+
+  it('honks for Stonks', () => {
+    expect(written.find((one) => one.id === 'stonks')?.sound).toBe('air-horn');
+  });
+
   it.skipIf(!existsSync(PICTURES))('has the picture of every meme on a computer with local/', () => {
     expect(full.missing).toEqual([]);
     expect(all.reactions).toHaveLength(written.length);
@@ -80,7 +92,7 @@ describe('the business pack', () => {
 
   it('credits every picture and sound that is shared', () => {
     for (const one of pack.sounds) expect(one.credit?.license, one.id).toBeTruthy();
-    for (const one of pack.reactions) if (one.kind === 'meme') expect(one.credit?.license, one.id).not.toBe('copyrighted');
+    for (const one of pack.reactions) if (one.kind === 'meme' && one.media) expect(one.credit?.license, one.id).not.toBe('copyrighted');
   });
 
   it('has an up to date CREDITS.md (npm run credits)', async () => {

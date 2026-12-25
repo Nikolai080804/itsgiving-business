@@ -10,6 +10,8 @@ import type { EngineStatus } from '../../src/shared/protocol.ts';
 
 const ROOT = join(import.meta.dirname, '../..');
 const EXTENSION = join(ROOT, 'dist-e2e');
+/** Speech is on hold. Its tests only make sense in a build with it: npm run e2e:speech */
+export const WITH_SPEECH = existsSync(join(EXTENSION, 'manifest.json')) && 'toggle-voice' in JSON.parse(readFileSync(join(EXTENSION, 'manifest.json'), 'utf8')).commands;
 const PAGE = readFileSync(join(import.meta.dirname, 'meet/index.html'), 'utf8');
 /**
  * A pilot with two finger guns. Public domain, Staff Sgt. Madeline Herzog, U.S. Air Force:

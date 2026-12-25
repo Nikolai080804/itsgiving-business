@@ -1,7 +1,7 @@
 /** Starts and stops showings: loads the pictures, hands them to the director, sends the sound along. */
 import type { Library } from '../core/merge.ts';
 import type { Picker } from '../core/picker.ts';
-import type { Character, Reaction } from '../core/types.ts';
+import type { Character, MediaRef, Reaction } from '../core/types.ts';
 import type { EngineMessage, EngineStatus } from '../shared/protocol.ts';
 import type { Settings } from '../shared/settings.ts';
 import { pickQuote } from '../voice/quotes.ts';
@@ -116,12 +116,27 @@ export class Show {
     return enabled && (cause !== 'gesture' || gestures) && (cause !== 'speech' || voice);
   }
 
+  /** A sound of its own, over whatever is on screen. */
+  async sound(ref: MediaRef): Promise<void> {
+    try {
+      await this.#sendSound(ref, () => true);
+    } catch (error) {
+      this.#o.onProblem(error);
+    }
+  }
+
   async #play(showing: Showing): Promise<void> {
-    const { director, media, now, send, settings } = this.#o;
+    const { director, settings } = this.#o;
     if (!showing.sound || !settings().sounds) return;
-    const pcm = await media.sound(showing.sound);
+    await this.#sendSound(showing.sound, () => director.current === showing);
+  }
+
+  /** `wanted` is asked again once the file is read: it may have been switched off or replaced meanwhile. */
+  async #sendSound(ref: MediaRef, wanted: () => boolean): Promise<void> {
+    const { media, now, send, settings } = this.#o;
+    const pcm = await media.sound(ref);
     const { sounds, volume, monitor } = settings();
-    if (!pcm || !sounds || director.current !== showing) return; // switched off or replaced meanwhile
+    if (!pcm || !sounds || !wanted()) return;
     this.#soundUntil = now() + (pcm.length / SOUND_RATE) * 1000;
     const copy = pcm.slice(); // the store keeps its own, this one leaves
     send({ igb: 'sound', pcm: copy, rate: SOUND_RATE, gain: volume, monitor }, [copy.buffer]);

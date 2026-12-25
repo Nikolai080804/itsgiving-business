@@ -1,6 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import { Choice, Field, Slider, SwitchRow } from '../../components/controls.tsx';
+import { SPEECH } from '../../../shared/features.ts';
 import type { Settings } from '../../../shared/settings.ts';
 import { seconds } from '../../lib/describe.ts';
 import { PageHead, Section, type PageProps } from '../page.tsx';
@@ -41,16 +42,16 @@ export function SettingsPage({ settings, change, library, reload }: PageProps) {
   const { meeting } = settings;
   return (
     <>
-      <PageHead title="Settings." more="Saved as you change them." />
+      <PageHead title="Settings" />
 
       <Section title="Gestures">
-        <SwitchRow title="Gestures and faces" hint="Hold a pose and its meme appears." checked={settings.gestures} onChange={(gestures) => change({ gestures })} />
+        <SwitchRow title="Memes by gesture" hint="Hold a pose and its meme appears." checked={settings.gestures} onChange={(gestures) => change({ gestures })} />
         <Setting label="Sensitivity" hint={SENSITIVITY_HINT[settings.sensitivity]}>
           <Choice label="Sensitivity" value={settings.sensitivity} options={SENSITIVITY} onChange={(sensitivity) => change({ sensitivity })} />
         </Setting>
         <Setting
           label="Where memes appear"
-          hint={settings.placement === 'auto' ? 'You choose the place in each meme.' : "Overrides each meme's own place. Bottom and full-picture memes stay put."}
+          hint={settings.placement === 'auto' ? undefined : "Overrides each meme's own place. Bottom and full-picture memes stay put."}
         >
           <Choice label="Where memes appear" value={settings.placement} options={PLACEMENT} onChange={(placement) => change({ placement })} />
         </Setting>
@@ -59,31 +60,33 @@ export function SettingsPage({ settings, change, library, reload }: PageProps) {
         </p>
       </Section>
 
-      <Section title="Speech">
-        <SwitchRow title="Speech" hint="Movie quotes and memes appear when you say the words." checked={settings.voice} onChange={(voice) => change({ voice })} />
-        <Setting label="Where speech is recognised" hint={ENGINE_HINT[settings.voiceEngine]}>
-          <Choice label="Where speech is recognised" value={settings.voiceEngine} options={ENGINES} onChange={(voiceEngine) => change({ voiceEngine })} />
-        </Setting>
-        <Setting label="Language you speak">
-          <Choice label="Language you speak" value={settings.voiceLang} options={LANGUAGES} onChange={(voiceLang) => change({ voiceLang })} />
-        </Setting>
-        <Slider
-          label="Pause before speech fires"
-          value={settings.voiceDelayMs / 1000}
-          min={0.3}
-          max={2}
-          step={0.1}
-          shown={seconds(settings.voiceDelayMs)}
-          onChange={(s) => change({ voiceDelayMs: Math.round(s * 1000) })}
-        />
-      </Section>
+      {SPEECH && (
+        <Section title="Speech">
+          <SwitchRow title="Speech" hint="Movie quotes and memes appear when you say the words." checked={settings.voice} onChange={(voice) => change({ voice })} />
+          <Setting label="Where speech is recognised" hint={ENGINE_HINT[settings.voiceEngine]}>
+            <Choice label="Where speech is recognised" value={settings.voiceEngine} options={ENGINES} onChange={(voiceEngine) => change({ voiceEngine })} />
+          </Setting>
+          <Setting label="Language you speak">
+            <Choice label="Language you speak" value={settings.voiceLang} options={LANGUAGES} onChange={(voiceLang) => change({ voiceLang })} />
+          </Setting>
+          <Slider
+            label="Pause before speech fires"
+            value={settings.voiceDelayMs / 1000}
+            min={0.3}
+            max={2}
+            step={0.1}
+            shown={seconds(settings.voiceDelayMs)}
+            onChange={(s) => change({ voiceDelayMs: Math.round(s * 1000) })}
+          />
+        </Section>
+      )}
 
       <Section title="Sounds">
-        <SwitchRow title="Sounds" hint="Everyone in the call hears them. Switch them on before you join." checked={settings.sounds} onChange={(sounds) => change({ sounds })} />
-        <SwitchRow title="Hear sounds yourself" hint="Plays them on this computer too." checked={settings.monitor} onChange={(monitor) => change({ monitor })} />
+        <SwitchRow title="In the call" hint="Everyone hears them. Turn them on before you join." checked={settings.sounds} onChange={(sounds) => change({ sounds })} />
+        <SwitchRow title="On this computer" hint="You hear them too." checked={settings.monitor} onChange={(monitor) => change({ monitor })} />
       </Section>
 
-      <Section title="Meeting cost" hint="For the ticker that counts what the meeting costs.">
+      <Section title="Meeting cost" hint="For the counter that appears when you make a T with your hands.">
         <div class="three">
           <NumberField label="People" value={meeting.people} most={500} onChange={(people) => change({ meeting: { ...meeting, people } })} />
           <NumberField label="Cost per hour each" value={meeting.hourly} most={5000} onChange={(hourly) => change({ meeting: { ...meeting, hourly } })} />
@@ -104,12 +107,15 @@ export function SettingsPage({ settings, change, library, reload }: PageProps) {
 
       <Section title="Privacy">
         <p>Your camera picture is read in this browser. It goes to nobody but the call you are in.</p>
-        <p>Your memes, sounds and resting face are stored in this Chrome profile only. What you say is never stored.</p>
-        <p>
-          {settings.voiceEngine === 'cloud'
-            ? 'You allowed the online recogniser, so Google receives your microphone while speech is on.'
-            : 'Nothing is sent to Google or anyone else, unless you allow the online recogniser above.'}
-        </p>
+        <p>Your memes, sounds and resting face are stored in this Chrome profile only.</p>
+        {SPEECH && (
+          <p>
+            What you say is never stored.{' '}
+            {settings.voiceEngine === 'cloud'
+              ? 'You allowed the online recogniser, so Google receives your microphone while speech is on.'
+              : 'Nothing is sent to Google or anyone else, unless you allow the online recogniser above.'}
+          </p>
+        )}
       </Section>
       <Credits pack={library.pack} />
     </>

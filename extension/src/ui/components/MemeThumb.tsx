@@ -9,6 +9,10 @@ const EFFECT_ICONS: Record<EffectId, IconName> = {
   film: 'film',
 };
 
+/** The shortest caption is the one that can still be read on a small tile. */
+const shortest = (captions: readonly string[], title: string): string =>
+  captions.reduce<string | null>((best, one) => (best === null || one.length < best.length ? one : best), null)?.replaceAll('|', ' ') ?? title;
+
 /** Puts the first picture of a moving GIF in its place, for people who asked for less motion. */
 function holdStill(img: HTMLImageElement) {
   // Only own files can be GIFs, and those come from a blob.
@@ -21,13 +25,23 @@ function holdStill(img: HTMLImageElement) {
   img.src = canvas.toDataURL('image/webp');
 }
 
-/** The picture of a meme, or an icon for effects, which are drawn live. Decoration: the name stands beside it. */
+/**
+ * The picture of a meme, its words when it has none, or an icon for effects, which are drawn live.
+ * Decoration: the name stands beside it.
+ */
 export function MemeThumb({ reaction }: { reaction: Reaction }) {
   const url = useMediaUrl(reaction.kind === 'meme' ? reaction.media : null, 'media');
+  if (reaction.kind === 'meme' && !reaction.media) {
+    return (
+      <span class="thumb" data-kind="letters" aria-hidden="true">
+        <span>{shortest(reaction.captions, reaction.title)}</span>
+      </span>
+    );
+  }
   return (
     <span class="thumb" data-kind={reaction.kind}>
       {reaction.kind === 'effect' ? (
-        <Icon name={EFFECT_ICONS[reaction.effect]} size={28} />
+        <Icon name={EFFECT_ICONS[reaction.effect]} size={36} />
       ) : (
         url && <img src={url} alt="" loading="lazy" decoding="async" onLoad={(e) => holdStill(e.currentTarget)} />
       )}

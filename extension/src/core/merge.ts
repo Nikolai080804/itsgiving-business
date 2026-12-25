@@ -23,6 +23,7 @@ function withOverride(reaction: Reaction, change: ReactionOverride | undefined):
     durationMs: change.durationMs ?? reaction.durationMs,
   };
   if (out.kind === 'meme' && change.captions) out.captions = change.captions;
+  if (out.kind === 'meme' && change.media) out.media = change.media;
   return out;
 }
 

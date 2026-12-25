@@ -11,10 +11,10 @@ export interface PageProps {
   reload: () => Promise<void>;
 }
 
-export const PageHead = ({ title, more, children }: { title: string; more: string; children?: ComponentChildren }) => (
+export const PageHead = ({ title, more, children }: { title: string; more?: string; children?: ComponentChildren }) => (
   <div class="page-head">
     <h1 class="os-titel-klein os-zweiton">
-      {title} <span>{more}</span>
+      {title} {more && <span>{more}</span>}
     </h1>
     {children}
   </div>

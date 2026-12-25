@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { difference, expect, test } from './call.ts';
+import type { EngineStatus } from '../../src/shared/protocol.ts';
+import { difference, expect, test, WITH_SPEECH } from './call.ts';
 
 const ROOT = join(import.meta.dirname, '../..');
 
@@ -21,7 +22,6 @@ test('an own picture with an own sound comes up in the running call', async ({ c
   await studio.locator('input[type=file]').setInputFiles(join(ROOT, 'test/fixtures/finger-guns.jpg'));
   await studio.getByLabel('Name').fill('My first meme');
   await studio.getByLabel('Captions').fill('QUARTERLY UNICORN');
-  await studio.getByLabel('Phrases').fill('quarterly unicorn');
   await studio.getByLabel('Sound', { exact: true }).selectOption({ label: 'My horn' });
   await studio.screenshot({ path: 'test-results/upload.png' });
   await studio.getByRole('button', { name: 'Save' }).click();
@@ -29,7 +29,10 @@ test('an own picture with an own sound comes up in the running call', async ({ c
   await call.page.bringToFront();
   await call.page.waitForTimeout(800);
 
-  await call.hear('quarterly unicorn');
+  // Picked by hand in the popup, which sits in a background tab here so that the call stays in front.
+  const popup = await call.ui();
+  await popup.reload();
+  await popup.getByRole('button', { name: /^My first meme/ }).evaluate((tile: HTMLElement) => tile.click());
   await expect.poll(call.active, { timeout: 6000 }).toMatch(/^meme-/);
   let peak = 0;
   for (let i = 0; i < 30; i++) peak = Math.max(peak, await call.do<number>('loudness'));
@@ -52,26 +55,38 @@ test('the popup shows the call, fires a meme and has a switch for everything', a
   await popup.setViewportSize({ width: 380, height: 600 });
   await popup.goto(`chrome-extension://${call.id}/popup.html`);
   await expect(popup.getByText(/^Live in/)).toBeVisible();
-  for (const name of ['Extension on', 'Gestures and faces', 'Speech', 'Sounds']) await expect(popup.getByRole('switch', { name: new RegExp(`^${name}`) })).toBeVisible();
+  for (const name of ['Extension on', 'Gestures', 'Sounds']) await expect(popup.getByRole('switch', { name: new RegExp(`^${name}`) })).toBeVisible();
 
   await popup.getByRole('switch', { name: /^Sounds/ }).click();
-  await popup.getByRole('switch', { name: /^Speech/ }).click();
   const saved = await popup.evaluate(async () => (await chrome.storage.local.get('settings')).settings);
-  expect(saved).toMatchObject({ sounds: false, voice: false });
+  expect(saved).toMatchObject({ sounds: false });
+});
+
+test('speech stays silent while it is on hold, also for somebody who had it switched on', async ({ call }) => {
+  test.skip(WITH_SPEECH, 'this build has speech');
+  await call.join();
+  expect((await call.tell<EngineStatus>({ m: 'status?' })).voice.state).toBe('off');
+  await call.hear('my strategy is simple buy high sell low');
+  await call.page.waitForTimeout(800);
+  expect(await call.active()).toBeNull();
+  const popup = await call.context.newPage();
+  await popup.goto(`chrome-extension://${call.id}/popup.html`);
+  await expect(popup.getByRole('switch', { name: /^Sounds/ })).toBeVisible();
+  await expect(popup.getByText(/speech|say|quote/i)).toHaveCount(0);
 });
 
 test('Escape never closes an editor with unsaved changes', async ({ call }) => {
   const studio = await call.context.newPage();
   await studio.goto(`chrome-extension://${call.id}/studio.html#memes`);
   await studio.getByRole('button', { name: /^Edit / }).first().click();
-  await studio.getByLabel('Phrases').fill('an unsaved change');
+  await studio.getByLabel('Captions').fill('an unsaved change');
   // Opens the question, answers it with "Keep editing", and so on. Chrome itself would close the editor at the third one.
   for (let i = 0; i < 6; i++) {
     await studio.keyboard.press('Escape');
     await studio.waitForTimeout(150);
   }
-  await expect(studio.getByLabel('Phrases')).toBeVisible();
-  await expect(studio.getByLabel('Phrases')).toHaveValue('an unsaved change');
+  await expect(studio.getByLabel('Captions')).toBeVisible();
+  await expect(studio.getByLabel('Captions')).toHaveValue('an unsaved change');
 });
 
 test('the gesture check asks for every gesture and saves what the camera saw as numbers', async ({ call }) => {

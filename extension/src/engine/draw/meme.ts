@@ -1,6 +1,7 @@
 import type { ActiveScene, MemeScene } from './types.ts';
 import type { Fill, Rect, Side, Spot } from './layout.ts';
 import { fillFrame, placeLower, placeNearHead, placeOnFace, roomierSide } from './layout.ts';
+import { drawLettering } from './lettering.ts';
 import { cover, fitMeme, memeText, noShadow, roundRect, shadow, shadowPad } from './paint.ts';
 import { C, fade } from './palette.ts';
 import { glideRect, posed } from './pass.ts';
@@ -20,7 +21,6 @@ function paintCaption(g: OffscreenCanvasRenderingContext2D, scene: MemeScene, se
     memeText(g, fit, seen.x + seen.w / 2, top, null);
   });
 }
-
 
 /** The framed picture: border, shadow, image and caption, as one sprite for stills and as layers for animations. */
 function drawFramed(c: Pass, scene: MemeScene, elapsed: number, r: Rect, baked: Rect): void {
@@ -107,7 +107,7 @@ interface Memory {
 
 export function drawMeme(c: Pass, scene: MemeScene, active: ActiveScene): void {
   const first = scene.frames[0];
-  if (!first) return;
+  if (!first) return drawLettering(c, scene, active);
   if (scene.layout === 'full') return drawFull(c, scene, active);
 
   const { w, h, u, face } = c;

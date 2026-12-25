@@ -1,5 +1,6 @@
-import { difference, expect, test } from './call.ts';
+import { difference, expect, test, WITH_SPEECH } from './call.ts';
 
+test.skip(!WITH_SPEECH, 'speech is on hold');
 test.use({ start: { gestures: false, voice: true } });
 
 test('the quote waits until the sentence is over', async ({ call }) => {

@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'preact/hooks';
+import { SPEECH } from '../../shared/features.ts';
 import { mayLeave } from '../lib/leave.ts';
 
 export const ROUTES = ['stage', 'memes', 'sounds', 'quotes', 'settings', 'welcome'] as const;
 export type Route = (typeof ROUTES)[number];
 
-const current = (): Route => ROUTES.find((r) => `#${r}` === location.hash) ?? 'stage';
+const current = (): Route => ROUTES.find((r) => `#${r}` === location.hash && (SPEECH || r !== 'quotes')) ?? 'stage';
 
 export function useRoute(): Route {
   const [route, setRoute] = useState(current);

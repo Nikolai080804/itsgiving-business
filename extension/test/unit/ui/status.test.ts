@@ -16,7 +16,7 @@ const status = (change: Partial<EngineStatus> = {}): EngineStatus => ({
   error: null,
   ...change,
 });
-const line = (s: EngineStatus | null, activeSite: string | null = null, connected = true) => statusLine({ enabled: true, status: s, activeSite, connected });
+const line = (s: EngineStatus | null, activeSite: string | null = null, connected = true) => statusLine({ settings: { enabled: true, sounds: false }, status: s, activeSite, connected });
 
 describe('status line', () => {
   it('names the place while live', () => {
@@ -25,20 +25,32 @@ describe('status line', () => {
   });
 
   it('says what to do next when nothing runs', () => {
-    expect(line(null).text).toBe('Open a call and turn on your camera.');
-    expect(line(null, 'Google Meet').text).toBe('Turn on your camera in Google Meet.');
-    expect(line(null, 'Google Meet', false).text).toBe('Reload this tab once, then it works in Google Meet.');
-    expect(line(status({ video: 'waiting' })).text).toBe('Turn on your camera in Google Meet. If it is on, wait a moment.');
+    expect(line(null).text).toBe('Join a call with your camera on');
+    expect(line(null, 'Google Meet').text).toBe('Turn on your camera in Google Meet');
+    expect(line(null, 'Google Meet', false).text).toBe('Reload this tab once to start');
+    expect(line(status({ video: 'waiting' })).text).toBe('Turn on your camera in Google Meet');
   });
 
   it('says so when the engine has a problem before the first picture', () => {
-    expect(line(status({ video: 'waiting', error: 'no WebGL' }))).toEqual({ text: 'Something went wrong. If your camera is on, reload this tab.', tone: 'problem' });
+    expect(line(status({ video: 'waiting', error: 'no WebGL' }))).toEqual({ text: 'Camera on, but no memes? Reload this tab', tone: 'problem' });
     expect(line(status({ error: 'one sound is missing' })).tone).toBe('live');
   });
 
   it('reports failed detection, but not over the master switch', () => {
     expect(line(status({ detector: 'failed' }))).toMatchObject({ tone: 'problem' });
-    expect(statusLine({ enabled: false, status: status({ detector: 'failed' }), activeSite: null, connected: true }).tone).toBe('quiet');
+    expect(statusLine({ settings: { enabled: false, sounds: false }, status: status({ detector: 'failed' }), activeSite: null, connected: true }).tone).toBe('quiet');
+  });
+
+  it('asks to rejoin when the call took the microphone before sounds were on', () => {
+    const settings = { enabled: true, sounds: true };
+    const told = (s: EngineStatus) => statusLine({ settings, status: s, activeSite: null, connected: true });
+    expect(told(status())).toEqual({ text: 'Reload the call so others hear sounds', tone: 'problem' });
+    expect(told(status({ mic: 'mixed' })).tone).toBe('live');
+  });
+
+  it('fits into one line of the popup', () => {
+    const all = [line(null), line(null, 'Google Meet'), line(null, 'Google Meet', false), ...(['ready', 'loading', 'failed'] as const).map((detector) => line(status({ detector }))), line(status({ video: 'waiting', error: 'x' }))];
+    for (const { text } of all) expect(text.length, text).toBeLessThanOrEqual(44);
   });
 
   it('prefers the tab with a running camera', () => {

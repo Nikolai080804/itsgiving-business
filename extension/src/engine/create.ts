@@ -5,6 +5,7 @@ import { anchorsOf } from '../core/geometry.ts';
 import { GestureReader } from '../core/gestures/classify.ts';
 import type { Pack } from '../core/types.ts';
 import { getFile, listUserMemes, listUserSounds } from '../shared/library.ts';
+import { offered } from '../shared/features.ts';
 import type { EngineMessage } from '../shared/protocol.ts';
 import { loadBaseline, loadMutedCharacters, loadOverrides, loadSettings, onStoreChange } from '../shared/store.ts';
 import { browserCodec } from './decode.ts';
@@ -49,7 +50,7 @@ export function createEngine(send: (message: EngineMessage, transfer: Transferab
       mutedCharacters: loadMutedCharacters,
       userMemes: listUserMemes,
       userSounds: listUserSounds,
-      pack: async () => (await fetch(url('pack/pack.json'))).json() as Promise<Pack>,
+      pack: async () => offered((await (await fetch(url('pack/pack.json'))).json()) as Pack),
     },
     now: () => performance.now(),
   });

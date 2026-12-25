@@ -102,11 +102,17 @@ interface ReactionBase {
 
 export interface MemeReaction extends ReactionBase {
   kind: 'meme';
-  media: MediaRef;
+  /** Null when the picture may not be given away. Then the caption stands over the person's own camera picture. */
+  media: MediaRef | null;
   /** One is picked at random, never the same twice in a row. Empty = no caption. "a|b" goes along the top and the bottom. */
   captions: string[];
   /** Share of the height the caption may take. For pictures with words of their own in the lower half. */
   captionRoom?: number;
+}
+
+/** A meme the user added always has a file. */
+export interface UserMeme extends MemeReaction {
+  media: MediaRef;
 }
 
 export interface EffectReaction extends ReactionBase {

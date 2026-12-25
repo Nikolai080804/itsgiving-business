@@ -2,7 +2,8 @@
 import { useCallback, useEffect, useState } from 'preact/hooks';
 import { mergeLibrary, type Library as Merged } from '../../core/merge.ts';
 import type { MediaRef, Pack, Reaction, SoundItem } from '../../core/types.ts';
-import { deleteUserSound, getFile, listUserMemes, listUserSounds } from '../../shared/library.ts';
+import { deleteUserPicture, deleteUserSound, getFile, listUserMemes, listUserSounds, saveUserPicture } from '../../shared/library.ts';
+import { offered } from '../../shared/features.ts';
 import type { RuntimeMessage } from '../../shared/protocol.ts';
 import type { Overrides } from '../../shared/settings.ts';
 import { loadMutedCharacters, loadOverrides, onStoreChange, saveMutedCharacters, saveOverrides } from '../../shared/store.ts';
@@ -18,7 +19,9 @@ export interface Library extends Merged {
 
 let pack: Promise<Pack> | null = null;
 export const loadPack = (): Promise<Pack> =>
-  (pack ??= fetch(chrome.runtime.getURL('pack/pack.json')).then((r) => r.json() as Promise<Pack>));
+  (pack ??= fetch(chrome.runtime.getURL('pack/pack.json'))
+    .then((r) => r.json() as Promise<Pack>)
+    .then((shipped) => offered(shipped)));
 
 export async function loadLibrary(): Promise<Library> {
   const [shipped, overrides, memes, sounds, muted] = await Promise.all([
@@ -47,11 +50,16 @@ function inTurn<T>(work: () => Promise<T>): Promise<T> {
   return next;
 }
 
-export const saveShipped = (edited: Reaction): Promise<void> =>
+/** `picture` is a file the user gives to this meme. The one it replaces is deleted. */
+export const saveShipped = (edited: Reaction, picture?: Blob): Promise<void> =>
   inTurn(async () => {
     const original = (await loadPack()).reactions.find((r) => r.id === edited.id);
     if (!original) return;
-    await saveOverrides(withOverride(await loadOverrides(), edited.id, overrideFor(original, edited)));
+    const overrides = await loadOverrides();
+    const next: Reaction = picture && edited.kind === 'meme' ? { ...edited, media: await saveUserPicture(picture) } : edited;
+    await saveOverrides(withOverride(overrides, edited.id, overrideFor(original, next)));
+    const before = overrides[edited.id]?.media;
+    if (before && !(next.kind === 'meme' && isSame(before, next.media))) await deleteUserPicture(before);
   });
 
 /** The library itself silences own memes. Shipped memes with the sound need it done here. */

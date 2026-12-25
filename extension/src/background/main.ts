@@ -1,4 +1,5 @@
 /** Service worker: keyboard shortcuts, first run, on/off badge. */
+import { SPEECH } from '../shared/features.ts';
 import type { RuntimeMessage } from '../shared/protocol.ts';
 import { loadSettings, onStoreChange, saveSettings } from '../shared/store.ts';
 
@@ -7,17 +8,17 @@ const broadcast = (message: RuntimeMessage) => chrome.runtime.sendMessage(messag
 
 async function showState(): Promise<void> {
   const { enabled, voice } = await loadSettings();
-  // Whoever switches speech on with the keyboard should see that somebody listens now.
+  // Whoever switches speech on with the keyboard should see that somebody listens now. On hold, voice is always false.
   await chrome.action.setBadgeText({ text: !enabled ? 'off' : voice ? 'mic' : '' });
   await chrome.action.setBadgeBackgroundColor({ color: '#55658c' });
-  await chrome.action.setTitle({ title: `This could've been a meme${!enabled ? ' (off)' : voice ? ' (speech is on)' : ''}` });
+  await chrome.action.setTitle({ title: `Meme Business${!enabled ? ' (off)' : voice ? ' (speech is on)' : ''}` });
 }
 
 chrome.commands.onCommand.addListener((command) => {
   void (async () => {
     const settings = await loadSettings();
     if (command === 'toggle-all') await saveSettings({ enabled: !settings.enabled });
-    else if (command === 'toggle-voice') await saveSettings({ voice: !settings.voice });
+    else if (command === 'toggle-voice' && SPEECH) await saveSettings({ voice: !settings.voice });
     else if (command === 'random-meme') await broadcast({ m: 'random' });
     else if (command === 'clear') await broadcast({ m: 'clear' });
   })();

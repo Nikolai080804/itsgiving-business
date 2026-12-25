@@ -1,6 +1,6 @@
 /** Where the engine reads the user's choices and memes from, and what it decodes ahead. */
 import { mergeLibrary, type Library } from '../core/merge.ts';
-import type { MediaRef, MemeReaction, Pack, SoundItem } from '../core/types.ts';
+import type { MediaRef, Pack, SoundItem, UserMeme } from '../core/types.ts';
 import type { Overrides, Settings, StoredBaseline } from '../shared/settings.ts';
 import type { Shelf } from './media.ts';
 
@@ -10,7 +10,7 @@ export interface Source {
   baseline(): Promise<StoredBaseline | null>;
   mutedCharacters(): Promise<string[]>;
   pack(): Promise<Pack>;
-  userMemes(): Promise<MemeReaction[]>;
+  userMemes(): Promise<UserMeme[]>;
   userSounds(): Promise<SoundItem[]>;
 }
 
@@ -33,7 +33,7 @@ export function filesAhead(library: Library, settings: Settings): { ref: MediaRe
   const rest = active.filter((one) => !byGesture.includes(one));
   const files: { ref: MediaRef; title: string; shelf: Shelf }[] = [];
   for (const { title, sound, ...one } of [...byGesture, ...rest]) {
-    if (one.kind === 'meme') files.push({ ref: one.media, title, shelf: 'media' });
+    if (one.kind === 'meme' && one.media) files.push({ ref: one.media, title, shelf: 'media' });
     if (sound && settings.sounds) files.push({ ref: sound, title, shelf: 'sounds' });
   }
   return files;

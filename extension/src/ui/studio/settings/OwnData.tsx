@@ -1,5 +1,6 @@
 import { useRef, useState } from 'preact/hooks';
-import { deleteUserMeme, deleteUserSound } from '../../../shared/library.ts';
+import { SPEECH } from '../../../shared/features.ts';
+import { deleteUserMeme, deleteUserPicture, deleteUserSound } from '../../../shared/library.ts';
 import { saveBaseline, saveMutedCharacters, saveOverrides } from '../../../shared/store.ts';
 import { Button } from '../../components/controls.tsx';
 import { Confirm, type Question } from '../../components/dialogs.tsx';
@@ -12,7 +13,7 @@ import { BACKUP_NAME, count, exportBackup, importBackup, importedText } from './
 /** "This deletes 3 memes, 1 sound, ..." without the things there are none of. */
 function whatGoes(memes: number, sounds: number, canExport: boolean): string {
   const own = [memes && count(memes, 'meme'), sounds && count(sounds, 'sound')].filter(Boolean);
-  const all = [...own, 'your changes to the included memes', 'your choice of movie characters'];
+  const all = [...own, 'your changes to the included memes', ...(SPEECH ? ['your choice of movie characters'] : [])];
   const copy = canExport ? ' Export first if you want a copy of everything except the resting face.' : '';
   return `This deletes ${all.join(', ')} and your resting face. It cannot be undone.${copy}`;
 }
@@ -54,6 +55,7 @@ export function OwnData({ library, reload }: { library: Library; reload: () => P
   const deleteAll = async () => {
     for (const meme of memes) await deleteUserMeme(meme.id);
     for (const sound of sounds) await deleteUserSound(sound.id);
+    for (const { media } of Object.values(library.overrides)) if (media) await deleteUserPicture(media);
     await Promise.all([saveOverrides({}), saveMutedCharacters([]), saveBaseline(null)]);
     await reload();
     void libraryChanged();
@@ -96,7 +98,7 @@ export function OwnData({ library, reload }: { library: Library; reload: () => P
           Delete everything of mine
         </Button>
       </div>
-      <p class="os-notiz">One file with your memes, your sounds and what you changed, to keep or to give to a friend. Your resting face is not in it.</p>
+      <p class="os-notiz">One file with your memes, sounds and changes. Your resting face is not in it.</p>
       {question && <Confirm question={question} onClose={() => setQuestion(null)} />}
     </Section>
   );

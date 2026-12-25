@@ -1,9 +1,9 @@
 {
-  "name": "this-couldve-been-a-meme",
-  "version": "0.2.0",
+  "name": "meme-business",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
-  "description": "Business memes for your video calls, triggered by gestures and speech.",
+  "description": "Business memes for your video calls, triggered by gestures.",
   "license": "MIT",
   "scripts": {
     "build": "node scripts/build.mjs",
@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "e2e": "npm run build:e2e && playwright test",
+    "e2e:speech": "node scripts/build.mjs --e2e --speech && playwright test speech mute",
     "credits": "node scripts/credits.mjs",
     "zip": "node scripts/zip.mjs"
   },

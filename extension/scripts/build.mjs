@@ -4,7 +4,8 @@
  *   node scripts/build.mjs           dist/
  *   node scripts/build.mjs --e2e     dist-e2e/, also runs on localhost and exposes test counters
  *   node scripts/build.mjs --watch   builds again when a source file changes
- *   node scripts/build.mjs --free    dist-free/, for giving away: without the memes that are only in local/
+ *   node scripts/build.mjs --free    dist-free/, for giving away: without the pictures that are only in local/
+ *   ... --speech                     with speech, which is on hold, see src/shared/features.ts
  */
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
@@ -17,6 +18,7 @@ const ROOT = join(import.meta.dirname, '..');
 const E2E = process.argv.includes('--e2e');
 const WATCH = process.argv.includes('--watch');
 const FREE = process.argv.includes('--free');
+const SPEECH = process.argv.includes('--speech');
 const OUT = join(ROOT, E2E ? 'dist-e2e' : FREE ? 'dist-free' : 'dist');
 const MEDIAPIPE = join(ROOT, 'node_modules/@mediapipe/tasks-vision');
 
@@ -73,7 +75,7 @@ const common = {
   outdir: OUT,
   target: 'chrome139',
   charset: 'utf8',
-  define: { __E2E__: String(E2E) },
+  define: { __E2E__: String(E2E), __SPEECH__: String(SPEECH) },
   minifySyntax: true, // drops what only the test build needs
   sourcemap: E2E || WATCH ? 'inline' : false,
   loader: { '.svg': 'text', '.json': 'json' },
@@ -83,6 +85,7 @@ const common = {
 async function writeManifest() {
   const manifest = JSON.parse(await readFile(join(ROOT, 'public/manifest.json'), 'utf8'));
   const sites = JSON.parse(await readFile(join(ROOT, 'src/shared/sites.json'), 'utf8'));
+  if (!SPEECH) delete manifest.commands['toggle-voice'];
   if (E2E) sites.push('http://localhost/*', 'http://127.0.0.1/*');
   for (const entry of [...manifest.content_scripts, ...manifest.web_accessible_resources]) entry.matches = sites;
   const policy = manifest.content_security_policy?.extension_pages ?? '';

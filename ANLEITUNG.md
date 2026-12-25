@@ -1,6 +1,6 @@
-# This could've been a meme
+# Meme Business
 
-Chrome-Erweiterung, die im Videocall Business-Memes über dein Bild legt. Auslöser sind Gesten und gesprochene Sätze.
+Chrome-Erweiterung, die im Videocall Business-Memes in dein Kamerabild legt. Auslöser sind Gesten, oder du klickst ein Meme im Popup an. Bis Version 0.2 hieß sie „This could've been a meme“.
 
 ## Neu laden (nach jeder Änderung von Claude)
 
@@ -10,8 +10,9 @@ In `chrome://extensions` bei der Erweiterung auf das Neu-laden-Symbol klicken un
 
 1. In Chrome `chrome://extensions` öffnen und oben rechts den **Entwicklermodus** einschalten.
 2. **Entpackte Erweiterung laden** anklicken und diesen Ordner wählen: `~/Projects/itsgiving-business/extension/dist`
-3. Es öffnet sich eine Startseite. Dort Kamera erlauben und einmal **Learn my face** machen: sieben Sekunden neutral schauen.
-4. Über das Puzzle-Symbol in der Leiste „This could've been a meme“ anpinnen.
+3. Es öffnet sich eine Startseite. **Start camera** anklicken, Kamera erlauben und den Daumen hochhalten, bis das erste Meme kommt.
+4. Wer den Seitenblick (Monkey Puppet) nutzen will, macht dort noch **Learn my face**: sieben Sekunden neutral schauen. Alle anderen Gesten brauchen das nicht.
+5. Auf **Next** entscheidest du, ob es Sounds gibt, und pinnst das Symbol an. War schon ein Call-Tab offen, lädst du ihn einmal neu.
 
 ## Gesten
 
@@ -40,45 +41,27 @@ Im Studio unter **Stage** auf **Check my gestures**. Er fragt jede Geste einmal 
 
 ## Sprache
 
-Sag einen englischen Satz und mach eine Pause. Erst dann passiert etwas.
-
-| Du sagst | Es passiert |
-|---|---|
-| „Buy high, sell low“ | Regenbogen um deinen Kopf |
-| „What would Gordon Gekko say?“ | Dein Bild wird zum Filmbild, das Zitat steht als Untertitel darunter |
-| „Give me a movie quote“ | dasselbe mit einer zufälligen Figur |
-| „What does this meeting cost?“ | Kostenanzeige. Personen und Stundensatz stellst du unter **Settings** ein, vorgegeben sind 6 Leute zu 85 € |
-| „Let's celebrate“ | Party |
-| „Stonks“, „this is fine“, „rookie numbers“ | das jeweilige Meme |
-
-Die anderen Sätze stehen im Studio unter **Memes** bei jedem Meme. Hinterlegt sind 22 Figuren mit 26 Zitaten, darunter Michael Scott, Jordan Belfort, Jerry Maguire, der Pate, der Joker und Darth Vader. Die Liste steht unter **Quotes**, dort schaltest du Figuren auch einzeln ab.
-
-Damit nichts mitten im normalen Gespräch aufpoppt, zählt ein kurzer Satz wie „this is fine“ nur, wenn er fast allein steht. „For the budget this is fine as long as we stay below ten percent“ löst nichts aus. Ab vier Wörtern darf davor beliebig viel kommen: „My strategy is simple: buy high, sell low“ klappt. Danach muss immer eine Pause sein.
-
-Vornamen und Filmtitel zählen nur in genau dieser Frage: „What would Harvey say?“ oder „What do they say in Wall Street?“. Sprichst du über eine Kollegin („What did Hannah say about the contract?“), bleibt alles ruhig. Mit vollem Namen geht es auch in anderen Sätzen, etwa „Let's ask Gordon Gekko“.
-
-Die Erkennung läuft auf deinem Rechner. Beim ersten Mal lädt Chrome dafür ein Sprachpaket. Chrome erlaubt das nur direkt nach einem Klick auf der Seite, deshalb steht im Popup dann „Click once anywhere in the call“.
-
-Zugehört wird nur, solange der Mikrofon-Knopf der Seite anzeigt, dass du offen bist. Bist du stumm, hört auch die Erweiterung nichts. Diesen Knopf kann sie in Google Meet und Teams lesen. Auf allen anderen Seiten bleibt die Sprache deshalb aus, Gesten und Klicks gehen dort trotzdem.
+Pausiert seit dem 25.12.2026: Der Code ist noch da, aber niemand hört zu, und in der Oberfläche steht nichts davon. Der Schalter heißt `SPEECH` und steht in `extension/scripts/build.mjs`, `npm run build -- --speech` baut eine Fassung mit Sprache.
 
 ## Schalter
 
-Alles steht im Popup, das sich beim Klick auf das Symbol öffnet.
+Alles steht im Popup, das sich beim Klick auf das Symbol öffnet. Die Zeile unter dem Namen sagt, was gerade ist oder was noch fehlt: „Join a call with your camera on“, „Reload this tab once to start“ oder „Live in Google Meet“. Hältst du eine Geste, steht sie dort mit einem Balken, der bis zum Auslösen volläuft.
 
 | Schalter | Was er tut | Anfangs |
 |---|---|---|
-| Hauptschalter | alles an oder aus. Aus heißt: Dein Bild geht unverändert durch, niemand hört zu | an |
-| Gestures and faces | Memes durch Gesten und Mimik | an |
-| Speech | Filmzitate und Memes durch gesprochene Sätze | aus |
-| Sounds | Geräusche für alle im Call, mit Lautstärkeregler. Vor dem Beitreten einschalten, sonst den Tab neu laden und neu beitreten | aus |
+| oben rechts, neben dem Namen | alles an oder aus. Aus heißt: Dein Bild geht unverändert durch | an |
+| Gestures | Memes durch Gesten | an |
+| Sounds | Geräusche für alle im Call, mit Lautstärkeregler und einem Knopf für die Tröte (**Air horn**). Schaltest du sie erst im Call ein, lade den Tab einmal neu | an |
 
-Darunter liegen alle Memes als Kacheln, mit ihrer Geste dabei. Ein Klick zeigt das Meme sofort. Dafür muss die Kamera im Call an sein und der Call-Tab vorne liegen.
+Darunter liegen alle Memes als kleine Kacheln, deine eigenen zuerst. Fährst du mit der Maus darüber, stehen Name und Geste in der Zeile darunter. Ein Klick zeigt das Meme sofort. Dafür muss die Kamera im Call an sein und der Call-Tab vorne liegen. Der Regenbogen („Buy high, sell low“) hat keine Geste und kommt nur so.
 
-Tasten am Mac: `Option+Shift+M` alles an oder aus, `Option+Shift+V` Sprache, `Option+Shift+R` zufälliges Meme, `Option+Shift+X` wegräumen, was gerade zu sehen ist.
+Personen und Stundensatz für die Kostenanzeige stellst du im Studio unter **Settings** ein, vorgegeben sind 6 Leute zu 85 €.
+
+Tasten am Mac: `Option+Shift+M` alles an oder aus, `Option+Shift+R` zufälliges Meme, `Option+Shift+X` wegräumen, was gerade zu sehen ist.
 
 ## Eigene Memes und Sounds
 
-Im Studio unter **Memes** oder **Sounds** die Datei ins Fenster ziehen. Bilder und GIFs gehen, dazu Geste, gesprochene Sätze, Bildtext und Sound. Sounds schneidest du vor dem Speichern auf höchstens zehn Sekunden zu. Alles bleibt in deinem Chrome-Profil und ist weg, wenn du die Erweiterung entfernst. Unter **Settings** sicherst du es mit **Export** als Datei und liest es mit **Import** wieder ein.
+Im Studio unter **Memes** oder **Sounds** die Datei ins Fenster ziehen. Bilder und GIFs gehen, dazu Geste, Bildtext und Sound. Sounds schneidest du vor dem Speichern auf höchstens zehn Sekunden zu. Alles bleibt in deinem Chrome-Profil und ist weg, wenn du die Erweiterung entfernst. Unter **Settings** sicherst du es mit **Export** als Datei und liest es mit **Import** wieder ein.
 
 ## Was getestet ist und was nicht
 
@@ -108,8 +91,7 @@ Der erste echte Call sollte deshalb mit jemandem sein, dem ein Fehler nichts aus
 
 1. Sieht die andere Person das Meme, und ist der Text für sie richtig herum?
 2. Hintergrund-Unschärfe an: Bleibt das Meme scharf und vor dir?
-3. Speech an, Gekko-Satz sagen. Danach stumm schalten und noch einmal: Jetzt darf nichts kommen.
-4. Sounds an, Call neu betreten: Hört die andere Person das Geräusch? Falls nicht, in Meet unter Einstellungen, Audio die Geräuschunterdrückung ausschalten. Sie filtert alles, was keine Stimme ist.
+3. Sounds an, Call neu betreten: Hört die andere Person das Geräusch? Falls nicht, in Meet unter Einstellungen, Audio die Geräuschunterdrückung ausschalten. Sie filtert alles, was keine Stimme ist.
 
 Teams im Browser, Zoom im Browser, Discord, Whereby, Jitsi und Webex sind eingetragen, aber ungetestet.
 
@@ -119,8 +101,10 @@ In Desktop-Apps kommt keine Chrome-Erweiterung hinein. Dafür gibt es `desktop/s
 
 ## Updates vom Original
 
-`scripts/sync-upstream.sh --check` zeigt, was es Neues gibt, ohne `--check` wird es übernommen. Das Skript meldet auch, wenn sich dort die Gestenlogik geändert hat. Die steckt bei uns in einer eigenen Fassung und muss dann von Hand nachgezogen werden, das macht Claude.
+`scripts/sync-upstream.sh --check` zeigt, was es Neues gibt, ohne `--check` wird es übernommen. Unsere `README.md` bleibt dabei stehen, die des Originals liegt als Kopie in `docs/original-readme.md`. Das Skript meldet auch, wenn sich dort die Gestenlogik geändert hat. Die steckt bei uns in einer eigenen Fassung und muss dann von Hand nachgezogen werden, das macht Claude.
 
 ## Bildrechte
 
-Die Meme-Bilder sind Filmbilder, Stockfotos und Zeichnungen, die jemandem gehören. Sie liegen nur auf diesem Rechner in `local/` und kommen beim Bauen dazu. Im öffentlichen Repo landen sie nicht. `npm run zip` im Ordner `extension` baut eine Fassung zum Weitergeben ohne diese Bilder.
+Die Meme-Bilder sind Filmbilder, Stockfotos und Zeichnungen, die jemandem gehören. Sie liegen nur auf diesem Rechner in `local/` und kommen beim Bauen dazu. Im öffentlichen Repo landen sie nicht. `npm run zip` im Ordner `extension` baut eine Fassung zum Weitergeben ohne diese Bilder. Dort steht der Meme-Text groß über der Person selbst, und jeder kann im Studio unter **Memes** ein eigenes Bild einsetzen (**Add your picture**).
+
+Die `README.md` schickt neue Nutzer auf die Releases-Seite bei GitHub. Das Zip `extension/meme-business-0.3.0.zip` muss dort als Release liegen, sonst führt der Link ins Leere.

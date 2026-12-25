@@ -5,11 +5,11 @@
  */
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import { gestureToday } from '../core/gestures/catalog.ts';
-import type { MemeReaction, SoundItem } from '../core/types.ts';
+import type { MediaRef, SoundItem, UserMeme } from '../core/types.ts';
 
 interface Schema extends DBSchema {
   files: { key: string; value: Blob };
-  memes: { key: string; value: MemeReaction };
+  memes: { key: string; value: UserMeme };
   sounds: { key: string; value: SoundItem };
 }
 
@@ -27,17 +27,25 @@ export const newId = (prefix: string): string => `${prefix}-${crypto.randomUUID(
 
 export const getFile = async (key: string): Promise<Blob | null> => (await (await db()).get('files', key)) ?? null;
 /** Memes from an older version may hang on a gesture that has gone since. Then they come by click and speech only. */
-export const listUserMemes = async (): Promise<MemeReaction[]> =>
+export const listUserMemes = async (): Promise<UserMeme[]> =>
   (await (await db()).getAll('memes')).map((meme) => ({ ...meme, gesture: gestureToday(meme.gesture) }));
 export const listUserSounds = async (): Promise<SoundItem[]> => (await db()).getAll('sounds');
 
 /** Saves a meme. Pass the file when it is new or has changed. */
-export async function saveUserMeme(meme: MemeReaction, file?: Blob): Promise<void> {
+export async function saveUserMeme(meme: UserMeme, file?: Blob): Promise<void> {
   const tx = (await db()).transaction(['files', 'memes'], 'readwrite');
   if (file) await tx.objectStore('files').put(file, meme.media.key);
   await tx.objectStore('memes').put({ ...meme, origin: 'user' });
   await tx.done;
 }
+
+/** A picture the user gives to a shipped meme. The meme itself is changed by an override, see ui/lib/library.ts. */
+export async function saveUserPicture(file: Blob): Promise<MediaRef> {
+  const key = newId('picture');
+  await (await db()).put('files', file, key);
+  return { store: 'user', key };
+}
+export const deleteUserPicture = async ({ key }: MediaRef): Promise<void> => (await db()).delete('files', key);
 
 export async function saveUserSound(sound: SoundItem, file?: Blob): Promise<void> {
   const tx = (await db()).transaction(['files', 'sounds'], 'readwrite');

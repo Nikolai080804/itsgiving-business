@@ -1,39 +1,46 @@
-/* Chrome shows at most 600 px. Everything has its place, only the memes scroll. */
-html, body { width: 360px; height: 600px; overflow: hidden; }
-#app { height: 100%; }
-.popup { height: 100%; display: flex; flex-direction: column; }
-.popup > header { flex: none; display: flex; align-items: center; justify-content: space-between; height: 48px; padding: 0 var(--os-4); }
-.popup .os-notiz { font-size: 13px; }
+/* As tall as its content, about 460 px at most. Chrome fits the window around it. */
+html, body { width: 360px; overflow: hidden; }
+.popup { display: flex; flex-direction: column; padding: 0 var(--os-4); font-size: 14px; }
+.popup > header { display: flex; align-items: center; justify-content: space-between; height: 48px; }
 
-.status { flex: none; position: relative; margin: 0 var(--os-4); padding: 0 var(--os-3); height: 44px; display: grid; align-items: center; border-radius: var(--os-radius-knopf); background: var(--os-flaeche-2); font-size: 14px; line-height: 1.3; color: var(--os-tinte-2); }
-.status > * { grid-area: 1 / 1; }
-.status[data-tone='live'] { color: var(--os-plus); background: var(--os-plus-flaeche); }
-.status[data-tone='problem'] { color: var(--os-mittel); background: var(--os-mittel-flaeche); }
-.status-pose { justify-self: end; width: 104px; display: grid; gap: 3px; visibility: hidden; }
-.status-pose[data-on='true'] { visibility: visible; }
-.status-pose .os-notiz { color: var(--os-tinte); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.status:has([data-on='true']) > p { padding-right: 116px; }
+/* The dot repeats in colour what the words say. */
+.status { display: grid; grid-template-columns: 8px minmax(0, 1fr); column-gap: 10px; align-items: center; height: 24px; margin-bottom: var(--os-3); color: var(--os-tinte-2); }
+.status::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--os-linie-stark); }
+.status:not([data-tone])::before { visibility: hidden; }
+.status[data-tone='live']::before { background: var(--os-plus); }
+.status[data-tone='problem']::before { background: var(--os-mittel); }
+.status > p, .status-pose { grid-area: 1 / 2; white-space: nowrap; }
+.status[data-pose='true'] > p { visibility: hidden; }
+.status-pose { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--os-3); color: var(--os-tinte); }
 
-.switches { flex: none; padding: var(--os-1) var(--os-4) 0; }
-.switch-row { padding: 6px 0; border-bottom: 1px solid var(--os-linie); display: grid; gap: 6px; }
-.switch-row-title { font-size: 14px; line-height: 1.3; }
-.switch-row .slider { margin-bottom: 2px; }
-.popup[data-off='true'] .switch-row-title { color: var(--os-tinte-3); }
-.popup[data-off='true'] .switches .os-schalter { opacity: 0.55; }
+.switches { border-top: 1px solid var(--os-linie); }
+.switch-row { min-height: 40px; display: grid; align-content: center; border-bottom: 1px solid var(--os-linie); }
+.switch-row .note { padding-bottom: var(--os-2); }
+.sounds { grid-template-columns: auto minmax(0, 1fr) auto; grid-auto-flow: column; align-items: center; gap: var(--os-3); }
+.sounds > .os-schalter { grid-column: -2; }
+.sounds:has(.slider) { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+.sounds label { cursor: pointer; }
+.sounds .slider { grid-template-columns: minmax(0, 1fr); }
+.sounds .slider > .unseen + input { grid-column: 1; }
+.sounds .slider output { display: none; }
+.horn { height: 28px; padding: 0 10px; border: 1px solid var(--os-linie-fest); border-radius: var(--os-radius-marke); background: var(--os-flaeche); color: var(--os-tinte); font-size: 13px; cursor: pointer; transition: background var(--os-dauer-aus) var(--ease-standard); }
+.horn:hover:not(:disabled) { background: var(--os-flaeche-3); transition-duration: var(--os-dauer-an); }
+.horn:active:not(:disabled) { background: var(--os-linie); }
+.popup[data-off='true'] :is(.switches, .board-grid) { opacity: 0.5; }
 
-.board { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: var(--os-2) 0 0; }
-.board-bar { flex: none; display: flex; gap: 2px; padding: 0 var(--os-3) 0 var(--os-4); }
-.search { position: relative; flex: 1; }
-.search .icon { position: absolute; left: 10px; top: 10px; color: var(--os-tinte-3); }
-.search .os-feld { height: 36px; padding-left: 32px; font-size: 14px; }
-.board-grid { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: start; gap: 8px; padding: 6px var(--os-4); }
-.board-grid button { display: block; width: 100%; padding: 0; border: 1px solid var(--os-linie); border-radius: var(--os-radius-marke); background: none; cursor: pointer; overflow: hidden; transition: border-color var(--os-dauer-aus) var(--ease-standard); }
-.board-grid button:hover, .board-grid button:focus-visible { border-color: var(--os-akzent); transition-duration: var(--os-dauer-an); }
+.board { padding-top: var(--os-4); }
+.search { position: relative; display: block; margin-bottom: var(--os-2); }
+.search .icon { position: absolute; left: 10px; top: 8px; color: var(--os-tinte-3); }
+.search .os-feld { height: 32px; padding-left: 32px; font-size: 14px; }
+.board-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--os-2); }
+/* Cut in the middle of a row, so that everybody sees there is more. The padding keeps the focus ring whole. */
+.board-grid[data-many='true'] { max-height: 160px; overflow-y: auto; margin: 0 -4px; padding: 4px 4px 0; scrollbar-width: thin; }
+.board-grid button { display: block; width: 100%; padding: 0; border: 0; border-radius: var(--os-radius-marke); background: none; cursor: pointer; }
+.board-grid button:hover { outline: 2px solid var(--os-akzent); outline-offset: 1px; }
 .board-grid button[data-off='true'] { opacity: 0.4; }
-.board-title { flex: 1; align-self: center; font-size: 14px; font-weight: 600; }
-.board-cue { display: block; padding: 3px 6px 4px; font-size: 12px; line-height: 16px; letter-spacing: 0; color: var(--os-tinte-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.board-empty { grid-column: 1 / -1; padding: var(--os-5) 0; text-align: center; font-size: 14px; color: var(--os-tinte-3); }
-.board-line { flex: none; margin: var(--os-1) var(--os-4); height: 34px; line-height: 17px; font-size: 13px; letter-spacing: 0; color: var(--os-tinte-3); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.board-line strong { font-weight: 600; color: var(--os-tinte); }
+.board-empty { grid-column: 1 / -1; padding: var(--os-5) 0; text-align: center; color: var(--os-tinte-3); }
+.board-line { display: flex; align-items: center; height: 32px; font-size: 13px; letter-spacing: 0; white-space: nowrap; color: var(--os-tinte-3); }
+.board-line strong { flex: none; max-width: 70%; font-weight: 500; margin-right: var(--os-2); color: var(--os-tinte); }
+.board-line > * { overflow: hidden; text-overflow: ellipsis; }
 
-.popup > footer { flex: none; display: flex; align-items: center; justify-content: space-between; height: 40px; padding: 0 var(--os-4); border-top: 1px solid var(--os-linie); font-size: 14px; }
+.popup > footer { display: flex; align-items: center; justify-content: space-between; height: 44px; border-top: 1px solid var(--os-linie); }
