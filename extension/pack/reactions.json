@@ -287,7 +287,7 @@
   "kind": "effect",
   "title": "Buy high, sell low",
   "effect": "rainbow",
-  "gesture": null,
+  "gesture": "heart",
   "phrases": [
    "buy high sell low",
    "buy high and sell low",

@@ -38,9 +38,9 @@ Hold the pose until the meme appears. To get the same one again, let go first.
 | Both hands on your head | This Is Fine | RUNWAY: 3 WEEKS |
 | A T with both hands | What this meeting costs | a running counter |
 | Both arms up | Party | |
+| A heart with both hands | Rainbow | BUY HIGH, SELL LOW |
 
-A rainbow has no pose and comes by click. Heart, facepalm, shrug and six more poses are recognised and free for
-memes of your own.
+Facepalm, shrug and six more poses are recognised and free for memes of your own.
 
 ## Where the pictures are
 

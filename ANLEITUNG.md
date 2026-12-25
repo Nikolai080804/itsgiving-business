@@ -31,9 +31,10 @@ Halte die Geste etwa eine halbe Sekunde. Bevor dieselbe noch einmal zündet, mus
 | Zur Seite schielen | Monkey Puppet | Kopf stillhalten, nur die Augen bewegen, eine Sekunde |
 | Beide Hände auf den Kopf | This Is Fine | |
 | T aus zwei Händen | Was dieses Meeting kostet | |
-| Beide Arme hoch | Party: Disco, Bulle und Bär tanzen neben dir | |
+| Beide Arme hoch | Party: Discolicht, echte Dollarscheine, Leo tanzt | |
+| Herz aus beiden Händen | Regenbogen, „Buy high, sell low“ | Vor der Brust oder neben dem Gesicht |
 
-Herz, Unterarme zum X, Handflächen aneinander, Facepalm, Schulterzucken, Zeigefinger hoch, flache Hand, Victory-Zeichen und offener Mund werden auch erkannt. Sie sind frei für deine eigenen Memes.
+Unterarme zum X, Handflächen aneinander, Facepalm, Schulterzucken, Zeigefinger hoch, flache Hand, Victory-Zeichen und offener Mund werden auch erkannt. Sie sind frei für deine eigenen Memes.
 
 ### Gesten-Check
 
@@ -53,7 +54,7 @@ Alles steht im Popup, das sich beim Klick auf das Symbol öffnet. Die Zeile unte
 | Gestures | Memes durch Gesten | an |
 | Sounds | Geräusche für alle im Call, mit Lautstärkeregler und einem Knopf für die Tröte (**Air horn**). Schaltest du sie erst im Call ein, lade den Tab einmal neu | an |
 
-Darunter liegen alle Memes als kleine Kacheln, deine eigenen zuerst. Fährst du mit der Maus darüber, stehen Name und Geste in der Zeile darunter. Ein Klick zeigt das Meme sofort. Dafür muss die Kamera im Call an sein und der Call-Tab vorne liegen. Der Regenbogen („Buy high, sell low“) hat keine Geste und kommt nur so.
+Darunter liegen alle Memes als kleine Kacheln, deine eigenen zuerst. Fährst du mit der Maus darüber, stehen Name und Geste in der Zeile darunter. Ein Klick zeigt das Meme sofort. Dafür muss die Kamera im Call an sein und der Call-Tab vorne liegen.
 
 Personen und Stundensatz für die Kostenanzeige stellst du im Studio unter **Settings** ein, vorgegeben sind 6 Leute zu 85 €.
 
