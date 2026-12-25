@@ -47,7 +47,7 @@ const SIGNS: Record<string, Expected[]> = {
   // In the first one the hands belong to somebody else.
   handsUpWide: all('handsUpWide', 'arms_up'),
   // 1 is a strongly turned head, in 5 the head lies on the shoulder.
-  posesHandsOnHead: ['hands_on_head', null, 'hands_on_head', 'hands_on_head', 'hands_on_head', null],
+  posesHandsOnHead: ['hands_on_head', 'hands_on_head', 'hands_on_head', 'hands_on_head', 'hands_on_head', null],
   handsOverFace: [null, null, null, null, 'facepalm', 'facepalm', null, null],
   // 2 is a laugh with an open mouth: smile 0.78.
   facesJawDrop: ['jaw_drop', 'jaw_drop', null, 'jaw_drop'],

@@ -84,7 +84,7 @@ function grip(h: HandView): number {
   // In the picture a hand around a glass often looks open. In space all tips stand in front of the palm: the
   // fingers by 0.45 palm lengths and more in 10 of 11 real hands, by 0.4 at most in open ones.
   const { cup, folded: f } = h.space;
-  return all(atLeast(cup.fingers, 0.44, 0.1), atLeast(cup.thumb, 0.27, 0.12), atMost(Math.min(...Object.values(f)), 0.7, 0.3));
+  return all(atLeast(cup.fingers, 0.42, 0.1), atLeast(cup.thumb, 0.22, 0.12), atMost(Math.min(...Object.values(f)), 0.7, 0.3));
 }
 
 /** Leo with the glass: something is held up next to the face, and the face laughs. */
@@ -109,7 +109,7 @@ export function cheers(s: Scene, head: Head): number {
     // At the mouth it is only a drink, at the temple somebody adjusts their glasses. A bottle that points at the mouth is held lower.
     atLeast(dist(h.palmF, head.at.mouth), 0.62, 0.3),
     any(atLeast(Math.min(...[4, 8, 12].map((i) => dist(h.f[i]!, FACE))), 0.54, 0.15), all(atLeast(h.palm.y, 0.55, 0.15), atLeast(dist(h.palmF, head.at.mouth), 0.92, 0.15))),
-    still(h, 0.6),
+    still(h, 1.2),
   ));
   // The glass hides the hand and the laugh comes in bursts, so both only have to be there part of the time.
   return all(

@@ -23,7 +23,7 @@ const RULES: Record<GestureId, Rule> = {
 const LINE: Record<Sensitivity, number> = { calm: 0.1, normal: 0, lively: -0.12 };
 
 /** Shapes a talking hand passes through. While the mouth moves they have to be clearer. */
-const COMMON_IN_SPEECH: ReadonlySet<GestureId> = new Set(['stop_palm', 'thumb_up', 'thumb_down', 'point', 'point_up', 'victory', 'shrug', 'facepalm', 'fist_on_chest']);
+const COMMON_IN_SPEECH: ReadonlySet<GestureId> = new Set(['stop_palm', 'thumb_up', 'thumb_down', 'point', 'point_up', 'victory', 'shrug', 'facepalm', 'fist_on_chest', 'cheers']);
 const SPEECH_SLACK = 0.15;
 
 export type Debug = Record<string, number | boolean | string>;
