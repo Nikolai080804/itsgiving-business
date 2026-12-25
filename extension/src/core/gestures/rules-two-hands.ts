@@ -105,14 +105,30 @@ function ring({ elbows, wrists, elbowsSeen, wristsSeen }: BodyView): number {
   return all(atLeast(elbowsSeen, 0.5, 0.3), atLeast(wristsSeen, 0.35, 0.3), atLeast(lean, 0.85, 0.25));
 }
 
+/** The same when both hands are seen: they show it better than the wrists, which jump. Fingers point inward too. */
+function ringOfHands({ elbows, elbowsSeen }: BodyView, [left, right]: [HandView, HandView]): number {
+  // Two thumbs held high stand like this as well.
+  const noThumbs = -Math.max(thumbUpRoughly(left), thumbUpRoughly(right));
+  const lean = Math.min(elbows[0].x - right.palm.x, left.palm.x - elbows[1].x);
+  const inward = Math.min(left.dir.x, -right.dir.x);
+  return all(atLeast(elbowsSeen, 0.5, 0.3), atLeast(lean, 0.6, 0.25), atLeast(inward, 0.3, 0.2), noThumbs);
+}
+
 /** People who do not reach the hair hold both hands above it. */
-const ringAboveHead = (body: BodyView, head: Head): number => all(ring(body), ...body.wrists.map((wrist, i) => all(
-  atMost(wrist.y, head.at.top.y + 0.35, 0.3), atLeast(wrist.y, head.at.top.y - 1.4, 0.4), atMost(Math.abs(wrist.x), 1.6, 0.4),
-  atLeast(body.elbows[i]!.y, -0.35, 0.4),
-)));
+function ringAboveHead(s: Scene, body: BodyView, head: Head): number {
+  const pair = pairOf(s);
+  const above = (at: Pt, elbow: Pt) => all(
+    atMost(at.y, head.at.top.y + 0.35, 0.3), atLeast(at.y, head.at.top.y - 1.4, 0.4), atMost(Math.abs(at.x), 1.6, 0.4),
+    atLeast(elbow.y, -0.35, 0.4),
+  );
+  const byArms = all(ring(body), above(body.wrists[0], body.elbows[0]), above(body.wrists[1], body.elbows[1]));
+  if (!pair) return byArms;
+  const [left, right] = leftToRight(pair);
+  return any(byArms, all(ringOfHands(body, [left, right]), above(right.palm, body.elbows[0]), above(left.palm, body.elbows[1])));
+}
 
 export function handsOnHead(s: Scene, head: Head): number {
-  return any(onHair(s, head), s.body ? ringAboveHead(s.body, head) : NO);
+  return any(onHair(s, head), s.body ? ringAboveHead(s, s.body, head) : NO);
 }
 
 function onHair(s: Scene, head: Head): number {
@@ -147,7 +163,7 @@ const raised = (at: Pt, sign: number, head: Head): number => any(
 );
 
 /** Both arms thrown up, whatever the hands do. Celebrating people move, so nothing has to be still. */
-export const armsUp = (s: Scene, head: Head): number => all(thrownUp(s, head), s.body ? -ringAboveHead(s.body, head) : 1);
+export const armsUp = (s: Scene, head: Head): number => all(thrownUp(s, head), s.body ? -ringAboveHead(s, s.body, head) : 1);
 
 function thrownUp(s: Scene, head: Head): number {
   const pair = pairOf(s);
