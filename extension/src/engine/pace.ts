@@ -24,12 +24,15 @@ export interface Detector {
 }
 
 const SLOW_MS = 45;
+/** How long after a hand was seen another one is expected. Clapping hands blur and are lost again and again. */
+export const HANDS_LAST_MS = 1200;
 const WEIGHT = 0.12; // of the newest look in the average
 
 export class Pace {
   #rest: number | null = null;
   #body: number | null = null;
   #skipped = false;
+  #handsAt = -Infinity;
 
   /** bodyMs is null when the body was left out of this look. */
   add(restMs: number, bodyMs: number | null): void {
@@ -42,8 +45,10 @@ export class Pace {
     return (this.#rest ?? 0) + (this.#body ?? 0);
   }
 
-  /** Every time on a fast computer, every second time on a slow one. `needed`: hands are in the picture. */
-  bodyIsDue(needed = false): boolean {
+  /** Every time on a fast computer or while hands are around, otherwise every second time. `hands`: seen in this picture. */
+  bodyIsDue(hands: boolean, now: number): boolean {
+    if (hands) this.#handsAt = now;
+    const needed = now - this.#handsAt <= HANDS_LAST_MS;
     this.#skipped = !needed && this.averageMs > SLOW_MS && !this.#skipped;
     return !this.#skipped;
   }

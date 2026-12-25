@@ -80,6 +80,16 @@ describe('other showings', () => {
     expect(director.activeId(8000)).toBeNull();
   });
 
+  it('make room for another gesture after four seconds, but not when the user clicked for them', () => {
+    const director = new Director();
+    director.show(showing('party', { gesture: null, durationMs: 7000 }), 0);
+    expect([3999, 4000].map((t) => director.free(t, ['stonks']))).toEqual([false, true]);
+    expect(director.free(4000, ['party'])).toBe(false);
+    expect(director.free(4000)).toBe(false);
+    director.show(showing('party', { gesture: null, durationMs: 7000, cause: 'user' }), 10_000);
+    expect(director.free(15_000, ['stonks'])).toBe(false);
+  });
+
   it('replace a gesture meme at once and release it exactly once', () => {
     const director = new Director();
     const first = showing('stonks');

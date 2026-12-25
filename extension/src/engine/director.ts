@@ -13,6 +13,8 @@ export const TIMES = {
   exitMs: 250,
   /** Gestures rest for this long after a showing. Speech and the popup do not wait. */
   pauseMs: 1200,
+  /** A scene that runs by itself gives way to another gesture from here on. Seven seconds of not reacting feel broken. */
+  yieldMs: 4000,
   /** No look at the hands for this long: nobody knows whether the pose is still held. */
   blindMs: 500,
 } as const;
@@ -57,10 +59,13 @@ export class Director {
     return this.#running?.showing ?? null;
   }
 
-  /** Whether a gesture may start something now. */
-  free(now: number): boolean {
+  /** Whether a gesture may start one of these now. */
+  free(now: number, next: readonly string[] = []): boolean {
     this.tick(now);
-    return !this.#running && now >= this.#pausedUntil;
+    if (!this.#running) return now >= this.#pausedUntil;
+    const { showing, startedAt } = this.#running;
+    const scene = showing.cause === 'gesture' && showing.gesture === null;
+    return scene && now - startedAt >= TIMES.yieldMs && next.length > 0 && !next.includes(showing.id);
   }
 
   /** Starts a showing and ends the one before it. */

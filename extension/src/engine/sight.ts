@@ -5,7 +5,7 @@ import type { GestureId } from '../core/gestures/catalog.ts';
 import type { Pt, RawFrame, Sensitivity } from '../core/types.ts';
 import type { Anchors } from '../shared/protocol.ts';
 import type { StoredBaseline } from '../shared/settings.ts';
-import { gapWhileDrawing, type Detector, type Parts } from './pace.ts';
+import { gapWhileDrawing, HANDS_LAST_MS, type Detector, type Parts } from './pace.ts';
 
 /** The part of core/gestures that this file needs. */
 export interface Reader {
@@ -33,8 +33,6 @@ const NOTHING: LookResult = { read: false, fired: null, held: null };
 const EVERYTHING: Parts = { face: true, hands: true, body: true };
 /** Anchors older than this no longer say where the face is. */
 const ANCHORS_LAST_MS = 1000;
-/** How long after a hand was seen another one is expected. Clapping hands are lost again and again. */
-const HANDS_LAST_MS = 1200;
 const GIVE_UP_AFTER = 3;
 const RETRY_MS = 15_000;
 

@@ -152,8 +152,10 @@ export class Frames {
     director.hold(result.held, now);
     if (result.fired) this.#waiting = result.fired;
     if (this.#waiting !== result.held) this.#waiting = null;
-    if (!this.#waiting || show.loading || !director.free(now)) return;
-    const reaction = picker.turn(this.#waiting, library().byGesture.get(this.#waiting) ?? []);
+    if (!this.#waiting || show.loading) return;
+    const reactions = library().byGesture.get(this.#waiting) ?? [];
+    if (!director.free(now, reactions.map((one) => one.id))) return;
+    const reaction = picker.turn(this.#waiting, reactions);
     this.#waiting = null;
     if (reaction) void show.reaction(reaction, 'gesture');
   }

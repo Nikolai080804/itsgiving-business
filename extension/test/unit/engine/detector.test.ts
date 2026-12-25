@@ -131,14 +131,14 @@ describe('Pace', () => {
   it('looks at the body every time while that is fast', () => {
     const pace = new Pace();
     pace.add(20, 10);
-    expect([pace.bodyIsDue(), pace.bodyIsDue(), pace.bodyIsDue()]).toEqual([true, true, true]);
+    expect([0, 70, 140].map((now) => pace.bodyIsDue(false, now))).toEqual([true, true, true]);
   });
 
   it('looks at it every second time when a look takes over 45 ms, and stays there', () => {
     const pace = new Pace();
     pace.add(35, 20);
-    const due = Array.from({ length: 6 }, () => {
-      const now = pace.bodyIsDue();
+    const due = Array.from({ length: 6 }, (_, i) => {
+      const now = pace.bodyIsDue(false, i * 100);
       pace.add(35, now ? 20 : null);
       return now;
     });
@@ -146,11 +146,11 @@ describe('Pace', () => {
     expect(pace.averageMs).toBeCloseTo(55);
   });
 
-  it('looks at the body every time while hands are in the picture, even when slow', () => {
+  it('looks at the body every time while hands are around, even when slow and when they blur for a moment', () => {
     const pace = new Pace();
     pace.add(35, 20);
-    expect([pace.bodyIsDue(true), pace.bodyIsDue(true), pace.bodyIsDue(true)]).toEqual([true, true, true]);
-    expect([pace.bodyIsDue(), pace.bodyIsDue()]).toEqual([false, true]);
+    expect([0, 100, 200].map((now) => pace.bodyIsDue(now === 0, now))).toEqual([true, true, true]);
+    expect([1300, 1400].map((now) => pace.bodyIsDue(false, now))).toEqual([false, true]);
   });
 
   it('looks more often while hands are in the picture', () => {

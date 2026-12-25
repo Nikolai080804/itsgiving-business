@@ -224,19 +224,22 @@ export function fingerGuns(s: Scene, head: Head): number {
 export function clap(s: Scene, head: Head): number {
   const { beats, wideBeats, sure, blurs, together, at } = s.claps;
   const { chin } = head.at;
+  // A pause between two sentences is not a quiet mouth yet.
+  const spoke = s.share('spoke', s.face?.talking ?? false, 1300);
   return all(
-    atLeast(blurs, 2.5, 2), atLeast(together, 0.78, 0.2),
+    atLeast(together, 0.6, 0.2),
     // Not in the lap.
     atMost(at.y, chin.y + 2.3, 0.5), atMost(Math.abs(at.x), 0.8, 0.4),
     any(
       all(
-        holds(sure), atLeast(beats, 2.5, 2), atLeast(at.y, chin.y + 0.65, 0.4),
+        holds(sure), atLeast(blurs, 2.5, 2), atLeast(beats, 2.5, 2), atLeast(at.y, chin.y + 0.65, 0.4),
         // A hand that holds a microphone at the mouth does not clap, however much the other one moves.
         ...s.hands.map((h) => atLeast(h.palm.y, chin.y + 0.25, 0.3)),
       ),
       // Hardly seen, or in front of the neck: then only wide claps count, and only while the mouth is quiet.
-      // People who talk move their hands just like that.
-      all(holds(!s.face?.talking), atLeast(wideBeats, 2.5, 2), atLeast(at.y, chin.y - 0.4, 0.4)),
+      // People who talk move their hands just like that. With a quiet mouth two blurs do: at ten looks a second
+      // three claps show no more.
+      all(atMost(spoke, 0.15, 0.3), atLeast(blurs, 1.5, 2), atLeast(wideBeats, 2.5, 2), atLeast(at.y, chin.y - 0.4, 0.4)),
     ),
   );
 }

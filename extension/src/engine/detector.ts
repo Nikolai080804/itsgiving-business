@@ -63,7 +63,7 @@ export class MediaPipeDetector implements Detector {
     const restMs = performance.now() - started;
     let bodyMs: number | null = null;
     if (!parts.body) this.#lastBody = null;
-    else if (this.#body && this.#pace.bodyIsDue(hands.length > 0)) {
+    else if (this.#body && this.#pace.bodyIsDue(hands.length > 0, now)) {
       const bodyStarted = performance.now();
       this.#lastBody = readBody(this.#body, source, ts);
       bodyMs = performance.now() - bodyStarted;

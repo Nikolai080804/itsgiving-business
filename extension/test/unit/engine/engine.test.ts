@@ -79,6 +79,16 @@ describe('gesture memes', () => {
     expect((await rig.hold('thumb_down', 3000)).active).toBe('no');
   });
 
+  it('take over from a long scene, and the scene does not start again while its own pose is held', async () => {
+    const party = effect('party', { gesture: 'arms_up', durationMs: 7000 });
+    rig = await new Rig({}, pack({ reactions: [stonks, party] })).start();
+    expect((await rig.hold('arms_up', 1000)).active).toBe('party');
+    await rig.hold(null, 1000);
+    await rig.hold('arms_up', 3500);
+    expect(rig.engine.status().lastShown).toMatchObject({ id: 'party' });
+    expect((await rig.hold('thumb_up', 1200)).active).toBe('stonks');
+  });
+
   it('do not read gestures from pictures the site has already processed', async () => {
     rig = await new Rig({}, shipped).start();
     rig.pose = 'thumb_up';
