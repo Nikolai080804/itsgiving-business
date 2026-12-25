@@ -73,6 +73,13 @@ const list = (name: string) => {
   }
 };
 
+/** A computer never looks in step. Every fourth look is left out, each time others, and this says how often a sign still comes. */
+const TIMES = 40;
+function outOfStep(frames: RawFrame[], seed: number): RawFrame[] {
+  let state = seed * 7919 + 1;
+  return frames.filter(() => (state = (state * 48271) % 2147483647) / 2147483647 < 0.75);
+}
+
 console.log('TALKING: everything here is a false alarm');
 for (const learned of [false, true]) {
   for (const level of LEVELS) {
@@ -86,6 +93,17 @@ for (const learned of [false, true]) {
     }
     console.log(`  ${learned ? 'face learned' : 'new user    '} ${level.padEnd(6)} ${(all.length / minutes).toFixed(1)}/min  ${all.join(' ')}`);
   }
+}
+
+{
+  const all = new Map<string, number>();
+  let minutes = 0;
+  for (const frames of [...list('talking').map((film) => read<RawFrame[]>('talking', film)), ...Object.values(read<Record<string, RawFrame[]>>('films', 'talking_hands.json'))]) {
+    minutes += (TIMES * (frames.at(-1)!.ts - frames[0]!.ts)) / 60_000;
+    for (let seed = 1; seed <= TIMES; seed++) for (const { id } of run(outOfStep(frames, seed), 'normal').hits) all.set(id, (all.get(id) ?? 0) + 1);
+  }
+  const sum = [...all.values()].reduce((a, b) => a + b, 0);
+  console.log(`  out of step  normal ${(sum / minutes).toFixed(2)}/min in ${minutes.toFixed(0)} minutes  ${[...all].map(([id, times]) => `${id} ${times}`).join(', ')}`);
 }
 
 const resting = list('talking').flatMap((film) => read<RawFrame[]>('talking', film)).flatMap((one) => one.face ?? []).sort((a, b) => (a.shapes.jawOpen ?? 0) - (b.shapes.jawOpen ?? 0))[0];
@@ -181,6 +199,16 @@ for (const file of list('user')) {
     console.log(`  ${(1000 / (frames[every]!.ts - frames[0]!.ts)).toFixed(0).padStart(2)} looks/s  ${right.length}/${wanted.length}  missed ${missed.join(' ') || '-'}  wrong ${wrong.map((one) => `${one.id}@${one.at.toFixed(1)}`).join(' ') || '-'}`);
     console.log(`     wait ${right.map((label) => `${label.gesture} ${(at(label)[0]!.at - label.from).toFixed(1)}`).join(', ')}`);
   }
+  const first = new Map(labels.filter((label) => label.gesture).map((label) => [label, 0]));
+  for (let seed = 1; seed <= TIMES; seed++) {
+    // From the first frame that is kept on, so times are counted from the start of the film.
+    const some = [frames[0]!, ...outOfStep(frames.slice(1), seed)];
+    const { hits } = run(some, 'normal');
+    for (const label of first.keys()) {
+      if (hits.some((one) => one.id === label.gesture && one.at >= label.from - 0.3 && one.at <= label.to + 0.3)) first.set(label, first.get(label)! + 1);
+    }
+  }
+  console.log(`  out of step, ${TIMES} times: ${[...first].map(([label, times]) => `${label.gesture}@${label.from} ${Math.round((100 * times) / TIMES)} %`).join(', ')}`);
 }
 
 // Reports of the gesture check in the studio, put into local/bench/checks by hand.
