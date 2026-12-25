@@ -24,21 +24,27 @@ Halte die Geste etwa eine halbe Sekunde. Bevor dieselbe noch einmal zündet, mus
 | Beide Daumen hoch | Stonks | |
 | Daumen runter | Not Stonks | |
 | Fingerpistolen mit beiden Händen | Michael Scott | Daumen abspreizen, in die Kamera oder zur Seite zielen. Eine Hand allein zählt nicht |
-| Klatschen | Leo klatscht | Vor der Brust, drei- bis viermal |
-| Glas oder Tasse neben dem Gesicht, dabei lachen | Leo lacht | Das Glas neben die Wange, nicht an den Mund |
+| Klatschen | Leo klatscht | Vor der Brust, weiterklatschen, bis es kommt |
+| Glas, Tasse oder Flasche neben dem Gesicht, dabei lachen | Leo lacht | Neben die Wange halten und mit offenem Mund lachen |
 | Mit einem Finger auf den Bildschirm oder zur Seite zeigen | Leo zeigt auf den Fernseher | Hand auf Brusthöhe oder höher, vom Körper weg |
-| Faust auf die Brust | Wolf of Wall Street, „rookie numbers“ | Aufs Brustbein, nicht vor den Bauch. Halten reicht, trommeln geht auch |
-| Zur Seite schielen | Monkey Puppet | Kopf stillhalten, nur die Augen bewegen, eine Sekunde |
-| Beide Hände auf den Kopf | This Is Fine | |
+| Faust auf die Brust | Wolf of Wall Street, „rookie numbers“ | So hoch, dass die Kamera die ganze Faust sieht. Halten reicht, trommeln geht auch |
+| Zur Seite schielen | Monkey Puppet | Kopf fast still, die Augen ganz zur Seite, eine Sekunde |
+| Beide Hände auf den Kopf | This Is Fine | Hände auf die Haare, Ellenbogen weit raus. Weit über dem Kopf zählt es als „Arme hoch“ |
 | T aus zwei Händen | Was dieses Meeting kostet | |
 | Beide Arme hoch | Party: Discolicht, echte Dollarscheine, Leo tanzt | |
 | Herz aus beiden Händen | Regenbogen, „Buy high, sell low“ | Vor der Brust oder neben dem Gesicht |
 
 Unterarme zum X, Handflächen aneinander, Facepalm, Schulterzucken, Zeigefinger hoch, flache Hand, Victory-Zeichen und offener Mund werden auch erkannt. Sie sind frei für deine eigenen Memes.
 
+Kosten-Anzeige und Party laufen sieben bis acht Sekunden. Nach vier Sekunden löst eine andere Geste sie ab.
+
+### Normale und technische Ansicht
+
+Im Studio unter **Stage** schaltest du über dem Bild zwischen **Normal** und **Technical** um. Normal zeigt nur dich und die Memes. Technical zeichnet ein, was die Erkennung sieht (Hände, Arme, Gesicht), und zeigt daneben für jede Geste, wie nah du dran bist. Bei 1.00 löst sie aus. Aufnahmen zeigen die Ansicht, die gerade eingestellt ist.
+
 ### Gesten-Check
 
-Im Studio unter **Stage** auf **Check my gestures**. Er fragt jede Geste einmal ab und sagt dir, welche deine Kamera erwischt. Am Ende kannst du mit **Save report** eine Datei speichern. Schick sie Claude, wenn eine Geste hakt: Darin stehen die Positionen von Händen, Körper und Gesicht als Zahlen, kein Bild und kein Ton.
+Im Studio unter **Stage** auf **Check my gestures**. Er fragt jede Geste einmal ab, gibt dabei Tipps und sagt am Ende, woran es bei den verpassten lag. Am Ende kannst du mit **Save report** eine Datei speichern. Schick sie Claude, wenn eine Geste hakt: Darin stehen die Positionen von Händen, Körper und Gesicht als Zahlen, kein Bild und kein Ton.
 
 ## Sprache
 
@@ -68,7 +74,9 @@ Im Studio unter **Memes** oder **Sounds** die Datei ins Fenster ziehen. Bilder u
 
 Einen echten Call habe ich nicht geführt. Geprüft ist die Erweiterung in einem nachgebauten Meet mit zwei Teilnehmern: Meme beim Gegenüber, Spiegelbild, Stummschalten, Sounds, Kamera aus und an, Hintergrund-Effekt.
 
-Die Gesten habe ich mit fremden Fotos und Videos gemessen, bei normaler Empfindlichkeit:
+Dein Video vom 25.12.2026 habe ich der fertigen Erweiterung als Kamera vorgespielt: Alle zwölf Gesten daraus kamen mindestens einmal, meist nach ein bis drei Sekunden. Version 0.2 erkannte in demselben Video 6 bis 8 von 14 Versuchen, jetzt sind es 10 bis 11. Was noch danebengeht: eine Faust, die unten aus dem Bild ragt, ein Glas ohne Lachen und Hände weit über dem Kopf. Das Video ist auch das, womit ich die Regeln eingestellt habe. Wie gut es an einem anderen Tag läuft, zeigt erst dein nächster Test.
+
+Dazu fremde Fotos und Videos, bei normaler Empfindlichkeit:
 
 | Geste | Erkannt |
 |---|---|
@@ -79,14 +87,9 @@ Die Gesten habe ich mit fremden Fotos und Videos gemessen, bei normaler Empfindl
 | Beide Arme hoch | 5 von 5 Fotos, 3 von 3 Videos |
 | Hände auf den Kopf | 6 von 9 |
 | Klatschen | 2 von 3 Videos |
-| Lachen mit Glas | 8 von 10, die Hand mit dem Glas dafür am Rechner neben ein lachendes Gesicht gesetzt |
-| Zeigen, Faust auf die Brust, T-Zeichen, Schielen | keine oder kaum passende Aufnahmen, nur mit berechneten Händen und Gesichtern geprüft |
+| Lachen mit Glas | 9 von 10, die Hand mit dem Glas dafür am Rechner neben ein lachendes Gesicht gesetzt |
 
-Deine vier Bilder (Michael Scott, Mr. Bean, zweimal Leo) habe ich auch als Testpose genommen: Fingerpistolen, Daumen und Glas zünden schon als Standbild. Klatschen braucht Bewegung.
-
-Fehlauslöser: keiner in rund 6 Minuten aus deinen eigenen Reels. In 13,5 Minuten Webcam-Aufnahmen von fremden Leuten kam ein Meme, und da zeigte der Mann wirklich zur Seite. Drei falsche Auslöser aus dem ersten Durchgang sind behoben, gemessen an denselben Aufnahmen. Mit der Empfindlichkeit **lively** kommt eher mal eins zu viel.
-
-Sprache: drei Computerstimmen, 210 Bitten und Sätze, 209 verstanden. Nicht verstanden wurde „What would Tuld say?“. 30 normale Meeting-Sätze lösten nichts aus. Mit deiner eigenen Stimme ist es ungetestet.
+Fehlauslöser beim Reden: keiner bei normaler Empfindlichkeit, in rund fünf Minuten aus Videos mit sprechenden Leuten. Mit **lively** kommt eher mal eins zu viel.
 
 Der erste echte Call sollte deshalb mit jemandem sein, dem ein Fehler nichts ausmacht. Frag dabei nach:
 

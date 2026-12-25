@@ -73,6 +73,7 @@ node test/preview/shoot.mjs /tmp popup  # contact sheet of all popup states, wit
 node test/speech/record.mjs Daniel Rishi # macOS: Chrome's recogniser listens to computer voices, writes test data
 node test/bench/extract.mjs talking     # what the detector sees in your own videos in local/bench/talking (also: films, poses)
 node test/bench/judge.mjs               # false alarms per minute in them, and which photos and clips of poses are recognised
+node test/bench/live.mjs take-1 0 40    # plays a film from local/bench/user to the finished extension as its camera and says which meme came when
 ```
 
 `npm test` plays back what Chrome really heard, so changes to the speech rules are measured against that.
