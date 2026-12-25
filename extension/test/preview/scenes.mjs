@@ -24,7 +24,7 @@ const popup = (name, setup, more = {}) => ({ name, url: 'popup.html', size: POPU
 const studio = (name, page, more = {}) => ({ name, url: `studio.html#${page}`, size: WIDE, setup: { stored: settings() }, ...more });
 
 /** A tiny real picture and a one second beep, made in the page and given to the file field. */
-const addPicture = async (page) => {
+const aPicture = async (page) => {
   const png = await page.evaluate(async () => {
     const canvas = new OffscreenCanvas(480, 360);
     const c = canvas.getContext('2d');
@@ -34,8 +34,12 @@ const addPicture = async (page) => {
     c.fillRect(90, 80, 300, 200);
     return [...new Uint8Array(await (await canvas.convertToBlob()).arrayBuffer())];
   });
+  return Buffer.from(png);
+};
+const addPicture = async (page) => {
+  const png = await aPicture(page);
   await page.setInputFiles('input[type=file]', [
-    { name: 'my-boss_when (2).png', mimeType: 'image/png', buffer: Buffer.from(png) },
+    { name: 'my-boss_when (2).png', mimeType: 'image/png', buffer: png },
     { name: 'IMG_2231.HEIC', mimeType: 'image/heic', buffer: Buffer.from('\0\0\0\x18ftypheic\0\0\0\0mif1heic', 'latin1') },
   ]);
 };
@@ -123,7 +127,7 @@ export const SETS = {
         act: async (p) => {
           await p.click('.meme-open');
           const [chooser] = await Promise.all([p.waitForEvent('filechooser'), p.click('.own-picture .os-knopf')]);
-          await chooser.setFiles({ name: 'me.png', mimeType: 'image/png', buffer: Buffer.from(await p.evaluate(async () => [...new Uint8Array(await (await new OffscreenCanvas(300, 200).convertToBlob()).arrayBuffer())])) }).catch(console.error);
+          await chooser.setFiles({ name: 'me.png', mimeType: 'image/png', buffer: await aPicture(p) });
           await p.waitForTimeout(400);
         },
       }),
@@ -140,7 +144,7 @@ export const SETS = {
     scenes: [
       studio('memes, own and changed', 'memes', { act: withMany() }),
       studio('before the call, pinned, dark', 'welcome', { size: NARROW, dark: true, setup: { stored: settings(), pinned: true }, act: async (p) => { await p.click('text=Next'); await p.waitForTimeout(200); } }),
-      studio('settings, shortcuts', 'settings', { size: NARROW, act: (p) => p.mouse.wheel(0, 700) }),
+      studio('settings, shortcuts', 'settings', { size: NARROW, act: async (p) => { await p.mouse.wheel(0, 700); await p.waitForTimeout(400); } }),
       studio('settings, end', 'settings', { size: NARROW, dark: true, act: async (p) => { await p.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true))); await p.waitForTimeout(150); await p.evaluate(() => document.querySelector('main').lastElementChild.scrollIntoView({ block: 'end' })); await p.waitForTimeout(150); } }),
       studio('sound added', 'sounds', { size: NARROW, act: async (p, set) => { await addSound(p, set); await p.click('.drawer footer .end .os-knopf:last-child'); await p.waitForTimeout(600); } }),
       studio('memes, dark', 'memes', { size: NARROW, dark: true }),

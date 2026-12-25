@@ -41,7 +41,7 @@ export function MemeThumb({ reaction }: { reaction: Reaction }) {
   return (
     <span class="thumb" data-kind={reaction.kind}>
       {reaction.kind === 'effect' ? (
-        <Icon name={EFFECT_ICONS[reaction.effect]} size={28} />
+        <Icon name={EFFECT_ICONS[reaction.effect]} size={36} />
       ) : (
         url && <img src={url} alt="" loading="lazy" decoding="async" onLoad={(e) => holdStill(e.currentTarget)} />
       )}

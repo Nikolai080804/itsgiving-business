@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
+import { SPEECH } from '../../../shared/features.ts';
 import { Button, IconButton, Switch } from '../../components/controls.tsx';
 import { PageHead, type PageProps } from '../page.tsx';
 import { CameraView } from './CameraView.tsx';
@@ -87,7 +88,7 @@ export function StagePage({ settings, library }: PageProps) {
             </p>
           </div>
           <ShowMeme library={library} onShow={engine && engine.fire} />
-          <SpeechTest library={library} settings={settings} onSay={engine && engine.say} />
+          {SPEECH && <SpeechTest library={library} settings={settings} onSay={engine && engine.say} />}
           <NumbersPanel status={status} numbers={stage.numbers} />
         </div>
         <GestureList library={library} held={held} tried={tried} />

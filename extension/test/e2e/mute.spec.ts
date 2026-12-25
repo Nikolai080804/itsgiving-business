@@ -1,6 +1,7 @@
 import type { EngineStatus } from '../../src/shared/protocol.ts';
-import { expect, test, type Call } from './call.ts';
+import { expect, test, WITH_SPEECH, type Call } from './call.ts';
 
+test.skip(!WITH_SPEECH, 'speech is on hold');
 // With the recogniser on this computer the missing speech pack would hide what we want to see.
 test.use({ start: { gestures: false, voice: true, voiceEngine: 'cloud' } });
 const voice = async (call: Call) => (await call.tell<EngineStatus>({ m: 'status?' })).voice.state;

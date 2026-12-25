@@ -50,8 +50,15 @@ summary { cursor: pointer; border-radius: var(--os-1); }
 .welcome .camera { margin-top: var(--os-2); }
 .welcome .camera-off { background: var(--os-flaeche-2); }
 .welcome .os-wolken { display: none; }
+/* What is held stands under the picture here, so that it never covers the words of the first meme. */
+.welcome .camera { overflow: visible; }
+.welcome :is(.camera-picture, .camera-off) { overflow: hidden; border-radius: inherit; }
+.welcome .camera:not(:has(.camera-off)) { margin-bottom: 36px; }
+.welcome .camera-chip { inset: calc(100% + var(--os-3)) auto auto 0; display: flex; align-items: center; gap: var(--os-3); padding: 0; background: none; color: var(--os-tinte-2); font-size: 14px; }
+.welcome .camera-chip .progress { width: 120px; background: var(--os-flaeche-3); }
+.welcome .camera-chip .progress i { background: var(--os-akzent); }
 .welcome .actions { margin-top: var(--os-3); }
-.welcome-optional { display: flex; align-items: center; justify-content: space-between; gap: var(--os-4); font-size: 14px; }
+.welcome-optional { margin-top: var(--os-3); padding-top: var(--os-4); border-top: 1px solid var(--os-linie); display: flex; align-items: center; justify-content: space-between; gap: var(--os-4); font-size: 14px; }
 .welcome-optional span { color: var(--os-tinte-3); }
 .welcome-optional .os-knopf { flex: none; }
 .before-call { margin-top: var(--os-2); border-top: 1px solid var(--os-linie); }
