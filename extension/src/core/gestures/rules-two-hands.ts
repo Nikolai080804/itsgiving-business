@@ -233,7 +233,11 @@ export function fingerGuns(s: Scene, head: Head): number {
   const single = one && s.hands.length === 1 && otherArmUp(s, one, head) ? all(barrelOfTwo(one), atLeast(one.thumbOut, 0.2, 0.5), high(one),
     // Next to the head the hand holds headphones, glasses or hair.
     atLeast(dist(one.palmF, { x: 0, y: 0.2 }), 1.25, 0.4)) : NO;
-  return any(two, rough, single);
+  // The detector loses one of two hands that aim at the camera. The other one keeps the sign for a moment,
+  // otherwise it would count as pointing.
+  const seen = s.share('guns', any(two, rough) >= 0, 1200);
+  const kept = one && s.hands.length === 1 ? all(atLeast(seen, 0.2, 0.1), any(indexAlone(one), pistolRoughly(one)), high(one)) : NO;
+  return any(two, rough, single, kept);
 }
 
 /** Hands that meet, part and meet again in front of the chest. */

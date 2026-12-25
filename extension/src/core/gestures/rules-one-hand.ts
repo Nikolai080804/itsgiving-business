@@ -92,11 +92,12 @@ export function cheers(s: Scene, head: Head): number {
   const { face } = s;
   if (!face) return -1;
   // Laughing opens the mouth, again and again. People who smile and touch their headset keep it nearly closed.
-  const laughs = all(atLeast(face.jaw, 0.18, 0.1), any(
+  const laughsWith = (jaw: number) => all(atLeast(face.jaw, jaw, 0.1), any(
     atLeast(face.smile, 0.35, 0.2),
     // The way Leo does it: eyes narrow, hardly a smile.
     atLeast(face.squint, 0.5, 0.15),
   ));
+  const laughs = laughsWith(0.18);
   // Both hands at the head put on headphones.
   const free = (h: HandView) => all(
     ...s.hands.map((other) => (other === h ? 1 : atLeast(dist(other.palmF, FACE), 1.5, 0.3))),
@@ -112,8 +113,10 @@ export function cheers(s: Scene, head: Head): number {
     still(h, 1.2),
   ));
   // The glass hides the hand and the laugh comes in bursts, so both only have to be there part of the time.
+  const [laughing, loudly] = [s.share('laughing', laughs >= 0, 1000), s.share('laughing loudly', laughsWith(0.3) >= 0, 1000)];
   return all(
-    atLeast(s.share('laughing', laughs >= 0, 1000), 0.3, 0.2), atLeast(s.share('glass', holding >= 0, 1000), 0.3, 0.2),
+    // A wide open mouth may be shorter. People who smile and hold their headphones do not get there.
+    any(atLeast(laughing, 0.3, 0.2), atLeast(loudly, 0.2, 0.2)), atLeast(s.share('glass', holding >= 0, 1000), 0.24, 0.2),
     atLeast(Math.max(laughs, holding), -0.5, 0.5),
   );
 }

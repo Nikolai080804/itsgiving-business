@@ -48,6 +48,12 @@ describe.each(SCALES)('seen from %s', (_, view) => {
 });
 
 describe('with a hand that comes and goes', () => {
+  it('finger guns stay finger guns when one hand is lost for a moment', () => {
+    const one = { ...POSES.finger_guns, hands: (POSES.finger_guns as { hands: unknown[] }).hands.slice(0, 1) };
+    const show = (ms: number) => (ms < 300 ? POSES.finger_guns : ms < 900 ? one : {});
+    expect(fired(film((ms) => show(ms) as never, 2500))).toEqual(['finger_guns']);
+  });
+
   it('two different signs in a row both fire', () => {
     const show = (ms: number) => (ms < 1200 ? POSES.thumb_up : ms < 2200 ? {} : POSES.victory);
     expect(fired(film((ms) => show(ms) as never, 4500))).toEqual(['thumb_up', 'victory']);
