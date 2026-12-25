@@ -131,6 +131,20 @@ describe('MediaPipeDetector', () => {
     expect(looks).toEqual([[[448], 'face hands hands'], [[448], 'face hands'], [[448], 'face hands'], [[448], 'face hands hands']]);
   });
 
+  it('makes the model forget a hand that it has been following twice, so that it finds the other one', async () => {
+    const detector = await loaded();
+    const hand = (dy: number) => Array.from({ length: 21 }, (_, i) => [0.2 + 0.01 * i, 0.3 + dy]);
+    seen = { face: [[0.4, 0.2], [0.6, 0.7]], hands: [hand(0), hand(0.02)] };
+    const tasks = (now: number) => {
+      const before = calls.length;
+      detector.look(picture, now, { ...everything, body: false });
+      return calls.slice(before).map((one) => one.task).join(' ');
+    };
+    expect([5000, 5200, 5400, 5500].map(tasks)).toEqual(['face hands', 'face hands', 'face hands hands', 'face hands']);
+    seen.hands[1] = hand(0.4);
+    expect([6300, 6900].map(tasks)).toEqual(['face hands', 'face hands']);
+  });
+
   it('hands over the mask', async () => {
     const use = vi.fn();
     expect((await loaded()).person(picture, 5000, use)).toBe(true);

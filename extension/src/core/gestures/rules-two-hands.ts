@@ -53,7 +53,23 @@ function teeOfArms(s: Scene, head: Head): number {
       ...s.hands.map((h) => all(atLeast(up(h.dir), 0.85, 0.2), openHand(h, 3), atLeast(-side * h.palm.x, 0.6, 0.3), still(h))),
     );
   };
-  const fit = all(atLeast(body.elbowsSeen, 0.6, 0.3), atLeast(body.wristsSeen, 0.6, 0.3), any(tee(0), tee(1)));
+  // Or it is the level one, reaching past the head to the other side. Then the other arm stands below its fingers.
+  const [level] = s.hands;
+  const roofSeen = (roof: 0 | 1) => {
+    if (!level) return NO;
+    const post = roof === 0 ? 1 : 0;
+    const side = roof === 0 ? 1 : -1;
+    const [elbow, wrist, tip] = [body.elbows[post], body.wrists[post], body.tips[post]];
+    const [from, to] = [level.p[0]!, level.p[12]!];
+    return all(
+      atLeast(level.dir.x * -side, 0.85, 0.15), openHand(level, 3), atMost(level.breadth, 0.3, 0.2), still(level),
+      atLeast(level.palm.x * -side, 0.6, 0.3), atLeast((body.elbows[roof].x - level.palm.x) * side, 1.6, 0.5), atLeast(body.elbowsSeen, 0.6, 0.3),
+      atLeast(elbow.y - wrist.y, 0.4, 0.4), atLeast(-side * wrist.x, 0.7, 0.3), atMost(wrist.y, head.at.chin.y, 0.3),
+      atLeast(wrist.y - (from.y + to.y) / 2, 0.15, 0.2), atMost(distToSegment(tip, from, to), 0.5, 0.25),
+    );
+  };
+  const byArms = all(atLeast(body.elbowsSeen, 0.6, 0.3), atLeast(body.wristsSeen, 0.6, 0.3), any(tee(0), tee(1)));
+  const fit = any(byArms, roofSeen(0), roofSeen(1));
   // The wrists of the body model jump, so half of the looks have to fit. Arms on their way to the hair fit for less.
   return atLeast(s.share('tee', fit >= 0, 900), 0.5, 0.4);
 }
@@ -179,7 +195,9 @@ export function armsUp(s: Scene, head: Head): number {
     // "Yes!": fists or open hands next to a face that cheers do not have to be that high.
     const cheering = s.face ? all(atLeast(s.face.smile, 0.45, 0.25), atLeast(s.face.jaw, 0.22, 0.15)) : NO;
     const beside = (at: Pt, sign: number) => all(atMost(at.y, head.at.chin.y + 0.1, 0.35), atLeast(at.x * sign, 1.1, 0.3));
-    return all(upright, any(all(raised(left.palm, -1, head), raised(right.palm, 1, head)), all(cheering, beside(left.palm, -1), beside(right.palm, 1))));
+    // Two index fingers beside the head are pistols. Only high above it they dance.
+    const pointed = all(both(pair, (h) => any(indexAlone(h), pistolRoughly(h))), atLeast(Math.max(left.palm.y, right.palm.y), head.at.top.y - 0.4, 0.3));
+    return all(upright, -pointed, any(all(raised(left.palm, -1, head), raised(right.palm, 1, head)), all(cheering, beside(left.palm, -1), beside(right.palm, 1))));
   }
   // High hands leave the picture. The arms below them are still there.
   if (!s.body) return NO;
@@ -192,9 +210,9 @@ export function armsUp(s: Scene, head: Head): number {
   return all(
     atLeast(s.body.elbowsSeen, 0.5, 0.5),
     arm(elbows[0], wrists[0], 1), arm(elbows[1], wrists[1], -1),
-    // A hand that is seen knows better than the wrists. Half a heart is no raised arm, and neither is one of two thumbs.
+    // A hand that is seen knows better than the wrists. Half a heart is no raised arm, and neither is one of two thumbs or pistols.
     // One that is many times too big belongs to somebody else.
-    ...s.hands.filter((h) => h.size < 2.5).map((h) => all(raised(h.palm, Math.sign(h.palm.x), head), -thumbUpRoughly(h))),
+    ...s.hands.filter((h) => h.size < 2.5).map((h) => all(raised(h.palm, Math.sign(h.palm.x), head), -thumbUpRoughly(h), -indexAlone(h))),
   );
 }
 
@@ -214,15 +232,15 @@ export function otherArmUp(s: Scene, h: HandView, head: Head): boolean {
 }
 
 export function fingerGuns(s: Scene, head: Head): number {
-  const high = (h: HandView) => all(
-    atMost(h.palm.y, head.at.chin.y + 2.3, 0.5), still(h, 1.4),
+  const high = (h: HandView, calm = 1.4) => all(
+    atMost(h.palm.y, head.at.chin.y + 2.3, 0.5), still(h, calm),
     // Fingertips at the head put glasses or headphones straight.
     atLeast(dist(h.f[8]!, { x: 0, y: 0.2 }), 0.8, 0.3),
   );
   // One finger that goes straight up makes a point, two of them count something.
   const gun = (h: HandView) => any(all(indexAlone(h), any(atMost(up(pointing(h, 'index')), 0.8, 0.12), atLeast(atCamera(h), 0.55, 0.3))), barrelOfTwo(h));
   const pair = pairOf(s);
-  let [two, rough] = [NO, NO];
+  let [two, rough, upward] = [NO, NO, NO];
   if (pair) {
     const [clear, weak] = [gun(pair[0]), gun(pair[1])].sort((a, b) => b - a) as [number, number];
     // Pointing at the camera, a hand hides its own finger. Then one clear barrel is enough.
@@ -232,10 +250,17 @@ export function fingerGuns(s: Scene, head: Head): number {
     const bothAtCamera = atLeast(Math.min(atCamera(pair[0]), atCamera(pair[1])), 0.55, 0.3);
     // Fingers that end at the chin hold a small microphone.
     const awayFromChin = both(pair, (h) => atLeast(dist(h.f[8]!, head.at.chin), 0.4, 0.2));
-    const place = all(both(pair, high), atLeast(dist(pair[0].palm, pair[1].palm), 0.8, 0.4), notAtSelf, awayFromChin);
+    const place = (calm?: number) => all(both(pair, (h) => high(h, calm)), atLeast(dist(pair[0].palm, pair[1].palm), 0.8, 0.4), notAtSelf, awayFromChin);
     const thumbs = any(bothAtCamera, atLeast(Math.min(left.thumbOut, right.thumbOut), -0.1, 0.5));
-    two = all(clear, any(weak + 0.1, all(bothAtCamera, both(pair, (h) => -openHand(h, 4)))), thumbs, place);
-    rough = all(both(pair, pistolRoughly), place, atMost(Math.abs(left.palm.y - right.palm.y), 1.1, 0.4));
+    two = all(clear, any(weak + 0.1, all(bothAtCamera, both(pair, (h) => -openHand(h, 4)))), thumbs, place());
+    // Beside the head they go straight up. A thumb that stands off tells them from two fingers that count.
+    upward = all(
+      both(pair, (h) => all(indexAlone(h), atLeast(up(h.thumbDir), 0.25, 0.25), atMost(h.palm.y, head.at.chin.y, 0.3))),
+      atLeast(Math.max(left.thumbOut, right.thumbOut), 0.3, 0.4),
+      // Whoever fires them shakes them.
+      place(2.4), atLeast(right.palm.x - left.palm.x, 2, 0.5),
+    );
+    rough = all(both(pair, pistolRoughly), place(), atMost(Math.abs(left.palm.y - right.palm.y), 1.1, 0.4));
   }
   // Only one pistol was found, but the other arm is up too. One alone is somebody who makes a point.
   const [one] = s.hands;
@@ -244,9 +269,9 @@ export function fingerGuns(s: Scene, head: Head): number {
     atLeast(dist(one.palmF, { x: 0, y: 0.2 }), 1.25, 0.4)) : NO;
   // The detector loses one of two hands that aim at the camera. The other one keeps the sign for a moment,
   // otherwise it would count as pointing.
-  const seen = s.share('guns', any(two, rough) >= 0, 1200);
+  const seen = s.share('guns', any(two, rough, upward) >= 0, 1200);
   const kept = one && s.hands.length === 1 ? all(atLeast(seen, 0.2, 0.1), any(indexAlone(one), pistolRoughly(one)), high(one)) : NO;
-  return any(two, rough, single, kept);
+  return any(two, rough, upward, single, kept);
 }
 
 /** Hands that meet, part and meet again in front of the chest. */

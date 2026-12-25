@@ -49,13 +49,45 @@ describe('GestureCheck', () => {
     expect(check.missed).toEqual([first]);
   });
 
+  it('stops the clock while the camera stands still', () => {
+    const check = start(1);
+    check.look(seeing(), 0);
+    check.step(null, 80);
+    // Nothing arrives for four seconds: the computer was busy.
+    for (let now = 160; now <= 4000; now += 80) check.step(null, now);
+    check.look(seeing(), 4000);
+    const next = check.step(null, 4080);
+    expect(next).toMatchObject({ name: 'trying' });
+    expect((next as { left: number }).left).toBeGreaterThan(TRY_MS - 1000);
+  });
+
+  it('gives up at last when the camera never comes back', () => {
+    const check = start(1);
+    check.look(seeing(), 0);
+    expect(check.step(null, 2 * TRY_MS + 100)).toMatchObject({ name: 'resting', outcome: 'missed' });
+  });
+
+  it('does not give up on a gesture that is just being held', () => {
+    const check = start(1);
+    for (let now = 0; now < TRY_MS; now += 100) check.look(seeing(), now);
+    check.look(seeing({}, first.id, 1), TRY_MS - 50);
+    expect(check.step(null, TRY_MS)).toMatchObject({ name: 'trying', left: 0 });
+    expect(check.step(first.id, TRY_MS + 300)).toMatchObject({ name: 'resting', outcome: 'seen' });
+  });
+
+  it('does not wait for ever for one that never gets there', () => {
+    const check = start(1);
+    for (let now = 0; now < TRY_MS + 1500; now += 100) check.look(seeing({}, first.id, 1), now);
+    expect(check.step(null, TRY_MS + 1600)).toMatchObject({ name: 'resting', outcome: 'missed' });
+  });
+
   it('does not hold the gesture from before against the next one', () => {
     const check = start(1);
     look(check, 20, seeing({}, third.id));
     check.step(third.id, 100);
     check.step(third.id, 900);
     check.step(null, 1500);
-    check.step(null, TRY_MS);
+    check.step(null, 2 * TRY_MS + 1500);
     expect(check.results).toMatchObject([{ outcome: 'missed', instead: [], why: null }]);
   });
 
@@ -71,6 +103,7 @@ describe('GestureCheck', () => {
     check.step(null, 0);
     for (let i = 0; i < 30; i++) check.look(seeing({ body: null }, null, i === 9 ? 0.7 : 0.2), i * 70, 20.4);
     expect(check.step(null, 2100)).toMatchObject({ name: 'trying', hint: 'Too dark, no hand found.' });
+    for (let now = 2100; now < TRY_MS; now += 400) check.look(seeing({ body: null }), now, 20.4);
     expect(check.step(null, TRY_MS)).toMatchObject({ name: 'resting', why: 'Too dark, no hand found' });
     expect(check.results).toMatchObject([{ closest: 0.7, light: 20 }]);
   });

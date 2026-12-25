@@ -79,3 +79,23 @@ describe('with a hand that comes and goes', () => {
     expect(fired(film((ms) => show(ms) as never, 4500))).toEqual(['thumb_up', 'victory']);
   });
 });
+
+describe('a fist at the lower edge of the picture', () => {
+  // Cut off at the wrist, the fingers stay folded in the picture, but the depth of them is a guess.
+  const guessed = (curl: number, edge = true) => (ms: number) => {
+    const frame = frameOf(POSES.fist_on_chest as never, { ts: ms });
+    const other = frameOf({ hands: [{ ...(POSES.fist_on_chest as { hands: object[] }).hands[0], curl }] } as never, { ts: ms });
+    // The picture ends where the wrist is.
+    const h = edge ? Math.max(...frame.hands[0]!.pts.map((p) => p.y)) : frame.h;
+    return { ...frame, h, hands: frame.hands.map((hand, i) => ({ ...hand, space: other.hands[i]!.space })) };
+  };
+  const firedBy = (frames: (ms: number) => ReturnType<typeof frameOf>) => fired(Array.from({ length: 40 }, (_, i) => frames(i * 80)));
+
+  it('counts when it rests there', () => {
+    expect(firedBy(guessed(0.4))).toEqual(['fist_on_chest']);
+  });
+
+  it('has to be closed when all of it is in the picture: around a mug the fingers look like that', () => {
+    expect(firedBy(guessed(0.4, false))).toEqual([]);
+  });
+});

@@ -80,6 +80,10 @@ export function fistOnChest(s: Scene, head: Head): number {
     // Seen from below, the index finger seems to stand off in space, though not in the picture.
     h.space ? all(atLeast(folded(h, 'index', 'middle', 'ring', 'pinky'), 0.9, 0.3), atLeast(FINGERS.reduce((sum, f) => sum + h.space!.folded[f], 0) / 4, 0.72, 0.2), atLeast(fist(h), 0.25, 0.3)) : -1,
   );
+  // Cut off by the edge of the picture, the depth of the fingers is only a guess. In the picture they stay folded.
+  const curled = (h: HandView) => all(
+    atLeast(Math.max(...h.p.map((p) => p.y)), s.floor - 0.06, 0.1), atLeast(folded(h, 'index', 'middle', 'ring', 'pinky'), 0.9, 0.3), atMost(atCamera(h), -0.8, 0.2), still(h, 0.8),
+  );
   const onChest = (h: HandView) => all(
     atMost(Math.abs(h.palm.x), 0.8, 0.3), atLeast(h.palm.y, head.at.chin.y + 0.62, 0.3), holds(h.shows !== 'palm'), atMost(h.palm.y, head.at.chin.y + 1.45, 0.4),
     // A fist that beats time while talking stands upright.
@@ -88,7 +92,11 @@ export function fistOnChest(s: Scene, head: Head): number {
   const clear = best(s, (h) => all(closed(h), onChest(h)));
   // The model changes its mind about the fingers of a fist that rests. Seen clearly a third of the time, it is one.
   const often = atLeast(s.share('fist', clear >= 0, 900), 0.34, 0.15);
-  return any(clear, all(often, best(s, (h) => all(onChest(h), still(h, 0.4), atLeast(folded(h, 'middle', 'ring', 'pinky'), 0.4, 0.3)))));
+  const curl = any(clear, best(s, (h) => all(curled(h), onChest(h))));
+  const rests = atLeast(s.share('curled', curl >= 0, 900), 0.5, 0.2);
+  const spoke = s.share('spoke-chest', s.face?.talking ?? false, 1300);
+  const cutOff = all(rests, atMost(spoke, 0.1, 0.2), curl);
+  return any(clear, cutOff, all(often, best(s, (h) => all(onChest(h), still(h, 0.4), atLeast(folded(h, 'middle', 'ring', 'pinky'), 0.4, 0.3)))));
 }
 
 /** Fingers and thumb around a glass or a mug. */
@@ -115,23 +123,32 @@ export function cheers(s: Scene, head: Head): number {
   const free = (h: HandView) => all(
     ...s.hands.map((other) => (other === h || other.palm.x * h.palm.x > 0 ? 1 : atLeast(dist(other.palmF, FACE), 1.5, 0.3))),
   );
-  const holding = best(s, (h) => all(
+  const around = (h: HandView, farthest: number) => all(
     free(h),
     grip(h), atMost(indexAlone(h), 0, 0.4), atMost(thumbBeyond(h, 1), 0.3, 0.3), atLeast(up(h.dir), 0.2, 0.4),
-    atMost(h.palm.y, head.at.chin.y + 0.75, 0.4), atLeast(h.palm.y, -0.6, 0.4), atLeast(Math.abs(h.palm.x), 0.6, 0.3), atMost(Math.abs(h.palm.x), 2.2, 0.5),
+    atMost(h.palm.y, head.at.chin.y + 0.75, 0.4), atLeast(h.palm.y, -0.6, 0.4), atLeast(Math.abs(h.palm.x), 0.6, 0.3), atMost(Math.abs(h.palm.x), farthest, 0.5),
     // At the mouth it is only a drink, at the temple somebody adjusts their glasses. A bottle that points at the mouth is held lower.
     atLeast(dist(h.palmF, head.at.mouth), 0.62, 0.3),
     any(atLeast(Math.min(...[4, 8, 12].map((i) => dist(h.f[i]!, FACE))), 0.54, 0.15), all(atLeast(h.palm.y, 0.55, 0.15), atLeast(dist(h.palmF, head.at.mouth), 0.92, 0.15))),
     still(h, 1.2),
-  ));
+  );
+  const holding = best(s, (h) => around(h, 2.2));
+  // Seen from below, a laugh shows the teeth while the jaw seems shut. That is also how people smile who touch their
+  // headset, so then the glass has to be well away from the head, and both have to stay.
+  const grins = all(atLeast(face.smile, 0.65, 0.15), atLeast(face.teeth, 0.5, 0.15));
+  const held = best(s, (h) => all(around(h, 2.75), atLeast(Math.abs(h.palm.x), 1.3, 0.3)));
+  const toast = all(
+    atLeast(s.share('grinning', grins >= 0, 1000), 0.6, 0.2), atLeast(s.share('held-out', held >= 0, 1000), 0.5, 0.2),
+    atLeast(Math.max(grins, held), -0.5, 0.5),
+  );
   // The glass hides the hand and the laugh comes in bursts, so both only have to be there part of the time.
   const laughing = s.share('laughing', laughs >= 0, 1000);
   // Whoever plays Leo tears the mouth open and forgets to smile. Speech opens it that wide only for a syllable.
   const roaring = s.share('roaring', face.jaw >= 0.28, 1000);
-  return all(
+  return any(toast, all(
     any(atLeast(laughing, 0.3, 0.2), atLeast(roaring, 0.45, 0.2)), atLeast(s.share('glass', holding >= 0, 1000), 0.24, 0.2),
     atLeast(Math.max(laughs, holding), -0.5, 0.5),
-  );
+  ));
 }
 
 /** A hand as big as one touching the face. Bigger means it is held out toward the camera. */

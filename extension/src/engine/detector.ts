@@ -13,7 +13,7 @@ import {
   type NormalizedLandmark,
   type WasmFileset,
 } from '@mediapipe/tasks-vision';
-import { isGhost } from '../core/ghosts.ts';
+import { isGhost, isTwin } from '../core/ghosts.ts';
 import type { HandShape, Pt, RawBody, RawFace, RawFrame, RawHand } from '../core/types.ts';
 import { Pace, type Detector, type Parts } from './pace.ts';
 
@@ -23,6 +23,8 @@ const WARM_UP = { width: 640, height: 360 };
 const PERSON_WIDTH = 512;
 /** At most this often the hand model is made to forget what it follows. */
 const FORGET_EVERY_MS = 800;
+/** One hand found twice for this long will not sort itself out. */
+const TWINS_LAST_MS = 400;
 
 export class MediaPipeDetector implements Detector {
   #url: (path: string) => string;
@@ -37,6 +39,7 @@ export class MediaPipeDetector implements Detector {
   #lastBody: RawBody | null = null;
   #blank = new OffscreenCanvas(WARM_UP.width, WARM_UP.height);
   #forgotAt = -Infinity;
+  #twinsSince: number | null = null;
   state: Detector['state'] = 'idle';
 
   /** url: address of a file in the extension, for models/ and wasm/. */
@@ -66,7 +69,7 @@ export class MediaPipeDetector implements Detector {
     const face = parts.face && this.#face ? readFace(this.#face, source, ts) : null;
     const found = parts.hands && this.#hands ? readHands(this.#hands, source, ts) : [];
     const hands = found.filter((hand) => !isGhost(hand, face));
-    if (hands.length < found.length) this.#forgetHands(now);
+    if (hands.length < found.length || this.#twinsStay(hands, face, now)) this.#forgetHands(now);
     const restMs = performance.now() - started;
     let bodyMs: number | null = null;
     if (!parts.body) this.#lastBody = null;
@@ -77,6 +80,13 @@ export class MediaPipeDetector implements Detector {
     }
     if (parts.face && parts.hands) this.#pace.add(restMs, bodyMs);
     return { ts, w: width, h: height, face, hands, body: this.#lastBody };
+  }
+
+  /** Both places are taken by one hand, so the other one is never looked for. */
+  #twinsStay(hands: RawHand[], face: RawFace | null, now: number): boolean {
+    const [a, b] = hands;
+    this.#twinsSince = a && b && isTwin(a, b, face) ? (this.#twinsSince ?? now) : null;
+    return this.#twinsSince !== null && now - this.#twinsSince >= TWINS_LAST_MS;
   }
 
   /** The model follows two hands at most and would keep the one it made up. In an empty picture it loses both. */

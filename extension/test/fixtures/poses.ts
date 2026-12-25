@@ -39,6 +39,8 @@ const clapping = (ms: number): PoseSpec => {
 /** A pistol: index finger out, thumb up. pitch 80 aims at the camera. */
 const gun = (at: [number, number], change: Partial<HandSpec> = {}): HandSpec => ({ side: 'Right', at, curl: POINT, thumb: 'side', ...change });
 const LAUGH = { shapes: { ...both('mouthSmile', 0.75), ...both('eyeSquint', 0.4), jawOpen: 0.3 } };
+/** Seen from below a laugh shows its teeth, but the jaw seems shut. */
+const GRIN = { shapes: { ...both('mouthSmile', 0.85), ...both('mouthUpperUp', 0.72), ...both('eyeSquint', 0.4), jawOpen: 0.03 } };
 const glass: HandSpec = { side: 'Right', at: [-1.15, 0.75], curl: { index: 0.42, middle: 0.46, ring: 0.5, pinky: 0.55 }, thumb: 'opposed', roll: 10, yaw: 60 };
 
 /** What the other hand does meanwhile. */
@@ -87,6 +89,9 @@ export const POSES: Record<GestureId, Motion> = {
 /** The arms of somebody who makes a T beside the face, as the body model saw them. */
 const TEE = { elbows: [[2.28, 0.45], [-1.6, 1.7]], wrists: [[0.85, -0.3], [-1.23, 0.35]], tips: [[0.52, -0.37], [-1.08, -0.08]] } satisfies PoseSpec['body'];
 
+/** The upper hand of that T: it comes in from the other side, over the head, and lies level. */
+const LEVEL: HandSpec = { side: 'Left', at: [-1.07, -0.37], yaw: 82, roll: -86, thumb: 'along', scale: 1.3 };
+
 /** A second way people make the same sign. */
 export const VARIANTS: [GestureId, string, Motion][] = [
   ['facepalm', 'with the face lost behind the hand', (ms) => ({ ...(POSES.facepalm as PoseSpec), face: ms < 200 ? {} : null })],
@@ -116,6 +121,11 @@ export const VARIANTS: [GestureId, string, Motion][] = [
   }],
   ['time_out', 'with only the arms found, the hands seen from their edges', { body: TEE }],
   ['time_out', 'with only the upright hand found', { hands: [{ side: 'Right', at: [-1.25, 0.6], yaw: 60, roll: 4, thumb: 'along' }], body: TEE }],
+  // Measured: the model follows the upper hand twice, seen from its edge, and has no place left for the lower one.
+  ['time_out', 'with the upper hand found twice and the lower one not at all', {
+    hands: [LEVEL, { ...LEVEL, side: 'Right' }],
+    body: { elbows: [[1.94, 0.05], [-1.6, 1.5]], wrists: [[0.18, 0.05], [-1.22, 0.18]], tips: [[-0.37, 0.09], [-1.15, -0.08]] },
+  }],
   ['arms_up', 'jumping', (ms) => ({ hands: pair({ side: 'Right', at: [-1.5, -0.5 + 0.3 * wave(ms, 1.8)], curl: 0.9, thumb: 'tucked' }) })],
   ['two_thumbs_up', 'with one hand seen badly', {
     hands: [
@@ -123,6 +133,8 @@ export const VARIANTS: [GestureId, string, Motion][] = [
       { side: 'Left', at: [1.2, 1.1], curl: 0.62, thumb: 'side', roll: -85, yaw: 180 },
     ],
   }],
+  ['finger_guns', 'straight up beside the head', { hands: pair(gun([-1.9, 0.3], { roll: -14, pitch: 30, scale: 1.15 })), body: { elbows: [[2.3, 1.9], [-2.3, 1.9]] } }],
+  ['finger_guns', 'beside the head, shaken as if they were fired', (ms) => ({ hands: pair(gun([-1.9, 0.3 + 0.14 * wave(ms, 2.2)], { roll: -14, pitch: 30, scale: 1.15 })), body: { elbows: [[2.3, 1.9], [-2.3, 1.9]] } })],
   ['finger_guns', 'to the sides', { hands: pair(gun([-1.3, 1.3], { roll: -90 })) }],
   ['finger_guns', 'with two fingers each, up in the air', { hands: pair(gun([-1.6, 0.7], { curl: { ring: 1, pinky: 1 }, spread: 1, roll: 25, pitch: 30 })) }],
   ['finger_guns', 'with only one of the two pistols found', {
@@ -137,6 +149,7 @@ export const VARIANTS: [GestureId, string, Motion][] = [
   ['cheers', 'with the mouth opening and closing', (ms) => ({ face: ms % 500 < 300 ? LAUGH : { shapes: { ...both('mouthSmile', 0.6) } }, hands: [glass] })],
   ['cheers', 'with a second, smaller hand seen on the bottle', { face: LAUGH, hands: [glass, { ...glass, at: [-0.9, 0.4], scale: 0.45 }] }],
   ['cheers', 'with the bottle at the mouth', { face: LAUGH, hands: [{ ...glass, at: [-1.02, 0.78], roll: 24 }] }],
+  ['cheers', 'with a bottle held far out, and teeth instead of an open mouth', { face: GRIN, hands: [{ ...glass, at: [-2.5, 0.75], scale: 1.1 }] }],
   ['cheers', 'with the other hand', { face: LAUGH, hands: [mirrored(glass)] }],
   ['stop_palm', 'in front of the chest', { hands: [{ side: 'Right', at: [-0.45, 1.2], scale: 1.45 }] }],
   ['stop_palm', 'close to the camera', { hands: [{ side: 'Left', at: [0.4, 0.7], scale: 1.8 }] }],
@@ -204,6 +217,9 @@ export const STILLS: Record<string, PoseSpec> = {
   'a finger at the temple': { hands: [{ side: 'Right', anchor: 8, at: [-0.52, -0.06], curl: POINT, thumb: 'tucked', roll: 40, yaw: 150 }] },
   'a phone at the ear': { hands: [{ side: 'Left', at: [0.74, 0.12], curl: 0.8, thumb: 'along', roll: -6, yaw: 120 }] },
   'smiling with a phone at the ear': { face: LAUGH, hands: [{ side: 'Left', at: [0.74, 0.12], curl: 0.8, thumb: 'along', roll: -6, yaw: 120 }] },
+  'grinning with a phone at the ear': { face: GRIN, hands: [{ side: 'Left', at: [0.74, 0.12], curl: 0.8, thumb: 'along', roll: -6, yaw: 120 }] },
+  'grinning while touching the headset': { face: GRIN, hands: [{ side: 'Right', at: [-0.8, 0.25], curl: 0.4, thumb: 'opposed', roll: 12, yaw: 40 }] },
+  'shading the eyes with one hand': { hands: [{ side: 'Left', at: [0.1, -0.35], yaw: 82, roll: -80, thumb: 'along' }], body: { elbows: [[1.7, 0.5], [-1.4, 2.4]], wrists: [[0.7, -0.2], [-1.2, 2.3]] } },
   'a glass next to a serious face': { hands: [glass] },
   'pointing at oneself with both hands': { hands: pair(gun([-0.55, 1.7], { roll: 88, yaw: 180 })) },
   'eyes closed': { face: { shapes: { ...both('eyeBlink', 0.85), ...both('eyeLookDown', 0.5) } } },

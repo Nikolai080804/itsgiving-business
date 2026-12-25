@@ -101,7 +101,7 @@ function faceHint(wanted: GestureId, { debug }: Reading): Hint | null {
   }
   const jaw = value('jaw');
   if (wanted === 'jaw_drop') return { id: 'face', text: jaw === null ? 'I cannot see your face.' : 'Open your mouth wider.', why: jaw === null ? 'Your face was not seen' : 'The mouth was not open enough' };
-  if (wanted === 'cheers' && jaw !== null && jaw < 0.18) return { id: 'face', text: 'I see the hand. Now laugh with your mouth open.', why: 'No laugh was seen' };
+  if (wanted === 'cheers' && jaw !== null && jaw < 0.18 && (value('smile') ?? 0) < 0.65) return { id: 'face', text: 'Now laugh, so that I see your teeth.', why: 'No laugh was seen' };
   return null;
 }
 

@@ -17,7 +17,7 @@ const LIST = [
   { id: 'facepalm', group: 'hands', holdMs: 500, label: 'Facepalm', how: 'Put one open hand over your eyes.' },
   { id: 'shrug', group: 'body', holdMs: 600, label: 'Shrug', how: 'Raise your shoulders and hold both open palms out to the sides.' },
   { id: 'fist_on_chest', group: 'hands', holdMs: 600, label: 'Fist on the chest', how: 'Beat one fist on your chest, high enough for the camera to see it.' },
-  { id: 'cheers', group: 'hands', holdMs: 400, label: 'Cheers', how: 'Hold a real glass or bottle beside your cheek and laugh with your mouth open.' },
+  { id: 'cheers', group: 'hands', holdMs: 400, label: 'Cheers', how: 'Hold a real glass or bottle up beside you and laugh.' },
   { id: 'thumb_up', group: 'hands', holdMs: 450, label: 'Thumb up', how: 'Point one thumb up.' },
   { id: 'thumb_down', group: 'hands', holdMs: 450, label: 'Thumb down', how: 'Point one thumb down.' },
   { id: 'point_up', group: 'hands', holdMs: 600, label: 'Point up', how: 'Raise one index finger beside your head.' },

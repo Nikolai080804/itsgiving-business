@@ -7,6 +7,10 @@ import type { Look } from './technical/trace.ts';
 export const REPORT_FORMAT = 'business-meme-gesture-check';
 /** Enough to read one line, pick up a glass and hold the pose. */
 export const TRY_MS = 10_000;
+/** A gesture that is just being held when the time is up gets this much more. */
+const GRACE_MS = 1500;
+/** No look at the camera for this long: the computer is busy, and nobody can show it anything. */
+const STALLED_MS = 500;
 /** Time to enjoy the meme before the next one is asked for. */
 export const REST_MS = 1600;
 /** A pose may be held already when it is asked for. It counts, and gets into the report, after this many looks. */
@@ -55,7 +59,18 @@ class Try {
   /** What was already held at the start: the last gesture, still in the air. Undefined until the first step. */
   carried: string | null | undefined;
 
+  /** When the gesture itself was last in the picture. */
+  fitAt = -Infinity;
+  lookAt: number | null = null;
+  /** Time in which no picture came. It does not count, up to a limit: a camera that is gone must not stop everything. */
+  stalled = 0;
+
   constructor(readonly since: number) {}
+
+  /** Beyond the usual pause between two looks. */
+  waiting(now: number): number {
+    return this.lookAt === null ? 0 : Math.max(0, now - this.lookAt - STALLED_MS);
+  }
 }
 
 export class GestureCheck {
@@ -73,6 +88,10 @@ export class GestureCheck {
     const gesture = this.gestures[this.#at];
     if (this.#restSince !== null || !gesture) return;
     const { frames, hints, reasons } = this.#try;
+    const mine = this.#try;
+    mine.stalled += mine.waiting(now);
+    mine.lookAt = now;
+    if (look.reading.gesture === gesture.id) mine.fitAt = now;
     frames.push(toSmall(look.frame));
     if (frames.length > KEEP) frames.shift();
     this.#try.light = light ?? this.#try.light;
@@ -98,8 +117,10 @@ export class GestureCheck {
     else if (fired !== mine.carried) mine.carried = null;
     if (fired === gesture.id && mine.frames.length >= LOOKS) return this.#end('seen', now);
     if (fired && fired !== gesture.id && fired !== mine.carried) mine.instead.add(fired);
-    const left = TRY_MS - (now - mine.since);
-    return left > 0 ? { name: 'trying', gesture, number: this.#at + 1, left, hint: mine.hints.shown } : this.#end('missed', now);
+    const spent = now - mine.since - Math.min(TRY_MS, mine.stalled + mine.waiting(now));
+    const left = Math.max(0, TRY_MS - spent);
+    const nearly = now - mine.fitAt <= STALLED_MS && spent < TRY_MS + GRACE_MS;
+    return left > 0 || nearly ? { name: 'trying', gesture, number: this.#at + 1, left, hint: mine.hints.shown } : this.#end('missed', now);
   }
 
   skip(now: number): void {

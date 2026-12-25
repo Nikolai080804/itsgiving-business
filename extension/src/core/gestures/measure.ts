@@ -5,7 +5,7 @@ import { isGhost } from '../ghosts.ts';
 import type { Pt, RawFace, RawFrame, RawHand } from '../types.ts';
 import { viewBody, type BodyView } from './body.ts';
 import { palmLength, viewHand, type HandView, type Side } from './hand.ts';
-import { headFromBody, headFromFace, type Head } from './head.ts';
+import { headFromBody, headFromFace, upright, type Head } from './head.ts';
 import { Claps, Dwell, HandTracks, Recent, Share, turns, type Clapping, type HandSample } from './motion.ts';
 
 /** How long the last face stands in for one that is hidden behind the hands. */
@@ -19,6 +19,8 @@ export interface Expression {
   squint: number;
   blink: number;
   smile: number;
+  /** The upper lip is pulled up so far that the teeth show. */
+  teeth: number;
   lookDown: number;
   /** Eyes to the person's left minus to the right, -1..1. */
   gaze: number;
@@ -33,6 +35,8 @@ export interface Scene {
   face: Expression | null;
   hands: HandView[];
   body: BodyView | null;
+  /** The lower edge of the picture below the head, on the upright ruler. */
+  floor: number;
   claps: Clapping;
   generic: boolean;
   /** Milliseconds a condition has been true, for signs that need extra patience. */
@@ -103,6 +107,7 @@ export class Observer {
       face: frame.face ? this.expression(frame.face, base, ts) : null,
       hands,
       body,
+      floor: head ? upright({ x: head.eyes.x, y: frame.h }, head).y : Infinity,
       claps: this.claps.update(frame.hands.some((hand) => !isGhost(hand, frame.face)), body && body.wristsSeen > WRISTS_OF_CLAPS ? body.wrists : null, body?.wristsSeen ?? 0, ts),
       generic: base.generic,
       dwell: (key, on) => this.waiting.ms(key, on, ts),
@@ -140,6 +145,7 @@ export class Observer {
       squint: pair('eyeSquint'),
       blink: Math.min(s('eyeBlinkLeft'), s('eyeBlinkRight')),
       smile: pair('mouthSmile'),
+      teeth: pair('mouthUpperUp'),
       lookDown: pair('eyeLookDown'),
       gaze: (s('eyeLookOutLeft') + s('eyeLookInRight') - s('eyeLookInLeft') - s('eyeLookOutRight')) / 2,
       talking: turns(this.jaw.values(), 0.08) >= 2,
