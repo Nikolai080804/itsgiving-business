@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { Baseline } from '../../../src/core/baseline.ts';
 import { GESTURES, type GestureId } from '../../../src/core/gestures/catalog.ts';
 import { GestureReader } from '../../../src/core/gestures/classify.ts';
 import { fromSmall, toSmall } from '../../../src/core/recording.ts';
@@ -12,7 +11,7 @@ const [first, second, third] = GESTURES as [typeof GESTURES[number], typeof GEST
 const start = (count = 3) => new GestureCheck([first, second, third].slice(0, count), 0);
 const seeing = (spec: PoseSpec = {}, gesture: GestureId | null = null, share = 0, ts = 0): Look => ({
   frame: frameOf(spec, { ts }),
-  reading: { gesture, debug: {}, fits: [{ id: first.id, share }] },
+  reading: { gesture, debug: {}, fits: [{ id: first.id, share }], row: null, possible: new Set() },
 });
 const look = (check: GestureCheck, times = 5, what = seeing()) => {
   for (let i = 0; i < times; i++) check.look(what, i * 70);
@@ -130,7 +129,7 @@ describe('GestureCheck', () => {
 describe('a recorded look', () => {
   it.each(Object.entries(POSES).filter(([, pose]) => typeof pose !== 'function'))('still reads as %s', (id, pose) => {
     const read = (again: boolean) => {
-      const reader = new GestureReader(Baseline.from(null), 'normal');
+      const reader = new GestureReader('normal');
       let last: string | null = null;
       for (let ts = 0; ts < 1500; ts += 70) {
         const frame = frameOf(pose as PoseSpec, { ts });

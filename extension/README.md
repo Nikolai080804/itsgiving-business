@@ -82,6 +82,24 @@ The studio has a "Check my gestures" button that asks for every gesture once and
 hands, body and 17 points of the face as numbers. Put it into `local/bench/checks` and `judge.mjs` runs today's
 rules on it, so a missed gesture can be fixed without asking the person to hold it again.
 
+## The learned gestures
+
+Rules (`src/core/gestures/rules-*.ts`) say what a gesture has to have. Four small nets (`learned.json`, read by
+`learned.ts`) have seen how people show it. `classify.ts` puts both together, and `taught.ts` adds what a user has shown
+in the studio with "Teach my way". The nets only know the gestures of the pack. Train again after a change to `features.ts` or
+to the gestures of the pack. That needs recordings in `local/bench`, which are private, and a Python with numpy and torch:
+
+```bash
+node test/bench/rows.mjs 6              # recordings, photos and drawn people as rows of numbers, each six times a little different
+python test/bench/train.py folds 3      # leaves out one session after the other
+node test/bench/days.mjs 2 rules all    # how the session goes that the nets have not seen, against the rules alone
+python test/bench/train.py ship 4       # writes learned.json from everything
+node test/bench/trace.mjs take-2 s3 4 9 # look by look, after live.mjs. why.mjs clap: what was seen when it fired
+```
+
+The thresholds in `classify.ts` were chosen with these same recordings: one person, five sessions, one day. A new
+recording is the only fair test.
+
 ## Adding to the pack
 
 - A meme: entry in `pack/reactions.json` with captions, picture in `pack/media/` if its licence allows sharing it, otherwise in `local/memes/`.

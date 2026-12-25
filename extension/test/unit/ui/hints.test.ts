@@ -5,7 +5,7 @@ import { frameOf, type PoseSpec } from '../../fixtures/people.ts';
 
 const BRIGHT = 120;
 const ask = (wanted: GestureId, spec: PoseSpec, { gesture = null as GestureId | null, share = 0, light = BRIGHT, debug = {}, frame = {} } = {}) =>
-  hintFor(wanted, { frame: { ...frameOf(spec), ...frame }, reading: { gesture, debug, fits: [{ id: wanted, share }] } }, light);
+  hintFor(wanted, { frame: { ...frameOf(spec), ...frame }, reading: { gesture, debug, fits: [{ id: wanted, share }], row: null, possible: new Set() } }, light);
 const FIST: PoseSpec = { hands: [{ side: 'Left', at: [1.2, 0.8], curl: 1, shape: 'Closed_Fist' }] };
 
 describe('hintFor', () => {

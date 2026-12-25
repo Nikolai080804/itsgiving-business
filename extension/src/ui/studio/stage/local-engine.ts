@@ -2,11 +2,10 @@
  * The real engine on the studio page, without a call. All contact with the engine is in this file.
  *
  * The parts are put together like in engine/create.ts, with two differences: practising works
- * whatever is switched off for calls, and every look at the camera is passed on, because learning
- * the resting face, the gesture check and the technical view need what the detector saw.
+ * whatever is switched off for calls, and every look at the camera is passed on, because teaching
+ * a sign, the gesture check and the technical view need what the detector saw.
  */
 import '../../../engine/quiet.ts'; // must stay first
-import { Baseline } from '../../../core/baseline.ts';
 import { anchorsOf } from '../../../core/geometry.ts';
 import { GestureReader } from '../../../core/gestures/classify.ts';
 import type { RawFrame } from '../../../core/types.ts';
@@ -20,7 +19,7 @@ import { installOwnership } from '../../../page/owners.ts';
 import { VideoPipe } from '../../../page/video.ts';
 import { getFile, listUserMemes, listUserSounds } from '../../../shared/library.ts';
 import type { EngineMessage, EngineStatus } from '../../../shared/protocol.ts';
-import { loadBaseline, loadMutedCharacters, loadOverrides, loadSettings, onStoreChange } from '../../../shared/store.ts';
+import { loadTaught, loadMutedCharacters, loadOverrides, loadSettings, onStoreChange } from '../../../shared/store.ts';
 import { loadPack } from '../../lib/library.ts';
 import { LocalLink } from './local-link.ts';
 import type { Look } from './technical/trace.ts';
@@ -32,13 +31,13 @@ export type StageSound = Extract<EngineMessage, { igb: 'sound' }>;
 export interface LocalEngineEvents {
   onSound(sound: StageSound): void;
   onSilence(): void;
-  /** Every look at the camera: for learning the face, checking gestures and the technical view. */
+  /** Every look at the camera: for teaching a sign, checking gestures and the technical view. */
   onLook(look: Look): void;
 }
 
 class WatchedReader extends GestureReader {
   constructor(private readonly onLook: LocalEngineEvents['onLook']) {
-    super(Baseline.from(null), 'normal');
+    super('normal');
   }
 
   override read(frame: RawFrame) {
@@ -60,7 +59,7 @@ function assemble(link: LocalLink, events: LocalEngineEvents): Engine {
     source: {
       settings: async () => ({ ...(await loadSettings()), enabled: true, gestures: true, voice: true }),
       overrides: loadOverrides,
-      baseline: loadBaseline,
+      taught: loadTaught,
       mutedCharacters: loadMutedCharacters,
       userMemes: listUserMemes,
       userSounds: listUserSounds,
@@ -93,7 +92,7 @@ export class LocalEngine {
     this.#link.onSilence = events.onSilence;
     this.#beat = window.setInterval(() => this.#engine.beat(), BEAT_MS);
     this.#stopFollowing = onStoreChange((key) => {
-      if (key === 'settings' || key === 'baseline') void this.#engine.refresh(key);
+      if (key === 'settings' || key === 'taught') void this.#engine.refresh(key);
       else if (key === 'overrides' || key === 'mutedCharacters') void this.#engine.refresh('library');
     });
   }

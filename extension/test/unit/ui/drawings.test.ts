@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { Baseline } from '../../../src/core/baseline.ts';
 import { GESTURES } from '../../../src/core/gestures/catalog.ts';
 import { GestureReader } from '../../../src/core/gestures/classify.ts';
 import { POSE_DATA } from '../../../src/ui/studio/stage/pose-data.ts';
@@ -9,7 +8,7 @@ import { DRAWINGS } from '../../preview/drawings/specs.ts';
 
 /** Sits there for a moment, then does what the drawing shows. */
 const readLast = (pose: PoseSpec) => {
-  const reader = new GestureReader(Baseline.from(null), 'normal');
+  const reader = new GestureReader('normal');
   const frames = film((ms) => (ms < 1500 ? {} : pose), 3000);
   return frames.map((frame) => reader.read(frame).gesture).filter(Boolean).at(-1);
 };

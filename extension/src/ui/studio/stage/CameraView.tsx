@@ -28,10 +28,9 @@ interface Props {
   technical?: Technical | null;
   recording?: boolean;
   video?: RefObject<HTMLVideoElement>;
-  children?: ComponentChildren;
 }
 
-export function CameraView({ stage, mirror, title, text, tools, technical, recording = false, video: given, children }: Props) {
+export function CameraView({ stage, mirror, title, text, tools, technical, recording = false, video: given }: Props) {
   const own = useRef<HTMLVideoElement>(null);
   const video = given ?? own;
   const { video: track } = stage;
@@ -63,7 +62,6 @@ export function CameraView({ stage, mirror, title, text, tools, technical, recor
             </Button>
           </div>
         )}
-        {children}
       </div>
     </div>
   );

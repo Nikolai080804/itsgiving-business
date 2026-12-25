@@ -11,8 +11,7 @@ In `chrome://extensions` bei der Erweiterung auf das Neu-laden-Symbol klicken un
 1. In Chrome `chrome://extensions` öffnen und oben rechts den **Entwicklermodus** einschalten.
 2. **Entpackte Erweiterung laden** anklicken und diesen Ordner wählen: `~/Projects/itsgiving-business/extension/dist`
 3. Es öffnet sich eine Startseite. **Start camera** anklicken, Kamera erlauben und den Daumen hochhalten, bis das erste Meme kommt.
-4. Wer den Seitenblick (Monkey Puppet) nutzen will, macht dort noch **Learn my face**: sieben Sekunden neutral schauen. Alle anderen Gesten brauchen das nicht.
-5. Auf **Next** entscheidest du, ob es Sounds gibt, und pinnst das Symbol an. War schon ein Call-Tab offen, lädst du ihn einmal neu.
+4. Auf **Next** entscheidest du, ob es Sounds gibt, und pinnst das Symbol an. War schon ein Call-Tab offen, lädst du ihn einmal neu.
 
 ## Gesten
 
@@ -28,7 +27,7 @@ Halte die Geste etwa eine halbe Sekunde. Bevor dieselbe noch einmal zündet, mus
 | Glas, Tasse oder Flasche neben dem Gesicht, dabei lachen | Leo lacht | Ein echtes Glas oder eine Flasche neben dir hochhalten und lachen, sodass man die Zähne sieht. Ein gespieltes Glas liest er als Zeigen |
 | Mit einem Finger auf den Bildschirm oder zur Seite zeigen | Leo zeigt auf den Fernseher | Hand auf Brusthöhe oder höher, vom Körper weg. Schräg nach oben geht auch, solange du nicht redest. Nicht so nah an die Kamera, dass die Hand aus dem Bild ragt |
 | Faust auf die Brust | Wolf of Wall Street, „rookie numbers“ | So hoch, dass die Kamera die Finger sieht, das Handgelenk darf abgeschnitten sein. Halten reicht, trommeln geht auch |
-| Zur Seite schielen | Monkey Puppet | Kopf fast still, die Augen ganz zur Seite, eine Sekunde |
+| Zur Seite schielen | Monkey Puppet | Kopf fast still, die Augen ganz zur Seite, eine Sekunde. Ein Blick zurück vom zweiten Bildschirm zur Kamera zählt nicht |
 | Beide Hände auf den Kopf | This Is Fine | Hände auf die Haare legen, Ellenbogen weit raus. Sind die Hände nur in der Nähe des Kopfes, zählt es als „Arme hoch“ |
 | T aus zwei Händen | Was dieses Meeting kostet | |
 | Beide Arme hoch | Party: Discolicht, echte Dollarscheine, Leo tanzt | Hände in die Luft, weg vom Kopf |
@@ -45,6 +44,14 @@ Im Studio unter **Stage** schaltest du über dem Bild zwischen **Normal** und **
 ### Gesten-Check
 
 Im Studio unter **Stage** auf **Check my gestures**. Er fragt jede Geste einmal ab, gibt dabei Tipps und sagt am Ende, woran es bei den verpassten lag. Am Ende kannst du mit **Save report** eine Datei speichern. Schick sie Claude, wenn eine Geste hakt: Darin stehen die Positionen von Händen, Körper und Gesicht als Zahlen, kein Bild und kein Ton.
+
+### Eine Geste auf deine Art zeigen
+
+Verpasst der Gesten-Check eine Geste, klick am Ende auf **Teach my way**. Erst drei Sekunden still sitzen, dann hast du fünf Sekunden für die Pose, dann drei Sekunden halten. Danach fragt der Check sie noch einmal ab. Ab da zählt deine Art zusätzlich zur normalen, auch im Call, und Claude muss dafür nichts ändern. Klappt es nicht, steht der Grund da, zum Beispiel dass die Pose einer anderen Geste zu ähnlich sieht.
+
+Gespeichert werden nur Zahlen in deinem Chrome-Profil. **Forget my way** löscht sie wieder.
+
+**Learn my face** gibt es seit Version 0.4.0 nicht mehr. Der einmal gespeicherte Nullpunkt war vermutlich der Grund, warum der Seitenblick in deinem fünften Test nicht kam. Wie du normalerweise schaust, misst die Erweiterung jetzt laufend selbst.
 
 ## Sprache
 
@@ -74,28 +81,24 @@ Im Studio unter **Memes** oder **Sounds** die Datei ins Fenster ziehen. Bilder u
 
 Einen echten Call habe ich nicht geführt. Geprüft ist die Erweiterung in einem nachgebauten Meet mit zwei Teilnehmern: Meme beim Gegenüber, Spiegelbild, Stummschalten, Sounds, Kamera aus und an, Hintergrund-Effekt.
 
-Dein Video vom 25.12.2026 habe ich der fertigen Erweiterung als Kamera vorgespielt: Alle zwölf Gesten daraus kamen, in zwei Durchläufen hintereinander, meist nach ein bis drei Sekunden. Version 0.2 erkannte in demselben Video 6 bis 8 von 14 Versuchen, jetzt sind es 12. Klatschen braucht manchmal einen Klatscher mehr. Was noch danebengeht: ein Glas, bei dem du nicht lachst.
+Bis Version 0.3.2 bestand die Erkennung nur aus festen Regeln, die ich nach jedem deiner Tests nachgestellt habe. Danach klappte die eine Geste und beim nächsten Mal hakte eine andere: 47 von 63 kamen in deinen fünf Tests zusammen. Seit 0.4.0 kommen vier kleine Netze dazu, die aus allen deinen Aufnahmen, fremden Fotos und Sprechvideos gelernt haben.
 
-Dein dritter Test (Version 0.3.0, noch am selben Tag) zeigte, was an einem anderen Platz hakt. Version 0.3.1 behebt das: Party und Hände auf dem Kopf sind klar getrennt (Hände müssen die Haare berühren), das T zählt auch, wenn die Kamera die obere Hand nur von der Kante sieht, und Zeigen schräg nach oben kommt nach gut einer Sekunde statt nach fünf.
+Gemessen ist jeweils an einer Sitzung, die beim Lernen gefehlt hat:
 
-Dein vierter Test (Version 0.3.1, abends) kam auf 10 von 13. Version 0.3.2 behebt die drei verpassten und eine Verwechslung: Das T scheiterte, weil das Handmodell die obere Hand doppelt sah und dazu der Rechner 3,5 Sekunden hing. Die Faust zählt jetzt auch mit abgeschnittenem Handgelenk. Beim Lachen mit Glas reicht ein Lächeln mit Zähnen, und die Hand darf weiter weg sein. Fingerpistolen neben dem Kopf lösen nicht mehr die Party aus. Hängt der Rechner, hält der Gesten-Check seine Uhr an.
+| | Nur Regeln | Regeln und Netze |
+|---|---|---|
+| Gesten-Check, 53 Gesten | 48 | 52 |
+| Deine Videos als Kamera in der Erweiterung, 40 Gesten | 30 | 36 |
+| Dieselben Gesten mit anderem Abstand, anderer Haltung, langsamerem Rechner | 71 % | 88 % |
+| Mittlere Wartezeit | 1,1 s | 0,8 s |
+| Fehlauslöser in 13 Minuten Reden | 0 | 0 |
+| Fehlauslöser bei zwei fremden, sehr lebhaften Rednern | 0,56 je Minute | 0,53 je Minute |
+
+Zum Schluss liefen drei deiner Videos noch einmal ganz durch die fertige Erweiterung, wieder ohne dass die Netze den Tag kannten: 34 von 37 Gesten kamen, zweimal erschien zwischendurch ein falsches Meme.
+
+Was die Zahlen nicht sagen: Alle fünf Sitzungen sind von dir und vom selben Tag, und die Grenzwerte habe ich mit denselben Aufnahmen gewählt. Bei fremden Leuten auf Fotos bringen die Netze nichts, dort kommen 37 von 50 Gesten, mit den Regeln allein 39. Verliert die Kamera die Hände ganz, etwa im Dunkeln, hilft beides nicht. Am wackligsten sind Lachen mit Glas, beide Daumen hoch und die tief gehaltene Faust.
 
 Tipp für Aufnahmen, die Claude auswerten soll: Ansicht **Normal** einstellen. Die Linien der technischen Ansicht liegen sonst mit im Video und verdecken beim Nachspielen die Hände.
-
-Dazu fremde Fotos und Videos, bei normaler Empfindlichkeit:
-
-| Geste | Erkannt |
-|---|---|
-| Daumen hoch | 9 von 9 |
-| Beide Daumen hoch | 5 von 6 |
-| Daumen runter | 7 von 8 |
-| Fingerpistolen | 4 von 6 |
-| Beide Arme hoch | 5 von 5 Fotos, 3 von 3 Videos |
-| Hände auf den Kopf | 6 von 9 |
-| Klatschen | 2 von 3 Videos |
-| Lachen mit Glas | 9 von 10, die Hand mit dem Glas dafür am Rechner neben ein lachendes Gesicht gesetzt |
-
-Fehlauslöser beim Reden: keiner bei normaler Empfindlichkeit, in rund fünf Minuten aus Videos mit sprechenden Leuten. Mit **lively** kommt eher mal eins zu viel.
 
 Der erste echte Call sollte deshalb mit jemandem sein, dem ein Fehler nichts ausmacht. Frag dabei nach:
 
@@ -117,4 +120,4 @@ In Desktop-Apps kommt keine Chrome-Erweiterung hinein. Dafür gibt es `desktop/s
 
 Die Meme-Bilder sind Filmbilder, Stockfotos und Zeichnungen, die jemandem gehören. Sie liegen nur auf diesem Rechner in `local/` und kommen beim Bauen dazu. Im öffentlichen Repo landen sie nicht. `npm run zip` im Ordner `extension` baut eine Fassung zum Weitergeben ohne diese Bilder. Dort steht der Meme-Text groß über der Person selbst, und jeder kann im Studio unter **Memes** ein eigenes Bild einsetzen (**Add your picture**).
 
-Die `README.md` schickt neue Nutzer auf die Releases-Seite bei GitHub. Dort liegt seit dem 25.12.2026 Version 0.3.0. Kommt eine neue Version, baut `npm run zip` das Paket, und Claude lädt es als neues Release hoch.
+Die `README.md` schickt neue Nutzer auf die Releases-Seite bei GitHub. Dort liegt Version 0.3.0 vom 25.12.2026. Kommt eine neue Version, baut `npm run zip` das Paket, und Claude lädt es als neues Release hoch.

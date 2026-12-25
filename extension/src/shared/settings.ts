@@ -51,12 +51,3 @@ export interface ReactionOverride {
   durationMs?: number;
 }
 export type Overrides = Record<string, ReactionOverride>;
-
-/** The user's resting face, see core/baseline.ts. */
-export interface StoredBaseline {
-  version: 1;
-  made: string;
-  samples: number;
-  mean: Record<string, number>;
-  sigma: Record<string, number>;
-}

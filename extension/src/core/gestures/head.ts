@@ -1,5 +1,4 @@
 /** Where the head is and the ruler everything is measured with: the width of the face. */
-import { Baseline, nodOf, turnOf } from '../baseline.ts';
 import { boxOf, dist, mid, rotate, sub } from '../geometry.ts';
 import type { Pt, RawBody, RawFace } from '../types.ts';
 
@@ -16,8 +15,10 @@ export interface Head {
   eyes: Pt;
   /** Tilt to the side, in radians, clockwise in the picture. */
   roll: number;
-  /** Away from the user's usual position. Positive: nose to the right of the picture. */
+  /** Away from where the head usually is, see measure.ts. Positive: nose to the right of the picture. */
   turn: number;
+  /** The same, away from the camera. */
+  facing: number;
   /** Bent down, compared to usual. */
   nod: number;
   /** Places on the face, on the face ruler (face widths from the eyes, turned with the head). */
@@ -38,7 +39,27 @@ export const onFace = (p: Pt, head: Head): Pt => {
 /** Same origin and unit, but upright, for places on the body. */
 export const upright = (p: Pt, head: Head): Pt => ({ x: (p.x - head.eyes.x) / head.w, y: (p.y - head.eyes.y) / head.w });
 
-export function headFromFace(face: RawFace, base: Baseline): Head {
+/** Nose between eyes (0) and chin (1) for a face held upright. Grows when the head bends down. */
+export const UPRIGHT_NOD = 0.33;
+
+/** How far the nose sits off the middle between the cheeks. Measured along the cheeks, so a tilted head is not a turned one. */
+export function turnOf(face: RawFace): number {
+  const [nose, left, right] = [face.pts[1]!, face.pts[234]!, face.pts[454]!];
+  const cheeks = sub(right, left);
+  const along = sub(nose, left);
+  return (along.x * cheeks.x + along.y * cheeks.y) / (cheeks.x * cheeks.x + cheeks.y * cheeks.y || 1e-9) - 0.5;
+}
+
+/** Where the nose sits between eyes and chin, along the face. */
+export function nodOf(face: RawFace): number {
+  const [a, b, nose, chin] = [face.pts[33]!, face.pts[263]!, face.pts[1]!, face.pts[152]!];
+  const eyes = mid(a, b);
+  const down = sub(chin, eyes);
+  const along = sub(nose, eyes);
+  return (along.x * down.x + along.y * down.y) / (down.x * down.x + down.y * down.y || 1e-9);
+}
+
+export function headFromFace(face: RawFace): Head {
   const p = face.pts;
   const box = boxOf(p);
   const [right, left] = [p[33]!, p[263]!];
@@ -49,8 +70,9 @@ export function headFromFace(face: RawFace, base: Baseline): Head {
     w: Math.max(box.w, 0.7 * box.h, 1),
     eyes: mid(right, left),
     roll: Math.atan2(left.y - right.y, left.x - right.x),
-    turn: turnOf(face) - base.neutralTurn,
-    nod: nodOf(face) - base.neutralNod,
+    turn: turnOf(face),
+    facing: turnOf(face),
+    nod: nodOf(face) - UPRIGHT_NOD,
     at: TYPICAL,
   };
   const on = (i: number) => onFace(p[i]!, head);
@@ -70,5 +92,5 @@ export function headFromBody(body: RawBody): Head | null {
   if (w < 1) return null;
   const shoulders = mid(at(11), at(12));
   const eyes = seen(3, 6) ? mid(at(3), at(6)) : { x: shoulders.x, y: shoulders.y - 1.42 * w };
-  return { source: 'body', ageMs: 0, w, eyes, roll: 0, turn: 0, nod: 0, at: TYPICAL };
+  return { source: 'body', ageMs: 0, w, eyes, roll: 0, turn: 0, facing: 0, nod: 0, at: TYPICAL };
 }

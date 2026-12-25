@@ -58,9 +58,6 @@ summary { cursor: pointer; border-radius: var(--os-1); }
 .welcome .camera-chip .progress { width: 120px; background: var(--os-flaeche-3); }
 .welcome .camera-chip .progress i { background: var(--os-akzent); }
 .welcome .actions { margin-top: var(--os-3); }
-.welcome-optional { margin-top: var(--os-3); padding-top: var(--os-4); border-top: 1px solid var(--os-linie); display: flex; align-items: center; justify-content: space-between; gap: var(--os-4); font-size: 14px; }
-.welcome-optional span { color: var(--os-tinte-3); }
-.welcome-optional .os-knopf { flex: none; }
 .before-call { margin-top: var(--os-2); border-top: 1px solid var(--os-linie); }
 .before-call li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--os-6); min-height: 88px; padding: var(--os-4) 0; border-bottom: 1px solid var(--os-linie); }
 .before-call .switch-row { grid-column: 1 / -1; }

@@ -6,7 +6,7 @@ import { delayFor, Replay } from '../../../src/ui/studio/stage/technical/replay.
 import { cutOff, FADE_OUT_MS, Trace } from '../../../src/ui/studio/stage/technical/trace.ts';
 import { frameOf, type PoseSpec } from '../../fixtures/people.ts';
 
-const nothing: Reading = { gesture: null, debug: {}, fits: [] };
+const nothing: Reading = { gesture: null, debug: {}, fits: [], row: null, possible: new Set() };
 const see = (trace: Trace, spec: PoseSpec, now: number, change: Partial<RawFrame> = {}) => trace.look({ frame: { ...frameOf(spec), ...change }, reading: nothing }, now);
 const open = (x: number, side: 'Left' | 'Right' = 'Left'): PoseSpec => ({ hands: [{ side, at: [x, 0.6] }] });
 const wrist = (trace: Trace, now: number) => trace.at(now).hands[0]!.at[0]!;

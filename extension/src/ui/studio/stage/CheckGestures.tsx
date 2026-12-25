@@ -76,8 +76,10 @@ const SAID = { seen: 'Got it.', missed: 'Missed.', skipped: 'Skipped.' };
 /** Time to read the instruction. A hint that comes earlier tells people what they have not even tried yet. */
 const QUIET_MS = 1500;
 
+type OnTeach = (gestures: readonly GestureInfo[]) => void;
+
 /** Beside the picture, so that hands at its lower edge stay visible. */
-export function CheckPanel({ checking, mirror }: { checking: Checking; mirror: boolean }) {
+export function CheckPanel({ checking, mirror, onTeach }: { checking: Checking; mirror: boolean; onTeach: OnTeach }) {
   const { check, now } = checking;
   const box = useRef<HTMLElement>(null);
   const done = now?.name === 'done';
@@ -88,7 +90,7 @@ export function CheckPanel({ checking, mirror }: { checking: Checking; mirror: b
   if (!check || !now) return null;
   return (
     <section class={`stage-side ${done ? 'check-done' : 'check'}`} ref={box} aria-label="Gesture check">
-      {now.name === 'done' ? <Outcome checking={checking} check={check} mirror={mirror} /> : <Asking checking={checking} check={check} now={now} mirror={mirror} />}
+      {now.name === 'done' ? <Outcome checking={checking} check={check} mirror={mirror} onTeach={onTeach} /> : <Asking checking={checking} check={check} now={now} mirror={mirror} />}
     </section>
   );
 }
@@ -125,7 +127,7 @@ function Asking({ checking, check, now, mirror }: { checking: Checking; check: G
   );
 }
 
-function Outcome({ checking, check, mirror }: { checking: Checking; check: GestureCheck; mirror: boolean }) {
+function Outcome({ checking, check, mirror, onTeach }: { checking: Checking; check: GestureCheck; mirror: boolean; onTeach: OnTeach }) {
   const { missed, results } = check;
   const seen = results.filter((r) => r.outcome === 'seen').length;
   return (
@@ -152,9 +154,18 @@ function Outcome({ checking, check, mirror }: { checking: Checking; check: Gestu
       )}
       <div class="check-end">
         {missed.length > 0 && (
-          <Button look="main" onClick={() => checking.start(missed)}>
-            Try missed ones again
-          </Button>
+          <>
+            <Button
+              look="main"
+              onClick={() => {
+                checking.stop();
+                onTeach(missed);
+              }}
+            >
+              Teach my way
+            </Button>
+            <Button onClick={() => checking.start(missed)}>Try again</Button>
+          </>
         )}
         <Button icon="download" onClick={checking.save}>
           Save report

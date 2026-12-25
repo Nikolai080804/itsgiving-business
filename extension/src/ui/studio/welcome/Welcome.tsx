@@ -5,14 +5,12 @@ import { Button } from '../../components/controls.tsx';
 import { Toasts } from '../../components/toast.tsx';
 import type { PageProps } from '../page.tsx';
 import { CameraView } from '../stage/CameraView.tsx';
-import { LearnOverlay, useLearnFace } from '../stage/LearnFace.tsx';
 import { useStage } from '../stage/useStage.ts';
 import { BeforeCall } from './BeforeCall.tsx';
 
 export function Welcome({ settings, change }: PageProps) {
   const [step, setStep] = useState<'meme' | 'call'>('meme');
   const stage = useStage();
-  const learning = useLearnFace(stage);
   const seen = useSeen(stage.status?.lastShown != null);
   const heading = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
@@ -45,19 +43,7 @@ export function Welcome({ settings, change }: PageProps) {
             <p class="page-lead" aria-live="polite">
               {seen ? 'Every pose has its own. Hold up both thumbs, or throw your arms in the air.' : 'Start the camera and hold your thumb up until a meme appears.'}
             </p>
-            <CameraView stage={stage} mirror title="Your camera" text="The picture stays on this computer.">
-              <LearnOverlay learning={learning} />
-            </CameraView>
-            {seen && (
-              <div class="welcome-optional">
-                <p>
-                  Side eye has to know your resting face. <span>Optional, takes 7 seconds.</span>
-                </p>
-                <Button disabled={!learning.ready || learning.step.name !== 'idle'} onClick={learning.start}>
-                  {learning.made ? 'Learn it again' : 'Learn my face'}
-                </Button>
-              </div>
-            )}
+            <CameraView stage={stage} mirror title="Your camera" text="The picture stays on this computer." />
           </>
         ) : (
           <BeforeCall settings={settings} change={change} />
@@ -66,7 +52,6 @@ export function Welcome({ settings, change }: PageProps) {
           {step === 'meme' ? (
             <Button
               look={seen ? 'main' : 'second'}
-              disabled={learning.step.name === 'running'}
               onClick={() => {
                 stage.stop();
                 setStep('call');

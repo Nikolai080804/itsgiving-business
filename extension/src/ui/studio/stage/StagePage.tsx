@@ -6,10 +6,10 @@ import { CameraView } from './CameraView.tsx';
 import { CheckPanel, useGestureCheck } from './CheckGestures.tsx';
 import type { Format } from './crop.ts';
 import { GestureList } from './GestureList.tsx';
-import { LearnOverlay, useLearnFace } from './LearnFace.tsx';
 import { RecordBar } from './RecordBar.tsx';
 import { ShowMeme } from './ShowMeme.tsx';
 import { SpeechTest } from './SpeechTest.tsx';
+import { TaughtNote, TeachPanel, useTeachSigns, type TeachSigns } from './TeachSigns.tsx';
 import { Readout } from './technical/Readout.tsx';
 import { useTechnical } from './technical/useTechnical.ts';
 import { useView, type View } from './technical/view.ts';
@@ -32,8 +32,8 @@ export function StagePage({ settings, library }: PageProps) {
   const technical = useTechnical(stage, video);
   const [recording, setRecording] = useState(false);
   const [tried, setTried] = useState(triedBefore);
-  const learning = useLearnFace(stage);
   const checking = useGestureCheck(stage, library, settings, technical);
+  const teach = useTeachSigns(stage, checking.start);
   const { stop, engine, status } = stage;
   const held = status?.gesture ?? null;
   const done = held && held.progress >= 1 ? held.id : null;
@@ -53,7 +53,8 @@ export function StagePage({ settings, library }: PageProps) {
   }, [recording, stop]);
 
   const side = () => {
-    if (checking.now) return <CheckPanel checking={checking} mirror={mirror} />;
+    if (teach.course) return <TeachPanel teach={teach} mirror={mirror} />;
+    if (checking.now) return <CheckPanel checking={checking} mirror={mirror} onTeach={teach.begin} />;
     if (view === 'technical') return <Readout stage={stage} technical={technical} library={library} />;
     return <GestureList library={library} held={held?.id ?? null} tried={tried} mirror={mirror} />;
   };
@@ -61,7 +62,7 @@ export function StagePage({ settings, library }: PageProps) {
   return (
     <>
       <PageHead title="Stage" />
-      <div class="stage" data-checking={checking.now !== null}>
+      <div class="stage" data-checking={checking.now !== null || teach.course !== null}>
         <div class="stage-main">
           <CameraView
             stage={stage}
@@ -72,9 +73,7 @@ export function StagePage({ settings, library }: PageProps) {
             technical={view === 'technical' ? technical : null}
             recording={recording}
             video={video}
-          >
-            <LearnOverlay learning={learning} />
-          </CameraView>
+          />
           {stage.camera === 'on' && (
             <div class="stage-bar">
               <RecordBar stage={stage} format={format} onFormat={setFormat} onRecording={setRecording} technical={technical} measuring={view === 'technical'} />
@@ -83,7 +82,7 @@ export function StagePage({ settings, library }: PageProps) {
               </Button>
             </div>
           )}
-          <Jobs stage={stage} learning={learning} checking={checking} />
+          <Jobs stage={stage} teach={teach} checking={checking} />
           <details class="stage-more">
             <summary>More</summary>
             <div>
@@ -102,48 +101,36 @@ export function StagePage({ settings, library }: PageProps) {
   );
 }
 
-type Job = 'check' | 'learn';
-
-/** The two things to do here. With the camera off, a click starts it first. */
-function Jobs({ stage, learning, checking }: { stage: ReturnType<typeof useStage>; learning: ReturnType<typeof useLearnFace>; checking: ReturnType<typeof useGestureCheck> }) {
-  const [next, setNext] = useState<Job | null>(null);
+/** What to do here. With the camera off, a click starts it first. */
+function Jobs({ stage, teach, checking }: { stage: ReturnType<typeof useStage>; teach: TeachSigns; checking: ReturnType<typeof useGestureCheck> }) {
+  const [next, setNext] = useState(false);
   const { camera, start } = stage;
   const ready = stage.status?.detector === 'ready';
-  const busy = learning.step.name !== 'idle' || checking.check !== null;
-  const begin = (job: Job) => {
+  const busy = teach.course !== null || checking.check !== null;
+  const begin = () => {
     if (camera !== 'on') void start();
-    setNext(job);
+    setNext(true);
   };
   useEffect(() => {
     if (!next || (camera !== 'on' && camera !== 'starting')) return;
     if (!ready) return;
-    setNext(null);
-    if (next === 'check') checking.start();
-    else learning.start();
+    setNext(false);
+    checking.start();
   }, [next, camera, ready]);
   // The camera could not be started.
   useEffect(() => {
-    if (camera !== 'on' && camera !== 'starting' && camera !== 'off') setNext(null);
+    if (camera !== 'on' && camera !== 'starting' && camera !== 'off') setNext(false);
   }, [camera]);
-  const off = busy || next !== null || (!ready && (camera === 'on' || camera === 'starting'));
+  const off = busy || next || (!ready && (camera === 'on' || camera === 'starting'));
   return (
     <div class="jobs">
       <div>
-        <Button icon="check" disabled={off} onClick={() => begin('check')}>
+        <Button icon="check" disabled={off} onClick={begin}>
           Check my gestures
         </Button>
-        <p class="os-notiz">Asks for {checking.count} gestures one by one and says why one is missed.</p>
+        <p class="os-notiz">Asks for {checking.count} gestures one by one. If one is missed, you can teach it your way.</p>
       </div>
-      <div>
-        <Button icon="face" disabled={off} onClick={() => begin('learn')}>
-          Learn my face
-        </Button>
-        <p class="os-notiz">
-          {learning.made
-            ? `Learned on ${new Date(learning.made).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}. Do it again when faces fire by mistake.`
-            : 'Takes 7 seconds. Side eye is read against your resting face.'}
-        </p>
-      </div>
+      {!busy && <TaughtNote teach={teach} />}
     </div>
   );
 }

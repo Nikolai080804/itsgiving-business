@@ -107,7 +107,7 @@ export function SettingsPage({ settings, change, library, reload }: PageProps) {
 
       <Section title="Privacy">
         <p>Your camera picture is read in this browser. It goes to nobody but the call you are in.</p>
-        <p>Your memes, sounds and resting face are stored in this Chrome profile only.</p>
+        <p>Your memes, your sounds and the gestures you taught are stored in this Chrome profile only.</p>
         {SPEECH && (
           <p>
             What you say is never stored.{' '}

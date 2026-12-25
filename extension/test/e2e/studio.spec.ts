@@ -98,8 +98,9 @@ test('the gesture check asks for every gesture and saves what the camera saw as 
   await start.click();
   const box = studio.locator('.check');
   await expect(box).toContainText('1 of 13');
-  // The person in front of the camera holds two finger guns all the time, so that one may be seen at once.
-  for (let i = 2; !/index fingers at the camera|Got it/.test((await box.textContent())!) && i < 13; i++) {
+  // The first one is missed. The person in front of the camera holds two finger guns all the time.
+  await expect(box).toContainText('2 of 13', { timeout: 25_000 });
+  for (let i = 3; !/index fingers at the camera|Got it/.test((await box.textContent())!) && i < 13; i++) {
     await box.getByRole('button', { name: 'Skip' }).click();
     await expect(box).toContainText(`${i} of 13`);
   }
@@ -111,6 +112,18 @@ test('the gesture check asks for every gesture and saves what the camera saw as 
   }).toPass({ timeout: 30_000 });
   await studio.screenshot({ path: 'test-results/gesture-check-done.png' });
   const [file] = await Promise.all([studio.waitForEvent('download'), studio.getByRole('button', { name: 'Save report' }).click()]);
+  await studio.getByRole('button', { name: 'Teach my way' }).click();
+  const lesson = studio.getByLabel('Teach a gesture');
+  await expect(lesson).toContainText('1 of 1');
+  await expect(lesson).toContainText('Sit still');
+  await expect(lesson).toContainText('Now show me your');
+  await studio.screenshot({ path: 'test-results/teach.png' });
+  // The person goes on with the finger guns, and those must not become another gesture.
+  await expect(lesson.getByRole('alert')).toContainText('Finger guns', { timeout: 15_000 });
+  await studio.screenshot({ path: 'test-results/teach-failed.png' });
+  await lesson.getByRole('button', { name: 'Skip' }).click();
+  await expect(lesson).toHaveCount(0);
+  await expect(studio.getByRole('button', { name: 'Check my gestures' })).toBeEnabled();
   const report = JSON.parse(await readFile((await file.path())!, 'utf8'));
   expect(report).toMatchObject({ format: 'business-meme-gesture-check' });
   const guns = report.results.find((one: { gesture: string }) => one.gesture === 'finger_guns');

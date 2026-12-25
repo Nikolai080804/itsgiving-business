@@ -10,7 +10,7 @@ import { mergeLibrary, type Library } from '../core/merge.ts';
 import { Picker, type Random } from '../core/picker.ts';
 import type { Pack } from '../core/types.ts';
 import type { BridgeCommand, BridgeMessage, EngineMessage, EngineStatus, HookMessage, MicMode } from '../shared/protocol.ts';
-import { DEFAULT_SETTINGS, type Settings, type StoredBaseline } from '../shared/settings.ts';
+import { DEFAULT_SETTINGS, type Settings } from '../shared/settings.ts';
 import type { Intent } from '../voice/intents.ts';
 import { Director } from './director.ts';
 import type { Renderer, Scene } from './draw/types.ts';
@@ -38,7 +38,6 @@ const BOOT_RETRY_MS = 5000;
 export class Engine {
   #o: EngineParts;
   #settings: Settings = DEFAULT_SETTINGS;
-  #baseline: StoredBaseline | null = null;
   #pack = EMPTY_PACK;
   #library: Library = mergeLibrary(EMPTY_PACK, {}, [], [], []);
   #picker: Picker;
@@ -176,13 +175,13 @@ export class Engine {
     this.#show.stop();
   }
 
-  /** Reads settings, overrides, baseline, uploads or the list of characters again. Applies at once. */
-  async refresh(what: 'settings' | 'library' | 'baseline'): Promise<void> {
+  /** Reads settings, overrides, taught signs, uploads or the list of characters again. Applies at once. */
+  async refresh(what: 'settings' | 'library' | 'taught'): Promise<void> {
     if (!this.#ready && !this.#booting) return; // read at the first hello anyway
     try {
       await this.#booting;
       if (what === 'settings') this.#useSettings(await this.#o.source.settings());
-      else if (what === 'baseline') this.#useBaseline(await this.#o.source.baseline());
+      else if (what === 'taught') this.#o.sight.teach(await this.#o.source.taught());
       else await this.#loadLibrary();
     } catch (error) {
       this.fail(error);
@@ -252,9 +251,9 @@ export class Engine {
 
   async #boot(): Promise<void> {
     const { source, renderer } = this.#o;
-    const [settings, baseline, pack] = await Promise.all([source.settings(), source.baseline(), source.pack(), renderer.init()]);
+    const [settings, taught, pack] = await Promise.all([source.settings(), source.taught(), source.pack(), renderer.init()]);
     this.#pack = pack;
-    this.#baseline = baseline;
+    this.#o.sight.teach(taught);
     this.#settings = settings;
     await this.#loadLibrary();
     this.#useSettings(settings);
@@ -286,7 +285,7 @@ export class Engine {
     const before = this.#settings;
     this.#settings = next;
     const { sight } = this.#o;
-    sight.configure(next.sensitivity, this.#baseline);
+    sight.configure(next.sensitivity);
     this.#ears.configure(next, this.#library, this.#pack);
     if (!next.enabled) {
       this.clear();
@@ -298,11 +297,6 @@ export class Engine {
     if (before.sounds && !next.sounds) this.#show.silence();
     if (this.live) sight.wake(this.#o.now());
     if (this.#ready && ((next.sounds && !before.sounds) || (next.voice && !before.voice))) this.#preload();
-  }
-
-  #useBaseline(baseline: StoredBaseline | null): void {
-    this.#baseline = baseline;
-    this.#o.sight.configure(this.#settings.sensitivity, baseline);
   }
 
   get #on(): boolean {

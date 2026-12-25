@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { Arming } from '../../../src/core/arming.ts';
-import { Baseline } from '../../../src/core/baseline.ts';
 import type { GestureId } from '../../../src/core/gestures/catalog.ts';
 import { GestureReader } from '../../../src/core/gestures/classify.ts';
 import type { RawFrame, Sensitivity } from '../../../src/core/types.ts';
@@ -13,12 +12,12 @@ const NEEDS_HISTORY: GestureId[] = ['clap', 'shrug', 'cheers'];
 
 /** What fires while the film runs. */
 function fired(frames: RawFrame[], sensitivity: Sensitivity = 'normal'): GestureId[] {
-  const reader = new GestureReader(Baseline.from(null), sensitivity);
+  const reader = new GestureReader(sensitivity);
   const arming = new Arming(sensitivity);
   return frames.flatMap((frame) => arming.update(reader.read(frame).gesture, frame.ts).fired ?? []);
 }
 const once = (frame: RawFrame, sensitivity: Sensitivity = 'normal') => {
-  const { gesture, debug } = new GestureReader(Baseline.from(null), sensitivity).read(frame);
+  const { gesture, debug } = new GestureReader(sensitivity).read(frame);
   return gesture ?? (debug.nearest ? `null (nearest ${debug.nearest}, off ${debug.off})` : null);
 };
 

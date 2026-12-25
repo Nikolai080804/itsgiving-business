@@ -197,21 +197,9 @@ export const SETS = {
         act: async (page) => {
           const started = Date.now();
           await page.click('text=Start camera');
-          await page.waitForSelector('.welcome-optional', { timeout: 20000 });
+          await page.waitForSelector('text=That was your first meme', { timeout: 20000 });
           console.log(`first meme ${((Date.now() - started) / 1000).toFixed(1)} s after the click on Start camera`);
           await page.waitForTimeout(600);
-        },
-      }),
-      studio('learn my face', 'stage', {
-        size: NARROW,
-        act: async (page) => {
-          await page.click('text=Start camera');
-          await page.click('text=Technical');
-          await page.click('.jobs .os-knopf:not(:disabled) >> text=Learn my face', { timeout: 20000 });
-          await page.waitForTimeout(1500);
-          console.log(await page.textContent('.learn'));
-          await page.waitForSelector('.learn [role=alert], .toasts > *', { timeout: 15000 }).catch(() => {});
-          console.log(await page.textContent('.camera'), await page.textContent('.jobs'), await page.textContent('.toasts'), await page.textContent('.facts'));
         },
       }),
     ],

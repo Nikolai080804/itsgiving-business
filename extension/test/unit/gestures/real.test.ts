@@ -1,7 +1,6 @@
 /** Real people in real photos. These count more than the built poses. */
 import { describe, expect, it } from 'vitest';
 import { Arming } from '../../../src/core/arming.ts';
-import { Baseline } from '../../../src/core/baseline.ts';
 import type { GestureId } from '../../../src/core/gestures/catalog.ts';
 import { GestureReader } from '../../../src/core/gestures/classify.ts';
 import type { RawFrame, Sensitivity } from '../../../src/core/types.ts';
@@ -12,7 +11,7 @@ const all = (key: string, id: Expected): Expected[] => REAL[key]!.map(() => id);
 
 /** Holds a photo still for three seconds. */
 function fired(frameAt: (ts: number) => RawFrame, sensitivity: Sensitivity = 'normal'): GestureId[] {
-  const reader = new GestureReader(Baseline.from(null), sensitivity);
+  const reader = new GestureReader(sensitivity);
   const arming = new Arming(sensitivity);
   const out: GestureId[] = [];
   for (let ts = 0; ts <= 3000; ts += 90) {

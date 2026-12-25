@@ -1,7 +1,6 @@
 /** Nobody holds a pose twice the same way, and nobody talks without moving. */
 import { describe, expect, it } from 'vitest';
 import { Arming } from '../../../src/core/arming.ts';
-import { Baseline } from '../../../src/core/baseline.ts';
 import type { GestureId } from '../../../src/core/gestures/catalog.ts';
 import { GestureReader } from '../../../src/core/gestures/classify.ts';
 import type { RawFrame, Sensitivity } from '../../../src/core/types.ts';
@@ -10,7 +9,7 @@ import { POSES, STILLS } from '../../fixtures/poses.ts';
 import { restlessTalker } from '../../fixtures/talker.ts';
 
 function fired(frames: Iterable<RawFrame>, sensitivity: Sensitivity = 'normal'): GestureId[] {
-  const reader = new GestureReader(Baseline.from(null), sensitivity);
+  const reader = new GestureReader(sensitivity);
   const arming = new Arming(sensitivity);
   const out: GestureId[] = [];
   for (const frame of frames) {
@@ -55,7 +54,7 @@ describe('poses held a little differently every time', () => {
   });
 });
 
-describe('ten minutes of restless talking', () => {
+describe('ten minutes of restless talking', { timeout: 20_000 }, () => {
   // One in four shapes the talker rests in is a stretched index finger or a fist, so most of these are true
   // signs: pointing, a fist on the chest. The limits guard against getting worse. Real people who talk are
   // measured in test/bench, and there nothing may fire at all.

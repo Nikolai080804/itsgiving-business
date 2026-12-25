@@ -26,6 +26,8 @@ chrome.commands.onCommand.addListener((command) => {
 
 chrome.runtime.onInstalled.addListener(({ reason }) => {
   void showState();
+  // The resting face of versions up to 0.3.2. Nothing reads it any more.
+  void chrome.storage.local.remove('baseline');
   if (reason === 'install') void chrome.tabs.create({ url: chrome.runtime.getURL('studio.html#welcome') });
 });
 chrome.runtime.onStartup.addListener(() => void showState());

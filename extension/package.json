@@ -1,6 +1,6 @@
 {
   "name": "meme-business",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "description": "Business memes for your video calls, triggered by gestures.",

@@ -121,7 +121,7 @@ export class Rig {
       source: {
         settings: async () => this.settings,
         overrides: async () => this.overrides,
-        baseline: async () => null,
+        taught: async () => [],
         mutedCharacters: async () => this.muted,
         pack: async () => {
           if (this.fails.pack) throw new Error('no pack');
@@ -134,7 +134,7 @@ export class Rig {
       media: this.media,
       sight: new Sight({
         detector: this.detector,
-        reader: { setBaseline: () => {}, setSensitivity: () => {}, setWanted: (gestures) => void (this.wanted = gestures), read: () => ({ gesture: this.pose }) },
+        reader: { setTaught: () => {}, setSensitivity: () => {}, setWanted: (gestures) => void (this.wanted = gestures), read: () => ({ gesture: this.pose }) },
         anchorsOf: (frame) => ({ ts: frame.ts, face: null }),
         onProblem: (error) => this.engine.fail(error),
       }),

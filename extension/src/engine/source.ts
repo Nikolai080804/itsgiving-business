@@ -1,13 +1,14 @@
 /** Where the engine reads the user's choices and memes from, and what it decodes ahead. */
+import type { TaughtSign } from '../core/gestures/taught.ts';
 import { mergeLibrary, type Library } from '../core/merge.ts';
 import type { MediaRef, Pack, SoundItem, UserMeme } from '../core/types.ts';
-import type { Overrides, Settings, StoredBaseline } from '../shared/settings.ts';
+import type { Overrides, Settings } from '../shared/settings.ts';
 import type { Shelf } from './media.ts';
 
 export interface Source {
   settings(): Promise<Settings>;
   overrides(): Promise<Overrides>;
-  baseline(): Promise<StoredBaseline | null>;
+  taught(): Promise<TaughtSign[]>;
   mutedCharacters(): Promise<string[]>;
   pack(): Promise<Pack>;
   userMemes(): Promise<UserMeme[]>;

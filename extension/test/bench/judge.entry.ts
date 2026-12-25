@@ -2,7 +2,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Arming } from '../../src/core/arming.ts';
-import { Baseline, BaselineCollector } from '../../src/core/baseline.ts';
 import { GestureReader } from '../../src/core/gestures/classify.ts';
 import { usedGestures } from './pack-gestures.ts';
 import { headFromBody, headFromFace } from '../../src/core/gestures/head.ts';
@@ -28,8 +27,8 @@ interface Hit {
   at: number;
 }
 
-function run(frames: RawFrame[], level: Sensitivity, baseline = Baseline.from(null)): { hits: Hit[]; seen: Record<string, number>; near: string } {
-  const reader = new GestureReader(baseline, level);
+function run(frames: RawFrame[], level: Sensitivity): { hits: Hit[]; seen: Record<string, number>; near: string } {
+  const reader = new GestureReader(level);
   reader.setWanted(used);
   const arming = new Arming(level);
   const hits: Hit[] = [];
@@ -45,14 +44,6 @@ function run(frames: RawFrame[], level: Sensitivity, baseline = Baseline.from(nu
   return { hits, seen, near };
 }
 
-/** As if "Learn my face" had been run: from the moments with the mouth shut. */
-function ownFace(frames: RawFrame[]): Baseline {
-  const collector = new BaselineCollector();
-  const faces = frames.flatMap((one) => one.face ?? []).sort((a, b) => (a.shapes.jawOpen ?? 0) - (b.shapes.jawOpen ?? 0));
-  for (const face of faces.slice(0, 80)) collector.add(face);
-  return Baseline.from(collector.finish(new Date()));
-}
-
 /**
  * A hand over the face hides it from the face model. In a call it was visible just before, in a photo never.
  * So somebody else's resting face is shown first, in the place where the body model expects the head.
@@ -61,7 +52,7 @@ function withFaceBefore(frames: RawFrame[], face: RawFace): RawFrame[] {
   const [first] = frames;
   const head = first && !first.face && first.body ? headFromBody(first.body) : null;
   if (!first || !head) return frames;
-  const from = headFromFace(face, Baseline.from(null));
+  const from = headFromFace(face);
   const move = <P extends Pt>(p: P): P => ({ ...p, x: head.eyes.x + ((p.x - from.eyes.x) * head.w) / from.w, y: head.eyes.y + ((p.y - from.eyes.y) * head.w) / from.w });
   const before = { ...first, hands: [], face: { ...face, pts: face.pts.map(move) } };
   return [...Array.from({ length: 6 }, (_, i) => ({ ...before, ts: first.ts - 600 + i * 100 })), ...frames];
@@ -84,17 +75,17 @@ function outOfStep(frames: RawFrame[], seed: number): RawFrame[] {
 }
 
 if (part('talking')) console.log('TALKING: everything here is a false alarm');
-for (const learned of part('talking') ? [false, true] : []) {
+if (part('talking')) {
   for (const level of LEVELS) {
     let minutes = 0;
     const all: string[] = [];
     for (const film of list('talking')) {
       const frames = read<RawFrame[]>('talking', film);
       minutes += (frames.at(-1)!.ts - frames[0]!.ts) / 60_000;
-      const { hits } = run(frames, level, learned ? ownFace(frames) : undefined);
+      const { hits } = run(frames, level);
       all.push(...hits.map((one) => `${one.id}@${film.slice(0, 9)}:${one.at.toFixed(0)}s`));
     }
-    console.log(`  ${learned ? 'face learned' : 'new user    '} ${level.padEnd(6)} ${(all.length / minutes).toFixed(1)}/min  ${all.join(' ')}`);
+    console.log(`  ${level.padEnd(6)} ${(all.length / minutes).toFixed(1)}/min  ${all.join(' ')}`);
   }
 }
 
@@ -140,7 +131,7 @@ const laughing = list('poses').flatMap((file) => Object.values(read<Record<strin
   .find((one) => one.face && Math.min(one.face.shapes.mouthSmileLeft ?? 0, one.face.shapes.mouthSmileRight ?? 0) > 0.7 && (one.face.shapes.jawOpen ?? 0) > 0.1);
 if (laughing && part('poses')) {
   console.log('\nGLASS: real hands moved beside a laughing face, normal');
-  const head = headFromFace(laughing.face!, Baseline.from(null));
+  const head = headFromFace(laughing.face!);
   for (const [title, folders, wanted] of [['around a glass', ['drinking', 'cheers'], 'cheers'], ['doing something else', ['stop_palm', 'arms_up', 'jaw_drop', 'shrug', 'none', 'thumb_up', 'two_thumbs_up', 'thumb_down', 'prayer'], null]] as const) {
     const others: string[] = [];
     let [right, count] = [0, 0];
@@ -148,7 +139,7 @@ if (laughing && part('poses')) {
       if (!list('poses').includes(`${folder}.json`)) continue;
       for (const [photo, frames] of Object.entries(read<Record<string, RawFrame[]>>('poses', `${folder}.json`))) {
         const source = frames.at(-1)!;
-        const from = source.face && headFromFace(source.face, Baseline.from(null));
+        const from = source.face && headFromFace(source.face);
         if (!from) continue;
         for (const hand of source.hands) {
           const palm = { x: (hand.pts[0]!.x + hand.pts[9]!.x) / 2, y: (hand.pts[0]!.y + hand.pts[9]!.y) / 2 };

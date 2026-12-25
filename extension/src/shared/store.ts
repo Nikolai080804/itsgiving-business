@@ -1,12 +1,15 @@
 /** Settings and small state in chrome.storage.local. Uploads live in IndexedDB, see library.ts. */
 import { gestureToday } from '../core/gestures/catalog.ts';
+import { FEATURES } from '../core/gestures/features.ts';
+import type { TaughtSign } from '../core/gestures/taught.ts';
 import { SPEECH } from './features.ts';
-import { DEFAULT_SETTINGS, type Overrides, type Settings, type StoredBaseline } from './settings.ts';
+import { DEFAULT_SETTINGS, type Overrides, type Settings } from './settings.ts';
 
 interface Stored {
   settings: Partial<Settings>;
   overrides: Overrides;
-  baseline: StoredBaseline | null;
+  /** Signs the user has shown in their own way. */
+  taught: TaughtSign[];
   /** Film characters the user switched off. */
   mutedCharacters: string[];
   onboarded: boolean;
@@ -14,7 +17,7 @@ interface Stored {
 
 type Key = keyof Stored;
 
-const FALLBACK: Stored = { settings: {}, overrides: {}, baseline: null, mutedCharacters: [], onboarded: false };
+const FALLBACK: Stored = { settings: {}, overrides: {}, taught: [], mutedCharacters: [], onboarded: false };
 
 async function read<K extends Key>(key: K): Promise<Stored[K]> {
   const found = await chrome.storage.local.get(key);
@@ -43,7 +46,7 @@ export const loadOverrides = async (): Promise<Overrides> => {
     return [id, today || gesture === null ? { ...rest, gesture: today ?? null } : rest];
   }));
 };
-export const loadBaseline = (): Promise<StoredBaseline | null> => read('baseline');
+export const loadTaught = async (): Promise<TaughtSign[]> => (await read('taught')).filter((one) => one.features === FEATURES && gestureToday(one.gesture) === one.gesture);
 export const loadMutedCharacters = (): Promise<string[]> => read('mutedCharacters');
 export const loadOnboarded = (): Promise<boolean> => read('onboarded');
 
@@ -53,7 +56,7 @@ export async function saveSettings(change: Partial<Settings>): Promise<Settings>
   return inForce(next);
 }
 export const saveOverrides = (overrides: Overrides): Promise<void> => chrome.storage.local.set({ overrides });
-export const saveBaseline = (baseline: StoredBaseline | null): Promise<void> => chrome.storage.local.set({ baseline });
+export const saveTaught = (taught: TaughtSign[]): Promise<void> => chrome.storage.local.set({ taught });
 export const saveMutedCharacters = (mutedCharacters: string[]): Promise<void> => chrome.storage.local.set({ mutedCharacters });
 export const saveOnboarded = (): Promise<void> => chrome.storage.local.set({ onboarded: true });
 

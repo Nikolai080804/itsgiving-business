@@ -4,7 +4,7 @@
  */
 import type { Pt, RawFace, RawFrame } from './types.ts';
 
-/** Nose, forehead, lips, eyes, corners of the mouth, temples, chin and cheeks: see gestures/head.ts and baseline.ts. */
+/** Nose, forehead, lips, eyes, corners of the mouth, temples, chin and cheeks: see gestures/head.ts. */
 const NEEDED = [1, 10, 13, 14, 33, 61, 127, 152, 234, 263, 291, 356, 454];
 const FACE_POINTS = 478;
 

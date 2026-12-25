@@ -1,16 +1,15 @@
 /** From camera picture to "this pose is being held": runs the detector, reads the gesture, times the hold. */
 import { toSmall } from '../core/recording.ts';
 import { Arming } from '../core/arming.ts';
-import { Baseline } from '../core/baseline.ts';
 import type { GestureId } from '../core/gestures/catalog.ts';
+import type { TaughtSign } from '../core/gestures/taught.ts';
 import type { Pt, RawFrame, Sensitivity } from '../core/types.ts';
 import type { Anchors } from '../shared/protocol.ts';
-import type { StoredBaseline } from '../shared/settings.ts';
 import { gapWhileDrawing, HANDS_LAST_MS, type Detector, type Parts } from './pace.ts';
 
 /** The part of core/gestures that this file needs. */
 export interface Reader {
-  setBaseline(baseline: Baseline): void;
+  setTaught(signs: readonly TaughtSign[]): void;
   setSensitivity(sensitivity: Sensitivity): void;
   setWanted(gestures: ReadonlySet<string>): void;
   read(frame: RawFrame): { gesture: GestureId | null };
@@ -90,10 +89,14 @@ export class Sight {
     return now - this.#handsAt <= HANDS_LAST_MS;
   }
 
-  configure(sensitivity: Sensitivity, baseline: StoredBaseline | null): void {
+  configure(sensitivity: Sensitivity): void {
     this.#o.reader.setSensitivity(sensitivity);
-    this.#o.reader.setBaseline(Baseline.from(baseline));
     this.#arming.setSensitivity(sensitivity);
+  }
+
+  /** Signs the user has shown in their own way. */
+  teach(signs: readonly TaughtSign[]): void {
+    this.#o.reader.setTaught(signs);
   }
 
   /** Gestures that belong to a meme. Others are not looked for. */
