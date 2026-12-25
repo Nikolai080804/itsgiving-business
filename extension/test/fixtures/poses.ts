@@ -140,6 +140,7 @@ export const VARIANTS: [GestureId, string, Motion][] = [
   ['thumb_down', 'beside the head', { hands: [{ side: 'Left', at: [1.3, -0.28], curl: 1, thumb: 'side', roll: -80, shape: 'Thumb_Down' }] }],
   ['thumb_down', 'with the chin on the other hand', { hands: [...(POSES.thumb_down as PoseSpec).hands!, chinOnFist] }],
   ['point', 'with the other hand at the headset', { hands: [...(POSES.point as PoseSpec).hands!, atHeadset] }],
+  ['side_eye', 'with the head turned along a little', { face: { turn: -0.13, shapes: gaze('Left', 0.95) } }],
   ['side_eye', 'to the other side', { face: { shapes: gaze('Right', 0.85) } }],
   ['shrug', 'when the shoulders are not visible', { hands: pair({ side: 'Right', at: [-1.6, 1.45], roll: -60, yaw: 20, pitch: 25, spread: 9 }), body: null }],
 ];

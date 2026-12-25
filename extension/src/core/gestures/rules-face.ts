@@ -18,7 +18,7 @@ export const sideEye = (s: Scene, head: Head): number => withFace(s, (f) => all(
   // People who talk stay below 0.35 nearly all the time. A real look to the side reaches 0.8 to 1.
   atLeast(Math.abs(f.gaze), 0.58, 0.2),
   // Reading a second screen turns the head along with the eyes. Turned the other way, the eyes just
-  // stay on the camera.
-  atMost(Math.abs(head.turn), 0.11, 0.06),
+  // stay on the camera. Eyes that go all the way take the head along a little.
+  atMost(Math.abs(head.turn), 0.11 + 0.3 * Math.max(0, Math.abs(f.gaze) - 0.82), 0.06),
   atMost(f.lookDown, 0.4, 0.2), atMost(f.jaw, 0.25, 0.15), atMost(f.smile, 0.6, 0.3), holds(!f.talking),
 ));
