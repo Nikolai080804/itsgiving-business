@@ -97,17 +97,17 @@ test('the gesture check asks for every gesture and saves what the camera saw as 
   await expect(start).toBeEnabled({ timeout: 60_000 });
   await start.click();
   const box = studio.locator('.check');
-  await expect(box).toContainText('1 of 12');
+  await expect(box).toContainText('1 of 13');
   // The person in front of the camera holds two finger guns all the time, so that one may be seen at once.
-  for (let i = 2; !/index fingers at the camera|Got it/.test((await box.textContent())!) && i < 12; i++) {
+  for (let i = 2; !/index fingers at the camera|Got it/.test((await box.textContent())!) && i < 13; i++) {
     await box.getByRole('button', { name: 'Skip' }).click();
-    await expect(box).toContainText(`${i} of 12`);
+    await expect(box).toContainText(`${i} of 13`);
   }
   await expect(box).toContainText('Got it.', { timeout: 8000 });
   await studio.screenshot({ path: 'test-results/gesture-check.png' });
   await expect(async () => {
     if (await box.count()) await box.getByRole('button', { name: 'Skip' }).click({ timeout: 500 });
-    await expect(studio.getByText('1 of 12 seen.')).toBeVisible({ timeout: 100 });
+    await expect(studio.getByText('1 of 13 seen.')).toBeVisible({ timeout: 100 });
   }).toPass({ timeout: 30_000 });
   await studio.screenshot({ path: 'test-results/gesture-check-done.png' });
   const [file] = await Promise.all([studio.waitForEvent('download'), studio.getByRole('button', { name: 'Save report' }).click()]);

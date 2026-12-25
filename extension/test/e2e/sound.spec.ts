@@ -31,7 +31,7 @@ test.describe('sounds on', () => {
 });
 
 test.describe('sounds off', () => {
-  test.use({ start: { gestures: false } });
+  test.use({ start: { gestures: false, sounds: false } });
 
   test('the mic is not touched', async ({ call }) => {
     await call.join();

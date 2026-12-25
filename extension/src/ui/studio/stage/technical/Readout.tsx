@@ -14,7 +14,7 @@ export function Readout({ stage, technical, library }: { stage: Stage; technical
   const facts = useRef<HTMLDListElement>(null);
   const { watch, status } = stage;
 
-  // Written straight into the page: twelve bars, ten times a second, are not worth a new build of the page each time.
+  // Written straight into the page: a dozen bars, ten times a second, are not worth a new build of the page each time.
   useEffect(() => {
     const rows = new Map([...(list.current?.children ?? [])].map((row) => [(row as HTMLElement).dataset.id!, row as HTMLElement]));
     const show = (id: string, share: number) => {
