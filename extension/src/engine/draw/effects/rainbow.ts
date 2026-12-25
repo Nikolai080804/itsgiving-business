@@ -26,9 +26,13 @@ interface Arc {
 
 /** High enough to clear the hair, wide enough to stand on both sides of the shoulders. Unmirrored. */
 function arcAround({ w, h, u, face }: Pass): Arc {
-  const y = Math.max(face.y + face.h * 1.7, h * 0.86);
   const band = u * 0.2;
-  return { x: clamp(face.x + face.w / 2, w * 0.38, w * 0.62), y, r: Math.min(y - h * 0.03 - band / 2, w * 0.44), band };
+  const highest = h * 0.03 + band / 2;
+  const ground = Math.max(face.y + face.h * 1.7, h * 0.86);
+  const r = Math.min(ground - highest, w * 0.44);
+  // In a narrow picture the bow is small. Then it goes over the head and not through the chest.
+  const top = Math.max(highest, face.y - face.h * 0.45);
+  return { x: clamp(face.x + face.w / 2, w * 0.38, w * 0.62), y: Math.min(ground, top + r), r, band };
 }
 
 let paper: OffscreenCanvas | null = null;
@@ -124,9 +128,12 @@ export function rainbow(c: Pass, _scene: EffectScene, { elapsed, remaining }: Ac
   // After the rain: the room goes down a little, so that the light has something to stand against.
   ctx.globalCompositeOperation = 'multiply';
   ctx.globalAlpha = smooth(0, 500, elapsed) * leave;
-  const rain = ctx.createLinearGradient(0, 0, 0, h);
-  rain.addColorStop(0, fade(C.navy2, 0.62));
-  rain.addColorStop(1, fade(C.navy2, 0.3));
+  const [x, y] = [c.px(face.x + face.w / 2), face.y + face.h * 0.6];
+  // Less on the face: people still want to see who is talking.
+  const rain = ctx.createRadialGradient(x, y, face.h * 0.35, x, y, face.h * 2.1);
+  rain.addColorStop(0, fade(C.navy2, 0.16));
+  rain.addColorStop(0.45, fade(C.navy2, 0.46));
+  rain.addColorStop(1, fade(C.navy2, 0.6));
   ctx.fillStyle = rain;
   ctx.fillRect(0, 0, w, h);
   const [cut = 0] = glide(c.memo, 'cut', [c.hasPerson ? 1 : 0], elapsed, 130);

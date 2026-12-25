@@ -227,14 +227,20 @@ export class Stage {
 
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    // Only for bills that roll over themselves, the others are in order already.
+    // Paper that rolls over itself: first what is solid, which hides what is behind it. Then the soft edges,
+    // which hide nothing. In one go an edge would cut a hole into the paper behind it.
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
     gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.bindVertexArray(this.#sheet);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.#list);
     gl.bufferData(gl.ARRAY_BUFFER, this.#data.subarray(0, list.length * FLOATS), gl.DYNAMIC_DRAW);
-    gl.drawElementsInstanced(gl.TRIANGLES, COLUMNS * ROWS * 6, gl.UNSIGNED_SHORT, 0, list.length);
+    for (const core of [true, false]) {
+      gl.uniform1f(at('uCore'), core ? 1 : 0);
+      gl.depthMask(core);
+      gl.drawElementsInstanced(gl.TRIANGLES, COLUMNS * ROWS * 6, gl.UNSIGNED_SHORT, 0, list.length);
+    }
+    gl.depthMask(true); // otherwise the next clear would leave the depth as it is
     gl.bindVertexArray(null);
   }
 }

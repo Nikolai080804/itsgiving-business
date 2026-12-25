@@ -67,7 +67,7 @@ try {
     return route.fulfill({ contentType: types[extname(file)] ?? 'application/octet-stream', body: readFileSync(file) });
   };
 
-  browser = await chromium.launch({ channel: 'chromium', headless: true, args: flag('soft') ? [] : ['--use-angle=metal', '--ignore-gpu-blocklist', '--enable-gpu-rasterization'] });
+  browser = await chromium.launch({ channel: 'chromium', headless: true, args: flag('soft') ? ['--disable-gpu'] : ['--use-angle=metal', '--ignore-gpu-blocklist', '--enable-gpu-rasterization'] });
   const page = await browser.newPage();
   page.on('pageerror', (e) => console.error(`[page] ${e.message}`));
   page.on('console', (m) => m.type() === 'warning' && !/GL Driver Message|OpenGL error checking/.test(m.text()) && console.warn(`[page] ${m.text()}`));

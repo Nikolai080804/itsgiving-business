@@ -1,7 +1,10 @@
-/** The party without a graphics card: the same flight and the same lamps, flat bills, no blur. */
+/**
+ * The party without a graphics card: the same flight and the same lamps, but no blur. Every bill is a row
+ * of narrow strips, enough to see it bend. Bills close to the camera are left out: sharp, they look like posters.
+ */
 import { clamp, DEG, rand, TAU } from '../motion.ts';
 import type { Pass } from '../pass.ts';
-import { BILL_H, seenAt, turn, type Depth, type Flight } from './flight.ts';
+import { BILL_H, seenAt, turn, type Bill, type Flight, type Vec3 } from './flight.ts';
 import type { Moment } from './stage.ts';
 import type { BillTextures } from './textures.ts';
 
@@ -11,7 +14,8 @@ const css = ([r, g, b]: readonly [number, number, number], alpha: number): strin
 export function plainRoom(c: Pass, m: Moment): void {
   const { ctx, w, h } = c;
   ctx.save();
-  ctx.fillStyle = `rgba(6, 6, 16, ${0.3 * m.on})`;
+  // A dark room is dark enough.
+  ctx.fillStyle = `rgba(6, 6, 16, ${0.34 * Math.min(1, brightness(c) * 2.4) * m.on})`;
   ctx.fillRect(0, 0, w, h);
   // Soft light brightens what is there and leaves black black.
   ctx.globalCompositeOperation = 'overlay';
@@ -41,26 +45,82 @@ export function plainRoom(c: Pass, m: Moment): void {
   ctx.restore();
 }
 
-export function plainBills(c: Pass, flight: Flight, { front, back }: BillTextures, depths: readonly Depth[], fade: number): void {
+const STRIPS = 7;
+
+interface Strip {
+  /** Number of the strip, along the bill. */
+  i: number;
+  start: Vec3;
+  end: Vec3;
+  normal: Vec3;
+}
+
+/** Paper bends but does not stretch: along the bend strip by strip, each one starts where the last one ends. */
+function stripsOf(b: Bill): Strip[] {
+  const edges: [number, number][] = [[0, 0]];
+  const angles: number[] = [];
+  for (let i = 0; i < STRIPS; i++) {
+    const at = (i + 0.5) / STRIPS - 0.5;
+    const angle = b.bend * at + b.wave * Math.sin(at * 6.3 + b.seed * 6);
+    const [x, z] = edges[i]!;
+    angles.push(angle);
+    edges.push([x + Math.cos(angle) / STRIPS, z + Math.sin(angle) / STRIPS]);
+  }
+  const middle = edges[Math.floor(STRIPS / 2)]!;
+  const points = edges.map(([x, z]) => turn(b.q, [x - middle[0], 0, z - middle[1]]).map((d, k) => d + b.p[k]!) as Vec3);
+  return angles
+    .map((angle, i) => ({ i, start: points[i]!, end: points[i + 1]!, normal: turn(b.q, [-Math.sin(angle), 0, Math.cos(angle)]) }))
+    .sort((one, other) => one.start[2] + one.end[2] - other.start[2] - other.end[2]);
+}
+
+let probe: OffscreenCanvasRenderingContext2D | null = null;
+
+/** How bright the camera picture was when the party began, 0 to 1. Paper is never brighter than its room. */
+const brightness = (c: Pass): number => (c.memo['bright'] ??= measured(c)) as number;
+
+function measured(c: Pass): number {
+  probe ??= new OffscreenCanvas(8, 8).getContext('2d', { willReadFrequently: true });
+  if (!probe) return 0.5;
+  probe.drawImage(c.frame, 0, 0, 8, 8);
+  const { data } = probe.getImageData(0, 0, 8, 8);
+  let sum = 0;
+  for (let i = 0; i < data.length; i += 4) sum += 0.3 * data[i]! + 0.6 * data[i + 1]! + 0.1 * data[i + 2]!;
+  return sum / 64 / 255;
+}
+
+export function plainBills(c: Pass, flight: Flight, { front, back }: BillTextures, fade: number): void {
   const { ctx, w, h } = c;
   const { room } = flight;
   const unit = w / room.w;
   const way = c.mirrored ? -1 : 1;
-  const list = flight.bills.filter((b) => depths.includes(b.depth)).sort((a, b) => a.p[2] - b.p[2]);
+  const dark = 0.42 * (1 - Math.min(1, brightness(c) * 1.8));
+  const list = flight.bills.filter((b) => b.depth === 'among').sort((a, b) => a.p[2] - b.p[2]);
+  ctx.save();
+  ctx.globalAlpha = fade;
+  const seen = (p: Vec3): [number, number] => {
+    const s = seenAt(room, p[2]) * unit;
+    return [w / 2 + p[0] * s * way, h / 2 - p[1] * s];
+  };
   for (const b of list) {
-    const s = seenAt(room, b.p[2]) * unit;
-    const ex = turn(b.q, [1, 0, 0]);
-    const ey = turn(b.q, [0, -BILL_H, 0]);
-    const n = turn(b.q, [0, 0, 1]);
-    const showsFront = n[2] > 0;
-    ctx.save();
-    ctx.globalAlpha = fade;
-    ctx.transform(ex[0] * s * way, -ex[1] * s, ey[0] * s * way, -ey[1] * s, w / 2 + b.p[0] * s * way, h / 2 - b.p[1] * s);
-    // Seen from behind or in the mirrored preview the picture would be back to front.
-    if (showsFront === c.mirrored) ctx.scale(-1, 1);
-    ctx.drawImage(showsFront ? front : back, -0.5, -0.5, 1, 1);
-    ctx.fillStyle = `rgba(8, 10, 14, ${clamp(0.72 - 0.55 * Math.abs(n[2]) - 0.12 * n[1], 0, 0.8)})`;
-    ctx.fillRect(-0.5, -0.5, 1, 1);
-    ctx.restore();
+    const down = turn(b.q, [0, -BILL_H, 0]);
+    for (const { i, start, end, normal } of stripsOf(b)) {
+      const s = seenAt(room, (start[2] + end[2]) / 2) * unit;
+      const [x0, y0] = seen(start);
+      const [x1, y1] = seen(end);
+      const showsFront = normal[2] > 0;
+      const picture = showsFront ? front : back;
+      // Seen from behind or in the mirrored preview the picture would be back to front.
+      const turned = showsFront === c.mirrored;
+      const wide = picture.width / STRIPS;
+      ctx.save();
+      // One strip is 1 wide and 1 high here, a little wider so that no gap shows between two of them.
+      ctx.transform(x1 - x0, y1 - y0, down[0] * s * way, -down[1] * s, (x0 + x1) / 2, (y0 + y1) / 2);
+      if (turned) ctx.scale(-1, 1);
+      ctx.drawImage(picture, (turned ? STRIPS - 1 - i : i) * wide, 0, wide, picture.height, -0.53, -0.5, 1.06, 1);
+      ctx.fillStyle = `rgba(8, 10, 14, ${clamp(0.66 - 0.55 * Math.abs(normal[2]) - 0.12 * normal[1] + dark, 0, 0.85)})`;
+      ctx.fillRect(-0.53, -0.5, 1.06, 1);
+      ctx.restore();
+    }
   }
+  ctx.restore();
 }

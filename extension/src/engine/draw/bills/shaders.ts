@@ -132,6 +132,7 @@ out vec3 vNormal;
 out vec3 vAt;
 out vec2 vMove;       // pixels during the exposure
 out float vSoft;      // pixels
+flat out vec2 vPer;   // share of the bill per pixel, seen from the front
 flat out vec4 vExtra;
 out float vHere;
 
@@ -145,7 +146,8 @@ vec4 seen(vec3 p) {
 void main() {
   float away = uRoom.z - aPlace.z;
   float perPixel = away / uRoom.z * uRoom.x / uSize.x;   // bills per pixel here
-  float soft = 0.75 + uLens * abs(aPlace.z) / away;
+  float off = aPlace.z / away;
+  float soft = 0.75 + uLens * (off > 0.0 ? off * (1.0 + 0.45 * off) : -off);
   float fast = length(aSpeed.xyz) * uShutter / perPixel;
   // The sheet is larger than the paper, so that its blurred edge has somewhere to go.
   vec2 margin = min(vec2(0.6), (soft * 1.6 + fast * 0.55 + 1.5) * perPixel / BILL);
@@ -181,6 +183,7 @@ void main() {
   vNormal = turn(aTurn, normal);
   vAt = p;
   vSoft = soft;
+  vPer = perPixel / BILL;
   vExtra = aExtra;
   vHere = aPlace.w;
   now.z = (clamp(1.0 - now.w / (uRoom.z * 2.4), 0.0, 1.0) * -1.9 + 0.95) * now.w;
@@ -193,11 +196,13 @@ uniform sampler2D uBack;
 uniform sampler2D uPerson;
 uniform float uCut;        // 1 when the person's outline can be trusted
 uniform vec3 uRoom;
+uniform float uCore;       // 1 draws the solid part of the bills, 0 the soft fringe around it
 in vec2 vUv;
 in vec3 vNormal;
 in vec3 vAt;
 in vec2 vMove;
 in float vSoft;
+flat in vec2 vPer;
 flat in vec4 vExtra;
 in float vHere;
 out vec4 outColour;
@@ -207,12 +212,18 @@ const int TAPS = 7;
 void main() {
   vec2 dx = dFdx(vUv), dy = dFdy(vUv);
   vec2 pixel = vec2(length(vec2(dx.x, dy.x)), length(vec2(dx.y, dy.y)));
+  // Where the paper turns away from the camera these numbers explode.
+  pixel = min(pixel, vPer * 8.0);
   vec2 blur = pixel * vSoft + 1e-5;
   vec2 smear = dx * vMove.x + dy * vMove.y;
+  smear *= min(1.0, 0.5 / max(length(smear), 1e-4));
 
   vec3 look = normalize(vec3(0.0, 0.0, uRoom.z) - vAt);
   vec3 n = normalize(vNormal);
-  bool front = dot(n, look) > 0.0;
+  float facing = dot(n, look);
+  bool front = facing > 0.0;
+  // The outline of a bend is as soft as the edge of the paper.
+  float turned = smoothstep(0.0, 1.0, abs(facing) / (fwidth(facing) * (vSoft + 0.5) + 1e-5));
   // Used money is never flat: soft dents all over and the fold in the middle.
   vec2 dent = vec2(noise(vUv * vec2(7.0, 3.0) + vExtra.y * 90.0), noise(vUv * vec2(6.0, 3.4) + vExtra.y * 50.0 + 9.0)) - 0.5;
   dent += (vec2(noise(vUv * vec2(23.0, 10.0) + vExtra.y * 30.0), noise(vUv * vec2(21.0, 11.0) - vExtra.y * 70.0)) - 0.5) * 0.45;
@@ -237,9 +248,10 @@ void main() {
     ink += linear(seen) * c;
     cover += c;
   }
-  if (cover < 0.05) discard;
+  float solid = cover / float(TAPS) * turned;
+  if (solid < 0.01 || (solid > 0.92) != (uCore > 0.5)) discard;
   vec3 paper = ink / cover;
-  float alpha = cover / float(TAPS) * vHere;
+  float alpha = solid * vHere;
 
   // The light the camera picture already has, first of all on the face: that is what stands next to the bills.
   vec2 uv = gl_FragCoord.xy / uSize;

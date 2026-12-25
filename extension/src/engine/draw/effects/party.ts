@@ -81,9 +81,8 @@ export function party(c: Pass, scene: EffectScene, active: ActiveScene): void {
 
   if (!stage) {
     plainRoom(c, moment);
-    if (c.till.textures) plainBills(c, flight, c.till.textures, ['among'], fade);
+    if (c.till.textures) plainBills(c, flight, c.till.textures, fade);
     card?.();
-    if (c.till.textures) plainBills(c, flight, c.till.textures, ['near'], fade);
     return;
   }
   const ahead = Math.max(0, elapsed / 1000 - flight.steps / 120);

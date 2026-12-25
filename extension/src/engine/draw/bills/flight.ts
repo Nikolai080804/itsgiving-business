@@ -74,7 +74,7 @@ const THROWN = 46;
 const THROW_MS = 620;
 const RAIN_FROM_MS = 420;
 /** The last bill needs this long to leave the picture. */
-const FALL_OUT_MS = 2300;
+const FALL_OUT_MS = 1550;
 const MAX_BILLS = 110;
 
 const cross = (a: Vec3, b: Vec3): Vec3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -102,7 +102,9 @@ export function startFlight(room: Room, seed: number, total: number): Flight {
 
 function made(f: Flight, id: number, depth: Depth, p: Vec3, v: Vec3, spin: number): Bill {
   const r = (k: number): number => rand(f.seed, id + k);
-  const rest = lerp(-0.9, 0.9, r(3)) + (r(4) < 0.18 ? Math.sign(r(5) - 0.5) * 1.1 : 0);
+  // Close to the camera a rolled up bill looks like a hose, so those are nearly flat.
+  const near = depth === 'near';
+  const rest = lerp(-0.9, 0.9, r(3)) * (near ? 0.5 : 1) + (r(4) < 0.18 && !near ? Math.sign(r(5) - 0.5) * 1.1 : 0);
   return {
     p,
     v,
@@ -220,7 +222,7 @@ function move(b: Bill, room: Room, t: number): void {
   b.q = q.map((k) => k / size) as Quat;
 
   // The air folds the paper back, and it springs again when the pressure is gone.
-  const pushed = clamp(b.rest - 0.065 * press, -2.6, 2.6);
+  const pushed = clamp(b.rest - (b.depth === 'near' ? 0.03 : 0.065) * press, -2.6, 2.6);
   b.bend += (pushed - b.bend) * (1 - Math.exp(-STEP / 0.07));
 }
 

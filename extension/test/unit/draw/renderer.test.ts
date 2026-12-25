@@ -17,6 +17,7 @@ class FakeContext {
         if (key === 'measureText') return (text: string) => ({ width: text.length * 50 });
         // Gradients and pixel buffers are handed back to the drawing code, so they must exist.
         if (/^create(Linear|Radial|Conic)Gradient$/.test(key)) return () => ({ addColorStop: () => {} });
+        if (key === 'getImageData') return (_x: number, _y: number, w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) });
         if (key === 'createImageData') return (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) });
         return (...args: unknown[]) => {
           if (key === 'fillText') target.texts.push(String(args[0]));
