@@ -33,6 +33,8 @@ const NOTHING: LookResult = { read: false, fired: null, held: null };
 const EVERYTHING: Parts = { face: true, hands: true, body: true };
 /** Anchors older than this no longer say where the face is. */
 const ANCHORS_LAST_MS = 1000;
+/** How long after a hand was seen another one is expected. Clapping hands are lost again and again. */
+const HANDS_LAST_MS = 1200;
 const GIVE_UP_AFTER = 3;
 const RETRY_MS = 15_000;
 
@@ -63,6 +65,7 @@ export class Sight {
   #arming = new Arming('normal');
   #anchors: Anchors = noAnchors(0);
   #lastLookAt = -Infinity;
+  #handsAt = -Infinity;
   #failures = 0;
   #failed = false;
   #retryAt = -Infinity;
@@ -79,6 +82,11 @@ export class Sight {
 
   get averageMs(): number {
     return this.#o.detector.averageMs;
+  }
+
+  /** Hands are in the picture, or were a moment ago. */
+  attentive(now: number): boolean {
+    return now - this.#handsAt <= HANDS_LAST_MS;
   }
 
   configure(sensitivity: Sensitivity, baseline: StoredBaseline | null): void {
@@ -134,6 +142,7 @@ export class Sight {
       throw error;
     }
     this.#anchors = this.#o.anchorsOf(frame);
+    if (frame.hands.length) this.#handsAt = now;
     if (!o.read) return NOTHING;
     const { fired, held, progress } = this.#arming.update(this.#o.reader.read(atReadingWidth(frame)).gesture, frame.ts);
     this.gesture = held && { id: held, progress };

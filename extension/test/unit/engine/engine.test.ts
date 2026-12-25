@@ -366,6 +366,14 @@ describe('pictures', () => {
     expect(rig.frame().pauseMs).toBeUndefined();
     rig.detector.averageMs = 80;
     expect(rig.frame().pauseMs).toBe(200);
+    // A hand comes into the picture: something may be about to happen. Shortly after it is gone, all is quiet again.
+    rig.hands = 1;
+    expect(rig.frame().pauseMs).toBe(64);
+    rig.hands = 0;
+    rig.t += 500;
+    expect(rig.frame().pauseMs).toBe(64);
+    rig.t += 1000;
+    expect(rig.frame().pauseMs).toBe(200);
   });
 
   it('closes the pictures of memes when the engine is closed', async () => {

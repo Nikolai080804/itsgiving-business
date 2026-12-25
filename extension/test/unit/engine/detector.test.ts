@@ -146,6 +146,19 @@ describe('Pace', () => {
     expect(pace.averageMs).toBeCloseTo(55);
   });
 
+  it('looks at the body every time while hands are in the picture, even when slow', () => {
+    const pace = new Pace();
+    pace.add(35, 20);
+    expect([pace.bodyIsDue(true), pace.bodyIsDue(true), pace.bodyIsDue(true)]).toEqual([true, true, true]);
+    expect([pace.bodyIsDue(), pace.bodyIsDue()]).toEqual([false, true]);
+  });
+
+  it('looks more often while hands are in the picture', () => {
+    expect(pauseFor(20, true)).toBe(25);
+    expect(pauseFor(50, true)).toBe(40);
+    expect(pauseFor(900, true)).toBe(200);
+  });
+
   it('asks for longer pauses only when slow', () => {
     expect(pauseFor(45)).toBeUndefined();
     expect(pauseFor(60)).toBe(150);

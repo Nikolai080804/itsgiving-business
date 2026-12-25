@@ -1,6 +1,6 @@
 import type { GestureId } from '../../../src/core/gestures/catalog.ts';
 import { seededRandom } from '../../../src/core/picker.ts';
-import type { MemeReaction, Pack, RawFrame, SoundItem } from '../../../src/core/types.ts';
+import type { MemeReaction, Pack, RawFrame, RawHand, SoundItem } from '../../../src/core/types.ts';
 import { Engine } from '../../../src/engine/engine.ts';
 import { MediaStore } from '../../../src/engine/media.ts';
 import type { Detector, Parts } from '../../../src/engine/pace.ts';
@@ -12,10 +12,14 @@ import { asBitmap, FakeBitmap, pack as emptyPack } from './helpers.ts';
 
 export type Result = Extract<EngineMessage, { igb: 'result' }>;
 
+const hand = (): RawHand => ({ pts: Array.from({ length: 21 }, () => ({ x: 0, y: 0 })), side: 'Left', shape: 'None', shapeScore: 0 });
+
 /** A page, a camera and a bridge around a real engine whose models, canvas and files are fakes. */
 export class Rig {
   t = 1000;
   pose: GestureId | null = null;
+  /** Hands in the picture. */
+  hands = 0;
   sent: EngineMessage[] = [];
   commands: BridgeCommand[] = [];
   settings: Settings;
@@ -60,7 +64,7 @@ export class Rig {
       look(source, now, parts): RawFrame {
         rig.looks.push(parts);
         if (rig.fails.look) throw new Error('look failed');
-        return { ts: Math.round(now), w: source.width, h: source.height, face: null, hands: [], body: null };
+        return { ts: Math.round(now), w: source.width, h: source.height, face: null, hands: Array.from({ length: rig.hands }, hand), body: null };
       },
       person(_source, _now, use) {
         rig.masks++;

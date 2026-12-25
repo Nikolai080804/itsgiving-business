@@ -165,9 +165,9 @@ export class Frames {
 
   /** How long the page may wait before the next picture. Undefined keeps its own rhythm. */
   #pause(): number | undefined {
-    const { on, settings, sight } = this.#o;
+    const { now, on, settings, sight } = this.#o;
     if (!on()) return PAUSE_OFF_MS;
     if (!settings().gestures) return settings().voice ? PAUSE_SPEECH_MS : PAUSE_POPUP_MS;
-    return sight.state === 'ready' ? pauseFor(sight.averageMs) : PAUSE_SPEECH_MS;
+    return sight.state === 'ready' ? pauseFor(sight.averageMs, sight.attentive(now())) : PAUSE_SPEECH_MS;
   }
 }

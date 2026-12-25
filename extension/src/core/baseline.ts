@@ -92,15 +92,12 @@ export class BaselineCollector {
     return { version: 1, made: now.toISOString(), samples: this.n, mean, sigma };
   }
 
-  /** The two ways this goes wrong: a face in mid expression, or fidgeting. */
+  /** Only what the gestures measure against: the closed mouth and where the head usually points. */
   warnings(): string[] {
     const { mean, sigma } = this.stats();
-    const of = (name: string) => mean[name] ?? 0;
     const out: string[] = [];
-    if (of('jawOpen') > 0.3) out.push('Your mouth looks open. Try again without talking.');
-    if (Math.max(of('noseSneerLeft'), of('noseSneerRight')) > 0.15) out.push('Your nose was scrunched up. Try again with a bored face.');
-    if (Math.max(of('browInnerUp'), of('browOuterUpLeft')) > 0.35) out.push('Your eyebrows were up. Relax them and try again.');
-    if (Object.values(sigma).filter((v) => v >= SIGMA_CEIL).length > 12) out.push('You moved a lot. Sit still and try again.');
+    if ((mean.jawOpen ?? 0) > 0.3) out.push('Your mouth looks open. Try again without talking.');
+    if (Math.max(sigma.turn_signed ?? 0, sigma.nod ?? 0) > 0.06) out.push('Your head moved a lot. Look at the screen and try again.');
     return out;
   }
 

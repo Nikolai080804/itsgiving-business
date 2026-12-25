@@ -60,14 +60,16 @@ describe('BaselineCollector', () => {
     expect(calibrate(() => ({}), 30).finish(NOW)).not.toBeNull();
   });
 
-  it('warns about an open mouth, a scrunched nose, raised brows and fidgeting', () => {
+  it('warns about an open mouth and a moving head', () => {
     expect(calibrate(() => ({})).warnings()).toEqual([]);
-    expect(calibrate(() => ({ shapes: { jawOpen: 0.5 } })).warnings()[0]).toMatch(/mouth/);
-    expect(calibrate(() => ({ shapes: both('noseSneer', 0.3) })).warnings()[0]).toMatch(/nose/);
-    expect(calibrate(() => ({ shapes: { browInnerUp: 0.6 } })).warnings()[0]).toMatch(/eyebrows/);
-    const names = ['browDown', 'mouthFrown', 'mouthUpperUp', 'eyeSquint', 'eyeBlink', 'eyeWide', 'cheekSquint'];
-    const fidget = calibrate((i) => ({ shapes: Object.assign({}, ...names.map((n) => both(n, i % 2 ? 0.3 : 0))) }));
-    expect(fidget.warnings().join(' ')).toMatch(/moved a lot/);
-    for (const text of fidget.warnings()) expect(text).not.toMatch(/[–—]/);
+    expect(calibrate(() => ({ shapes: { jawOpen: 0.5 } })).warnings()).toEqual([expect.stringMatching(/mouth/)]);
+    expect(calibrate((i) => ({ turn: i % 2 ? 0.15 : -0.05 })).warnings()).toEqual([expect.stringMatching(/head moved/)]);
+    expect(calibrate((i) => ({ nod: i % 2 ? 0.15 : -0.05 })).warnings()).toEqual([expect.stringMatching(/head moved/)]);
+  });
+
+  it('says nothing about brows and nose, which no gesture depends on', () => {
+    // From a camera that looks up at a face, relaxed brows seem raised by 0.24 to 0.31 and by up to 0.9 now and then.
+    const fromBelow = calibrate((i) => ({ shapes: { browInnerUp: 0.4, ...both('browOuterUp', i % 5 ? 0.31 : 0.9), ...both('noseSneer', 0.2) } }));
+    expect(fromBelow.warnings()).toEqual([]);
   });
 });

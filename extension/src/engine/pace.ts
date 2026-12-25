@@ -42,16 +42,22 @@ export class Pace {
     return (this.#rest ?? 0) + (this.#body ?? 0);
   }
 
-  /** Every time on a fast computer, every second time on a slow one. */
-  bodyIsDue(): boolean {
-    this.#skipped = this.averageMs > SLOW_MS && !this.#skipped;
+  /** Every time on a fast computer, every second time on a slow one. `needed`: hands are in the picture. */
+  bodyIsDue(needed = false): boolean {
+    this.#skipped = !needed && this.averageMs > SLOW_MS && !this.#skipped;
     return !this.#skipped;
   }
 }
 
-/** Pause the hook is asked for while nothing is shown. Undefined keeps its own rhythm. */
-export const pauseFor = (averageMs: number): number | undefined =>
-  averageMs > SLOW_MS ? Math.min(400, Math.round(averageMs * 2.5)) : undefined;
+/**
+ * Pause the hook is asked for while nothing is shown. Undefined keeps its own rhythm.
+ * `attentive`: hands are in the picture, so a gesture may be on its way. A clap lasts a third of a second, and
+ * at five looks a second nobody sees it. That costs power, but only for as long as the hands are there.
+ */
+export function pauseFor(averageMs: number, attentive = false): number | undefined {
+  if (attentive) return Math.round(Math.min(200, Math.max(25, averageMs * 0.8)));
+  return averageMs > SLOW_MS ? Math.min(400, Math.round(averageMs * 2.5)) : undefined;
+}
 
 /** Time between two looks while something is drawn. `follows`: the picture hangs on the face or the hands. */
 export function gapWhileDrawing(averageMs: number, follows: boolean): number {
