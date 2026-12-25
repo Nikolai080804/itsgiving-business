@@ -10,7 +10,7 @@ import type { Stage } from './useStage.ts';
 const LEARN_MS = 7000;
 /** A slow computer sees fewer pictures per second and gets this much longer to see enough. */
 const EXTRA_MS = 8000;
-const NOT_SEEN = 'Your face was not in the picture long enough. Sit in front of the camera and try again.';
+const NOT_SEEN = 'Your face was not seen long enough. Sit in front of the camera and try again.';
 
 type Step = { name: 'idle' } | { name: 'running'; /** 0 in the extra time. */ left: number } | { name: 'problem'; text: string; result: StoredBaseline | null };
 
@@ -38,7 +38,7 @@ export function useLearnFace(stage: Stage, onDone?: () => void) {
     if (!running) return;
     const collector = new BaselineCollector();
     const end = performance.now() + LEARN_MS;
-    watch(({ face }) => face && collector.add(face));
+    const unwatch = watch(({ frame }) => frame.face && collector.add(frame.face));
     const timer = setInterval(() => {
       const left = end - performance.now();
       if (left > 0) return setStep({ name: 'running', left });
@@ -51,7 +51,7 @@ export function useLearnFace(stage: Stage, onDone?: () => void) {
     }, 100);
     return () => {
       clearInterval(timer);
-      watch(null);
+      unwatch();
     };
   }, [running, watch]);
 
@@ -88,12 +88,11 @@ export function LearnOverlay({ learning }: { learning: Learning }) {
   if (step.name === 'running') {
     return (
       <div class="learn" ref={box}>
-        <p class="os-titel os-zahl" aria-hidden="true">
-          {Math.ceil(step.left / 1000)}
-        </p>
-        <p role="status">{step.left > 0 ? `Look bored. Do not talk or smile for ${LEARN_MS / 1000} seconds.` : 'Still looking for your face.'}</p>
+        <p role="status">{step.left > 0 ? 'Look at the screen as if you were listening. No talking, no smiling.' : 'Still looking for your face.'}</p>
         <Progress value={1 - step.left / LEARN_MS} label="Learning your face" />
-        <Button onClick={learning.cancel}>Cancel</Button>
+        <Button look="quiet" onClick={learning.cancel}>
+          Cancel
+        </Button>
       </div>
     );
   }

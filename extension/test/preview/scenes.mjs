@@ -51,8 +51,9 @@ const addSound = async (page, { root }) => {
 const startAndFire = async (page) => {
   await page.click('text=Start camera');
   await page.waitForTimeout(900);
-  await page.selectOption('.show-meme select', { label: 'Stonks' });
-  await page.click('.show-meme .os-knopf');
+  await page.click('.stage-more summary');
+  await page.selectOption('.stage-more select', { label: 'Stonks' });
+  await page.click('.stage-more .os-knopf');
   await page.waitForTimeout(1200);
 };
 const hover = (n) => (page) => page.hover(`.board-grid li:nth-child(${n}) button`);
@@ -156,16 +157,15 @@ export const SETS = {
     width: 1900,
     scenes: [
       studio('meme in the mirror', 'stage', { size: NARROW, act: startAndFire }),
-      studio('say it, 9:16, recording', 'stage', {
+      studio('technical, 9:16, recording', 'stage', {
         size: NARROW,
         dark: true,
         act: async (page, { out }) => {
           await page.click('text=Start camera');
           await page.waitForTimeout(900);
           await page.click('text=9:16');
+          await page.click('text=Technical');
           await page.click('.record .os-knopf');
-          await page.fill('.speech-test input', 'Straight to the moon');
-          await page.click('text=Test it');
           await page.waitForTimeout(1800);
           const download = page.waitForEvent('download');
           const before = await page.screenshot();
@@ -206,15 +206,12 @@ export const SETS = {
         size: NARROW,
         act: async (page) => {
           await page.click('text=Start camera');
-          await page.click('.numbers summary');
-          const ready = page.waitForSelector('.learn-row .os-knopf:not(:disabled)', { timeout: 20000 });
-          const talk = setInterval(() => page.textContent('.numbers').then(console.log, () => {}), 2500);
-          await ready.finally(() => clearInterval(talk));
-          await page.click('.learn-row .os-knopf');
+          await page.click('text=Technical');
+          await page.click('.jobs .os-knopf:not(:disabled) >> text=Learn my face', { timeout: 20000 });
           await page.waitForTimeout(1500);
           console.log(await page.textContent('.learn'));
           await page.waitForSelector('.learn [role=alert], .toasts > *', { timeout: 15000 }).catch(() => {});
-          console.log(await page.textContent('.camera'), await page.textContent('.learn-row'), await page.textContent('.toasts'), await page.textContent('.numbers'));
+          console.log(await page.textContent('.camera'), await page.textContent('.jobs'), await page.textContent('.toasts'), await page.textContent('.facts'));
         },
       }),
     ],

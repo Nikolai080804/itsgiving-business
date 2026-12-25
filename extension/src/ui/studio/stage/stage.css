@@ -1,0 +1,106 @@
+/* Stage: the camera first, what one does here below it, the gestures beside it. */
+.stage { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--os-8); align-items: start; }
+.stage-main { display: grid; gap: var(--os-4); min-width: 0; }
+
+.camera-block { display: grid; gap: var(--os-3); min-width: 0; }
+.camera-head { display: flex; align-items: center; justify-content: space-between; gap: var(--os-4); min-height: 36px; }
+.pose-line { display: flex; align-items: center; gap: var(--os-3); min-width: 0; font-size: 15px; color: var(--os-tinte-3); }
+.pose-line[data-held='true'] { color: var(--os-tinte); }
+.pose-line .progress { width: 120px; }
+.camera { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--os-radius-fenster); background: var(--os-flaeche-3); border: 1px solid var(--os-linie); }
+.camera-picture, .camera-picture video, .technical-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+.camera-picture video, .technical-layer { object-fit: contain; }
+.technical-layer { pointer-events: none; }
+.camera-off { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: var(--os-2); padding: var(--os-6); text-align: center; }
+.camera-off p { max-width: 44ch; }
+.camera-off .os-knopf { margin-top: var(--os-2); }
+
+.stage-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--os-4); }
+.record, .record fieldset { display: flex; align-items: center; flex-wrap: wrap; gap: var(--os-4); }
+.record fieldset { border: 0; margin: 0; padding: 0; }
+.record fieldset:disabled { opacity: 0.45; }
+.record .os-knopf { min-width: 112px; }
+
+.jobs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--os-6); padding: var(--os-5) 0; border-block: 1px solid var(--os-linie); }
+.jobs > div { display: grid; justify-items: start; align-content: start; gap: var(--os-2); }
+.stage-more { color: var(--os-tinte-3); }
+.stage-more summary { width: fit-content; font-size: 14px; }
+.stage-more > div { display: grid; gap: var(--os-5); padding-top: var(--os-4); color: var(--os-tinte); }
+.show-meme { display: grid; grid-template-columns: minmax(0, 320px) auto auto auto; align-items: center; justify-content: start; gap: var(--os-2); }
+.show-meme .os-knopf { height: 40px; min-width: 84px; }
+.speech-result { min-height: 40px; padding-top: var(--os-2); color: var(--os-tinte-2); }
+
+/* Beside the camera: the gestures, how close each one is, or the check. */
+.stage-side { position: sticky; top: 80px; display: grid; grid-template-rows: auto minmax(0, 1fr); max-height: calc(100dvh - 80px - var(--os-6)); border: 1px solid var(--os-linie); border-radius: var(--os-radius-karte); overflow: hidden; }
+.stage-side > header { display: flex; align-items: baseline; justify-content: space-between; gap: var(--os-3); padding: var(--os-3) var(--os-4); border-bottom: 1px solid var(--os-linie); }
+.side-scroll { overflow-y: auto; }
+
+.gestures li { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: var(--os-3); padding: var(--os-3) var(--os-4); border-bottom: 1px solid var(--os-linie); transition: background var(--os-dauer-aus) var(--ease-standard); }
+.gestures li:last-child { border-bottom: 0; }
+.gestures li[data-held='true'] { background: var(--os-wahl-flaeche); transition-duration: var(--os-dauer-an); }
+.gesture-picture { position: relative; width: 52px; height: 52px; }
+.gesture-picture .pose { border-radius: var(--os-radius-knopf); background: var(--os-flaeche-2); }
+.gesture-tried { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--os-flaeche); color: var(--os-plus); background: var(--os-plus-flaeche); }
+.gesture-name { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: var(--os-2); font-size: 14px; }
+.gestures-free { padding: var(--os-3) var(--os-4) var(--os-4); border-top: 1px solid var(--os-linie); }
+
+.shares { padding: var(--os-2) 0; }
+.shares li { display: grid; grid-template-columns: 112px minmax(0, 1fr) 36px; align-items: center; gap: var(--os-3); height: 32px; padding: 0 var(--os-4); font-size: 14px; color: var(--os-tinte-2); }
+.shares li[data-held='true'] { background: var(--os-wahl-flaeche); color: var(--os-tinte); }
+.shares i { position: relative; height: 3px; border-right: 1.5px solid var(--os-tinte-3); background: var(--os-flaeche-3); }
+.shares i::before { content: ''; position: absolute; inset: 0; background: var(--os-tinte-3); transform: scaleX(var(--share, 0)); transform-origin: left; transition: transform 90ms linear; }
+.shares li[data-on='true'] i::before { background: var(--os-plus); }
+.shares b { font: 500 12px var(--font-os-mono); letter-spacing: 0; text-align: right; color: var(--os-tinte-3); }
+.shares li[data-on='true'] b { color: var(--os-plus); }
+.facts { margin: 0; padding: var(--os-3) var(--os-4) var(--os-4); border-top: 1px solid var(--os-linie); font-size: 13px; }
+.facts > div { display: flex; justify-content: space-between; gap: var(--os-3); padding: 3px 0; }
+.facts dt { color: var(--os-tinte-3); }
+.facts dd { margin: 0; font-variant-numeric: tabular-nums; }
+.readout-problem { padding: 0 var(--os-4) var(--os-4); }
+
+.check { grid-template-rows: auto; }
+.check-pose { aspect-ratio: 4.9 / 3.5; background: var(--os-flaeche-2); }
+.check > .progress { border-radius: 0; height: 3px; }
+.check-words { display: grid; align-content: start; gap: var(--os-2); min-height: 116px; padding: var(--os-4) var(--os-4) 0; }
+.check-words > p:first-child { font-size: 16px; line-height: 1.4; }
+.check-words[data-outcome='seen'] > p:first-child { color: var(--os-plus); }
+.check-hint { font-size: 15px; color: var(--os-wahl-tinte); }
+.check .actions { margin: 0; padding: var(--os-3) var(--os-4) var(--os-4); }
+.check-done { grid-template-rows: auto minmax(0, 1fr) auto; }
+.check-end { display: grid; gap: var(--os-2); padding: var(--os-4); }
+.check-done ul + .check-end { border-top: 1px solid var(--os-linie); }
+.check-end .os-notiz { padding-top: var(--os-1); }
+
+/* Lies over the camera picture while the resting face is learned. */
+.learn { position: absolute; inset: auto var(--os-3) var(--os-3); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--os-2) var(--os-4); padding: var(--os-3) var(--os-4); border-radius: var(--os-radius-karte); background: var(--os-flaeche); box-shadow: var(--os-schatten-2); }
+.learn .progress { grid-row: 2; grid-column: 1 / -1; height: 3px; }
+.learn .actions { margin-top: 0; }
+@media (max-width: 760px) { .learn { grid-template-columns: minmax(0, 1fr); } }
+
+@media (max-width: 1000px) {
+  .stage { grid-template-columns: minmax(0, 1fr); }
+  .stage-side { position: static; max-height: none; }
+  /* While checking, the drawing and the words stand above the picture, where they are seen. */
+  .stage[data-checking='true'] .stage-side { order: -1; }
+  .check { grid-template-columns: 220px minmax(0, 1fr); }
+  .check > header, .check > .progress { grid-column: 1 / -1; }
+  .check > .progress { grid-row: 2; }
+  .check-pose { grid-row: 3 / 5; }
+  .check-words { min-height: 96px; }
+}
+
+/* Drawings of poses. The two tones of the hands are those of the technical view. The skin is mixed from them
+   here: the bones have to stay visible on it by day and by night. */
+.pose { display: block; width: 100%; height: 100%; overflow: hidden; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.pose-body, .pose-head { fill: var(--os-flaeche); stroke: var(--os-linie-stark); stroke-width: var(--thin); }
+.pose-arm { stroke: var(--os-linie); stroke-width: 0.3; }
+.pose-bone, .pose-line { stroke: var(--os-tinte-3); stroke-width: var(--thin); }
+.pose-pupil, .pose-mouth { fill: var(--os-tinte-3); }
+.pose-extra { fill: var(--os-flaeche); stroke: var(--os-tinte-3); stroke-width: calc(var(--thin) * 1.5); }
+.pose [data-side='Left'] { --tone: var(--os-kat-blau); --tint: color-mix(in srgb, var(--os-kat-blau) 14%, var(--os-flaeche)); }
+.pose [data-side='Right'] { --tone: var(--os-kat-bernstein); --tint: color-mix(in srgb, var(--os-kat-bernstein) 14%, var(--os-flaeche)); }
+.pose-flesh-edge { stroke: var(--tone); stroke-width: calc(0.17 + 2 * var(--thin)); }
+.pose-flesh { stroke: var(--tint); stroke-width: 0.17; }
+.pose-palm { fill: var(--tint); stroke: var(--tint); stroke-width: 0.17; }
+.pose-bones { stroke: var(--tone); stroke-width: var(--thin); }
+.pose-tip { fill: var(--tint); stroke: var(--tone); stroke-width: var(--thin); }
