@@ -8,7 +8,7 @@ const row = (name, { author, license, licenseUrl, sourceUrl }) => `| ${name} | $
 const table = (rows) => ['| What | By | Licence | Where from |', '|---|---|---|---|', ...rows].join('\n');
 
 export async function credits() {
-  const { pack } = await loadPack({ free: true });
+  const { pack, bills } = await loadPack({ free: true });
   const memes = pack.reactions.filter((one) => one.kind === 'meme');
   return `# Credits
 
@@ -22,6 +22,12 @@ ${memes.length ? `\n${table(memes.map((one) => row(one.title, one.credit)))}\n` 
 ## Sounds
 
 ${table(pack.sounds.map((one) => row(one.title, one.credit)))}
+
+Tracks with a CC BY licence were cut, and "Disco" was mixed with the air horn above.
+
+## Dollar bills
+
+${table(bills.map((one) => row(one.title, one.credit)))}
 
 ## Quotes
 

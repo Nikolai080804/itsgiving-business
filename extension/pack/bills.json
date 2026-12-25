@@ -1,0 +1,22 @@
+[
+ {
+  "title": "$100, front (series 2006 A)",
+  "file": "front.webp",
+  "credit": {
+   "author": "US Bureau of Engraving and Printing",
+   "license": "Public domain (PD-USGov-money)",
+   "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-USGov-money",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Usdollar100front.jpg"
+  }
+ },
+ {
+  "title": "$100, back (series 2006)",
+  "file": "back.webp",
+  "credit": {
+   "author": "US Bureau of Engraving and Printing",
+   "license": "Public domain (PD-USGov-money)",
+   "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-USGov-money",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:US_$100_series_2006_reverse.jpg"
+  }
+ }
+]

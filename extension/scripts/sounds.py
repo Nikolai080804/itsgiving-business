@@ -1,8 +1,6 @@
-"""Makes the three sounds that are our own: disco loop, rainbow chime, ta-da.
+"""Makes the two sounds that are our own: rainbow chime, ta-da. The music of the party is cut by party-sound.py.
 
     python3 scripts/sounds.py        needs numpy and ffmpeg, writes pack/sounds/*.mp3
-
-The disco loop runs at 124 beats a minute, the same as BEAT_MS in src/engine/draw/effects/party.ts.
 """
 import subprocess
 import sys
@@ -49,43 +47,6 @@ def add(track, sound, at, gain=1.0):
     start = int(at * RATE)
     part = sound[: max(0, len(track) - start)]
     track[start : start + len(part)] += part * gain
-
-
-def disco():
-    beat = 60 / 124
-    track = np.zeros(int(14 * beat * RATE))
-    kick_t = t(0.3)
-    kick = np.sin(2 * np.pi * (48 * kick_t + 32 * (1 - np.exp(-kick_t * 28)) / 9)) * np.exp(-kick_t * 11)
-    hat_t = t(0.12)
-    noise = rng.standard_normal(len(hat_t))
-    hat = (noise - lowpass(noise, 7000)) * np.exp(-hat_t * 38)
-    clap_t = t(0.2)
-    noise = rng.standard_normal(len(clap_t))
-    clap = (lowpass(noise, 3200) - lowpass(noise, 700)) * (np.exp(-clap_t * 22) + 0.6 * np.exp(-((clap_t - 0.012) * 300) ** 2))
-    # Am, F, C, G: two beats of bass per chord and a string stab on the offbeat.
-    chords = [(-24, (0, 3, 7)), (-28, (-4, 0, 3)), (-21, (-9, -5, 0)), (-26, (-2, 2, 5))]
-    for b in range(14):
-        at = b * beat
-        root, chord = chords[(b // 2) % 4]
-        add(track, kick, at, 0.95)
-        add(track, hat, at + beat / 2, 0.35)
-        add(track, hat, at + beat / 4, 0.12)
-        add(track, hat, at + 3 * beat / 4, 0.12)
-        if b % 2:
-            add(track, clap, at, 0.9)
-        for k, octave in enumerate((0, 12, 0, 12)):
-            bt = t(beat / 4 * 0.92)
-            bass = lowpass(saw(note(root + octave), bt, 1), 900) * np.exp(-bt * 7)
-            add(track, bass, at + k * beat / 4, 0.5)
-        st = t(beat * 0.42)
-        stab = sum(saw(note(n), st) for n in chord) / 3 * np.minimum(1, st * 90) * np.exp(-st * 6)
-        add(track, lowpass(stab, 4200), at + beat / 2, 0.42)
-        if b % 4 == 3:
-            zt = t(beat)
-            add(track, sum(np.sin(2 * np.pi * note(n + 12) * zt) for n in chord) * np.exp(-zt * 5) / 3, at, 0.2)
-    fade = np.ones_like(track)
-    fade[-int(0.5 * RATE):] = np.linspace(1, 0, int(0.5 * RATE))
-    return np.tanh(track * 1.1) * fade
 
 
 def rainbow():
@@ -136,6 +97,6 @@ def save(name, samples):
 
 FFMPEG = next((str(p) for p in [Path.home() / ".local/bin/ffmpeg"] if p.exists()), "ffmpeg")
 if __name__ == "__main__":
-    for name, make in {"disco": disco, "rainbow": rainbow, "ta-da": ta_da}.items():
+    for name, make in {"rainbow": rainbow, "ta-da": ta_da}.items():
         if len(sys.argv) < 2 or name in sys.argv[1:]:
             save(name, make())

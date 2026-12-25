@@ -271,6 +271,7 @@
   "kind": "effect",
   "title": "Party",
   "effect": "party",
+  "media": "leo-dance.webp",
   "gesture": "arms_up",
   "phrases": [
    "let's celebrate",
@@ -280,7 +281,12 @@
   ],
   "sound": "disco",
   "layout": "full",
-  "durationMs": 7000
+  "durationMs": 8350,
+  "credit": {
+   "author": "The Wolf of Wall Street, Paramount Pictures, 2013",
+   "license": "copyrighted",
+   "sourceUrl": "https://tenor.com/search/wolf-of-wall-street-wedding-dance-gifs"
+  }
  },
  {
   "id": "rainbow",
