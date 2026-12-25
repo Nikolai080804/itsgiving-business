@@ -31,9 +31,18 @@ in this repository. `reactions.json` names the owner of each one, as far as we c
 | Champagne cork | Kate_is_yellow | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [source](https://freesound.org/people/Kate_is_yellow/sounds/708201/) |
 | Boom | Made for this project | MIT | source |
 | Hold music | Made for this project | MIT | source |
-| Disco | Made for this project with scripts/sounds.py | MIT | source |
+| Disco | "Aurea Carmina" by Kevin MacLeod (incompetech.com), cut to eight seconds | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [source](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400006) |
 | Rainbow chime | Made for this project with scripts/sounds.py | MIT | source |
 | Ta-da | Made for this project with scripts/sounds.py | MIT | source |
+
+Tracks with a CC BY licence were cut, and "Disco" was mixed with the air horn above.
+
+## Dollar bills
+
+| What | By | Licence | Where from |
+|---|---|---|---|
+| $100, front (series 2006 A) | US Bureau of Engraving and Printing | [Public domain (PD-USGov-money)](https://commons.wikimedia.org/wiki/Template:PD-USGov-money) | [source](https://commons.wikimedia.org/wiki/File:Usdollar100front.jpg) |
+| $100, back (series 2006) | US Bureau of Engraving and Printing | [Public domain (PD-USGov-money)](https://commons.wikimedia.org/wiki/Template:PD-USGov-money) | [source](https://commons.wikimedia.org/wiki/File:US_$100_series_2006_reverse.jpg) |
 
 ## Quotes
 

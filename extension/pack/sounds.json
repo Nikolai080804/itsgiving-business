@@ -239,10 +239,12 @@
   "id": "disco",
   "title": "Disco",
   "media": "disco.mp3",
-  "durationMs": 6820,
+  "durationMs": 8350,
   "credit": {
-   "author": "Made for this project with scripts/sounds.py",
-   "license": "MIT"
+   "author": "\"Aurea Carmina\" by Kevin MacLeod (incompetech.com), cut to eight seconds",
+   "license": "CC BY 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "sourceUrl": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400006"
   }
  },
  {

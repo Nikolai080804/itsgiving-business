@@ -37,8 +37,8 @@ Hold the pose until the meme appears. To get the same one again, let go first.
 | Eyes to the side, head still | Monkey Puppet | WHO BROKE THE MODEL? |
 | Both hands on your head | This Is Fine | RUNWAY: 3 WEEKS |
 | A T with both hands | What this meeting costs | a running counter |
-| Both arms up | Party | |
-| A heart with both hands | Rainbow | BUY HIGH, SELL LOW |
+| Both arms up | Party | dollar bills and disco light |
+| A heart with both hands | Rainbow | BUY HIGH SELL LOW |
 
 Facepalm, shrug and six more poses are recognised and free for memes of your own.
 

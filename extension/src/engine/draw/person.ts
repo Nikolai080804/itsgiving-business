@@ -1,8 +1,8 @@
 // Parts adapted from Overreact (MIT, Taradepan R and contributors)
 
+import type { Box } from '../../shared/protocol.ts';
 import { clamp, smooth } from './motion.ts';
-
-type Picture = ImageBitmap | OffscreenCanvas;
+import { Trust, type Verdict } from './trust.ts';
 
 /**
  * Confidence to opacity. A bit of the last mask is mixed in against flicker at the edges; the steep
@@ -16,38 +16,36 @@ export function maskToAlpha(data: Float32Array, memory: Float32Array, out: Uint8
   }
 }
 
-/** How far back shapes can be asked for. */
-const REMEMBER_MS = 700;
-
-interface Past {
-  at: number;
-  mask: OffscreenCanvas;
-  tinted: Map<string, OffscreenCanvas>;
-}
-
-/** Cuts the person out of the current frame, only when somebody asks for it. */
+/** Where the person is in the picture, for things that go behind them. */
 export class PersonLayer {
   #mask: OffscreenCanvas | null = null;
   #raw: OffscreenCanvas | null = null;
   #image: ImageData | null = null;
   #memory = new Float32Array(0);
-  #cut: OffscreenCanvas | null = null;
-  #cutFrom: Picture | null = null;
   #has = false;
-  /** Oldest first. Kept only while somebody draws shapes. */
-  #past: Past[] = [];
-  #shapesDrawn = false;
+  #trust = new Trust();
+  #face: Box | null = null;
 
-  get ready(): boolean {
-    return this.#has;
+  /** Whether the outline may be used. Everything that goes behind the person asks for this. */
+  get trusted(): boolean {
+    return this.#has && this.#trust.earned;
   }
 
-  setMask(data: Float32Array | null, width: number, height: number, now = 0): void {
-    this.#cutFrom = null;
+  /** The softened outline of the last mask, opacity in the alpha channel. */
+  get outline(): OffscreenCanvas | null {
+    return this.#has ? this.#mask : null;
+  }
+
+  /** What the check found last, for the storyboard. */
+  get verdict(): Verdict {
+    return this.#trust.last;
+  }
+
+  setMask(data: Float32Array | null, width: number, height: number): void {
     this.#has = !!data && width > 0 && height > 0 && data.length >= width * height;
     if (!data || !this.#has) {
       this.#memory = new Float32Array(0);
-      this.#past = [];
+      this.#trust.forget();
       return;
     }
     if (!this.#raw || !this.#mask || this.#raw.width !== width || this.#raw.height !== height) {
@@ -67,75 +65,11 @@ export class PersonLayer {
     g.filter = `blur(${Math.max(0.5, width / 320)}px)`;
     g.drawImage(this.#raw, 0, 0);
     g.filter = 'none';
-    if (this.#shapesDrawn) this.#remember(this.#mask, now);
-    this.#shapesDrawn = false;
+    this.#trust.see(data, width, height, this.#face);
   }
 
-  #remember(mask: OffscreenCanvas, now: number): void {
-    this.#past = this.#past.filter((one) => one.at < now && now - one.at <= REMEMBER_MS);
-    const copy = new OffscreenCanvas(mask.width, mask.height);
-    copy.getContext('2d')?.drawImage(mask, 0, 0);
-    this.#past.push({ at: now, mask: copy, tinted: new Map() });
-  }
-
-  /** The person as a flat shape in one colour, as they were `agoMs` ago. `place` moves the picture-sized shape. */
-  drawShape(
-    ctx: OffscreenCanvasRenderingContext2D,
-    { w, h }: { w: number; h: number },
-    mirrored: boolean,
-    colour: string,
-    agoMs: number,
-    place: (ctx: OffscreenCanvasRenderingContext2D) => void,
-  ): boolean {
-    this.#shapesDrawn = true;
-    const newest = this.#past.at(-1);
-    if (!newest) return false;
-    const past = this.#past.findLast((one) => newest.at - one.at >= agoMs) ?? this.#past[0]!;
-    let shape = past.tinted.get(colour);
-    if (!shape) {
-      shape = new OffscreenCanvas(past.mask.width, past.mask.height);
-      const g = shape.getContext('2d');
-      if (!g) return false;
-      g.drawImage(past.mask, 0, 0);
-      g.globalCompositeOperation = 'source-in';
-      g.fillStyle = colour;
-      g.fillRect(0, 0, shape.width, shape.height);
-      past.tinted.set(colour, shape);
-    }
-    ctx.save();
-    place(ctx);
-    if (mirrored) ctx.transform(-1, 0, 0, 1, w, 0);
-    ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(shape, 0, 0, w, h);
-    ctx.restore();
-    return true;
-  }
-
-  /** A new camera picture: the old cut-out is no longer valid. */
-  newFrame(): void {
-    this.#cutFrom = null;
-  }
-
-  /** `mirrored` turns the cut-out of the unmirrored frame round. */
-  draw(ctx: OffscreenCanvasRenderingContext2D, frame: Picture, mirrored: boolean): void {
-    const { width: w, height: h } = frame;
-    if (!this.#has || !this.#mask) return;
-    if (this.#cutFrom !== frame || !this.#cut) {
-      if (!this.#cut || this.#cut.width !== w || this.#cut.height !== h) this.#cut = new OffscreenCanvas(w, h);
-      const g = this.#cut.getContext('2d');
-      if (!g) return;
-      g.globalCompositeOperation = 'copy';
-      g.imageSmoothingQuality = 'low';
-      g.drawImage(this.#mask, 0, 0, w, h);
-      g.globalCompositeOperation = 'source-in';
-      g.drawImage(frame, 0, 0);
-      this.#cutFrom = frame;
-    }
-    ctx.save();
-    ctx.setTransform(mirrored ? -1 : 1, 0, 0, 1, mirrored ? w : 0, 0);
-    ctx.globalAlpha = 1;
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.drawImage(this.#cut, 0, 0);
-    ctx.restore();
+  /** The check needs to know where the face is. The last one stays while a hand hides it. */
+  see(face: Box | null): void {
+    if (face) this.#face = face;
   }
 }

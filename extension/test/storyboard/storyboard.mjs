@@ -1,7 +1,7 @@
 /**
  * Contact sheet of everything the renderer can draw.
  *
- *   node test/storyboard/storyboard.mjs [main|shapes|large|dance] [--time] [--gpu]
+ *   node test/storyboard/storyboard.mjs [main|shapes|large] [--time] [--gpu]
  *
  * Needs local/storyboard/person.json (photo, mask and face as shares of the photo) and the pictures
  * in local/memes. Nothing of that is part of the repository.
@@ -41,8 +41,8 @@ const bundle = await build({
 });
 const script = bundle.outputFiles[0]?.text ?? '';
 
-const folders = { '/public/': join(root, 'public'), '/person/': join(local, 'storyboard'), '/memes/': join(local, 'memes') };
-const types = { '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json', '.woff2': 'font/woff2' };
+const folders = { '/public/pack/': join(root, 'pack'), '/public/': join(root, 'public'), '/person/': join(local, 'storyboard'), '/memes/': join(local, 'memes') };
+const types = { '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.woff2': 'font/woff2' };
 
 async function serve(route) {
   const path = decodeURIComponent(new URL(route.request().url()).pathname);

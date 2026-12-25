@@ -1,12 +1,15 @@
 /** Turns a reaction or a quote into something the director can put on screen: pictures loaded, text chosen. */
 import type { Picker } from '../core/picker.ts';
-import type { Character, EffectReaction, Layout, Quote, Reaction } from '../core/types.ts';
+import type { Character, EffectReaction, Layout, MediaRef, Quote, Reaction } from '../core/types.ts';
 import type { Settings } from '../shared/settings.ts';
 import { quoteDuration, type Cause, type Showing } from './director.ts';
 import type { MediaStore } from './media.ts';
 
 /** Room for a caption when the picture says nothing else, share of its height. */
 const CAPTION_ROOM = 0.36;
+
+/** The picture an effect may bring along. Left out of the pack where the file is missing, see scripts/pack.mjs. */
+export const pictureWith = (reaction: EffectReaction): MediaRef | null => (reaction as { media?: MediaRef }).media ?? null;
 
 export interface CastParts {
   media: MediaStore;
@@ -34,11 +37,14 @@ export class Cast {
     };
     if (reaction.kind === 'effect') {
       if (reaction.effect === 'film') throw new Error('a film scene needs a line');
+      const extra = pictureWith(reaction);
+      const picture = extra && (await this.#o.media.picture(extra, reaction.title));
+      const seen = picture && !picture.broken ? { frames: picture.frames, delays: picture.delays } : {};
       return {
         ...base,
         gesture: null, // an effect plays to its end, whatever the hands do
-        scene: { type: 'effect', effect: reaction.effect, params: this.#params(reaction), memory: {} },
-        release: () => {},
+        scene: { type: 'effect', effect: reaction.effect, params: this.#params(reaction), memory: {}, ...seen },
+        release: () => picture?.release(),
       };
     }
     const picture = reaction.media && (await this.#o.media.picture(reaction.media, reaction.title));

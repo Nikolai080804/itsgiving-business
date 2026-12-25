@@ -104,6 +104,9 @@ async function tiles(set: string): Promise<Tile[]> {
   const parker = line("A million dollars isn't cool. You know what's cool? A billion dollars.", 'Sean Parker', 'The Social Network, 2010');
   const cost = effect('meeting-cost', { people: 9, hourly: 85, currency: 'EUR', startedAt: 47 * 60_000 });
 
+  // The dancing man as a still. How the party moves is seen in party.mjs.
+  const money: EffectScene = { ...effect('party'), frames: [await load('/memes/leo-dance.webp')], delays: [100] };
+
   const main: Tile[] = [
     { name: 'bean', scene: await meme('mr-bean-thumbs-up.jpg', 'side', 'Did not read. Approved.'), at: 900 },
     { name: 'stonks', scene: await meme('stonks.png', 'side', 'ADDED AI TO THE PITCH DECK', 0.25), at: 900, seat: LEFT },
@@ -118,15 +121,14 @@ async function tiles(set: string): Promise<Tile[]> {
     { name: 'rainbow 500 ms', scene: effect('rainbow'), at: 560 },
     { name: 'rainbow', scene: effect('rainbow'), at: 2200 },
     { name: 'rainbow, side', scene: effect('rainbow'), at: 2200, seat: RIGHT },
-    { name: 'party 160 ms', scene: effect('party'), at: 160 },
-    { name: 'party 900 ms', scene: effect('party'), at: 900 },
-    { name: 'party', scene: effect('party'), at: 2540 },
-    { name: 'party, side', scene: effect('party'), at: 3300, seat: LEFT },
-    { name: 'party, far', scene: effect('party'), at: 3000, seat: FAR },
+    { name: 'party 300 ms', scene: money, at: 300 },
+    { name: 'party 900 ms', scene: money, at: 900 },
+    { name: 'party', scene: money, at: 2540 },
+    { name: 'party, side', scene: money, at: 3300, seat: LEFT },
+    { name: 'party, far, no card', scene: effect('party'), at: 3000, seat: FAR },
+    { name: 'party, end', scene: money, at: 7600, remaining: 750 },
   ];
   if (set === 'main') return main;
-  // Every pose of the dance, on the beat and half way to the next one.
-  if (set === 'dance') return Array.from({ length: 16 }, (_, i) => ({ name: `dance ${i}`, scene: effect('party'), at: 700 + i * 390, seat: FAR }));
   if (set === 'large') return ['film', 'film, long', 'rainbow', 'party 900 ms', 'party', 'laugh'].flatMap((name) => main.find((t) => t.name === name) ?? []);
 
   // Other shapes of picture, the mirrored preview, no mask, close up.
@@ -136,20 +138,20 @@ async function tiles(set: string): Promise<Tile[]> {
   return [
     { name: '4:3 film', scene: parker, at: 2000, size: old },
     { name: '4:3 rainbow', scene: effect('rainbow'), at: 2000, size: old },
-    { name: '4:3 party', scene: effect('party'), at: 2000, size: old },
+    { name: '4:3 party', scene: money, at: 2000, size: old },
     { name: '4:3 side', scene: await meme('monkey-puppet.jpg', 'side', 'When they ask who broke the build'), at: 900, size: old },
     { name: '9:16 film', scene: parker, at: 2000, size: tall, seat: high },
     { name: '9:16 rainbow', scene: effect('rainbow'), at: 2000, size: tall, seat: high },
-    { name: '9:16 party', scene: effect('party'), at: 2000, size: tall, seat: high },
+    { name: '9:16 party', scene: money, at: 2000, size: tall, seat: high },
     { name: '9:16 cost', scene: cost, at: 900, size: tall, seat: high },
     { name: 'mirror film', scene: gekko, at: 2000, seat: LEFT, mirrored: true },
     { name: 'mirror rainbow', scene: effect('rainbow'), at: 2000, seat: LEFT, mirrored: true },
-    { name: 'mirror party', scene: effect('party'), at: 2000, seat: LEFT, mirrored: true },
+    { name: 'mirror party', scene: money, at: 2000, seat: LEFT, mirrored: true },
     { name: 'mirror side', scene: main[0]?.scene ?? cost, at: 900, seat: LEFT, mirrored: true },
     { name: 'rainbow, no mask', scene: effect('rainbow'), at: 2000, noMask: true },
-    { name: 'party, no mask', scene: effect('party'), at: 2000, noMask: true },
+    { name: 'party, no mask', scene: money, at: 2000, noMask: true },
     { name: 'close, rainbow', scene: effect('rainbow'), at: 2000, seat: CLOSE },
-    { name: 'close, party', scene: effect('party'), at: 2000, seat: CLOSE },
+    { name: 'close, party', scene: money, at: 2000, seat: CLOSE },
   ];
 }
 
@@ -166,7 +168,7 @@ window.storyboard = async ({ set, time }) => {
   const person = (await (await fetch('/person/person.json')).json()) as Person;
   const studio = new Studio(person, await load(`/person/${person.photo}`), person.mask ? await load(`/person/${person.mask}`) : null);
   const errors: string[] = [];
-  const renderer = createRenderer({ resolveUrl: (path) => `/public/${path}`, onError: (e) => errors.push(String(e)) });
+  const renderer = createRenderer({ resolveUrl: (path) => `/public/${path}`, onError: (e) => errors.push(String(e)), slowIsFine: true });
   await renderer.init();
 
   const list = await tiles(set);
@@ -191,12 +193,13 @@ window.storyboard = async ({ set, time }) => {
       const seed = tile.seed ?? r * 10 + i + 1;
       // Every tile is a showing of its own.
       const scene: Scene = tile.scene.type === 'effect' ? { ...tile.scene, memory: {} } : tile.scene;
-      const moments = [0, tile.at * 0.5];
+      // Enough looks for the outline to be trusted, see trust.ts.
+      const moments = [0, 0.2, 0.4, 0.6, 0.8].map((share) => share * tile.at);
       const end = tile.at + (tile.remaining ?? 3000);
       let out: ImageBitmap | null = null;
       for (const t of [...moments, tile.at]) {
         const active: ActiveScene[] = [{ scene, elapsed: t, remaining: end - t, seed }];
-        renderer.setMask(tile.noMask || !renderer.needsPerson(active) ? null : shot.mask, 256, Math.round((256 * h) / w), t);
+        renderer.setMask(tile.noMask || !renderer.needsPerson(active) ? null : shot.mask, 256, Math.round((256 * h) / w));
         const anchors = { ...shot.anchors, ts: t };
         out?.close();
         out = renderer.compose(shot.frame, active, anchors);
@@ -229,7 +232,7 @@ window.storyboard = async ({ set, time }) => {
           const t = from + k * 33;
           const active: ActiveScene[] = scene ? [{ scene, elapsed: t, remaining: 9000 - t, seed: 500 }] : [];
           const anchors = { ...shot.anchors, ts: t };
-          if (renderer.needsPerson(active)) renderer.setMask(shot.mask, 256, 144, t);
+          if (renderer.needsPerson(active)) renderer.setMask(shot.mask, 256, 144);
           const out = renderer.compose(shot.frame, active, anchors);
           probe.drawImage(out, 0, 0, 1, 1);
           out.close();

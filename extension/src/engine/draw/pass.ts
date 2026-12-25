@@ -1,6 +1,7 @@
 import type { Rect } from './layout.ts';
 import type { DrawContext } from './types.ts';
 import { ease } from './motion.ts';
+import type { Till } from './bills/till.ts';
 
 type Ctx = OffscreenCanvasRenderingContext2D;
 
@@ -10,6 +11,15 @@ export interface Pass extends DrawContext {
   /** Base length for sizes: the height, less in narrow pictures. */
   u: number;
   mirrored: boolean;
+  /** The camera picture as it came, unmirrored. */
+  frame: ImageBitmap | OffscreenCanvas;
+  /**
+   * The person's outline, small, unmirrored, opacity in the alpha channel. To be faded in and out with
+   * `hasPerson`: things behind the person are cut along it, the person is never cut out of the picture.
+   */
+  outline: OffscreenCanvas | null;
+  /** The party's money and the graphics card that draws it. */
+  till: Till;
   /** Smoothed face in pixels of the UNMIRRORED picture, a guess when none was ever seen. */
   face: Rect;
   /** True when `face` was really seen during this showing. */

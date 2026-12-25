@@ -1,164 +1,153 @@
-/** "Buy high, sell low", said with full confidence: a rainbow around the head, BUY up high, SELL down low. */
+/**
+ * "Buy high, sell low", said with full confidence: a rainbow over the head, BUY HIGH up high, SELL LOW down low.
+ * The rainbow is light, not paint: it adds to the room behind it and has no hard edge anywhere.
+ */
 import type { ActiveScene, EffectScene } from '../types.ts';
 import type { Pass } from '../pass.ts';
-import { posed } from '../pass.ts';
+import { glide, posed } from '../pass.ts';
 import { C, fade, RAINBOW } from '../palette.ts';
-import { clamp, DEG, LEAVE_MS, lerp, outBack, outCubic, rand, smooth, TAU } from '../motion.ts';
-import { memeTextSprite } from '../paint.ts';
-import { sprite, stamp } from '../sprites.ts';
+import { clamp, DEG, LEAVE_MS, lerp, outBack, outCubic, smooth } from '../motion.ts';
+import { fitMeme, memeTextSprite } from '../paint.ts';
+import { stamp } from '../sprites.ts';
 
-const ARC_MS = 850;
+const ARC_MS = 1100;
 const BUY_AT = 420;
-const SELL_AT = 1150;
+const SELL_AT = 1250;
+/** The bow is soft, so it is painted small. */
+const SMALL = 0.5;
 
 interface Arc {
   x: number;
   y: number;
-  outer: number;
+  /** Middle of the coloured band, and its width. */
+  r: number;
   band: number;
 }
 
 /** High enough to clear the hair, wide enough to stand on both sides of the shoulders. Unmirrored. */
-function arcAround(c: Pass): Arc {
-  const { w, h, u, face } = c;
-  const y = Math.max(face.y + face.h * 1.5, h * 0.72);
-  const outer = Math.min(y - h * 0.035, w * 0.47);
-  return { x: clamp(face.x + face.w / 2, w * 0.36, w * 0.64), y, outer, band: Math.min(u * 0.034, (outer * 0.36) / RAINBOW.length) };
+function arcAround({ w, h, u, face }: Pass): Arc {
+  const band = u * 0.2;
+  const highest = h * 0.03 + band / 2;
+  const ground = Math.max(face.y + face.h * 1.7, h * 0.86);
+  const r = Math.min(ground - highest, w * 0.44);
+  // In a narrow picture the bow is small. Then it goes over the head and not through the chest.
+  const top = Math.max(highest, face.y - face.h * 0.45);
+  return { x: clamp(face.x + face.w / 2, w * 0.38, w * 0.62), y: Math.min(ground, top + r), r, band };
 }
 
-function cloud(c: Pass, x: number, y: number, size: number, alpha: number): void {
-  const puff = sprite('cloud', size, size * 0.56, size * 0.08, (g) => {
-    g.shadowColor = fade(C.deep, 0.35);
-    g.shadowBlur = size * 0.05;
-    g.fillStyle = C.white;
-    g.beginPath();
-    for (const [cx, cy, r] of [[0.2, 0.38, 0.16], [0.42, 0.24, 0.23], [0.68, 0.3, 0.19], [0.84, 0.41, 0.13], [0.5, 0.42, 0.14]] as const) {
-      g.moveTo((cx + r) * size, cy * size);
-      g.arc(cx * size, cy * size, r * size, 0, TAU);
-    }
-    g.fill();
-  });
-  c.ctx.globalAlpha = alpha;
-  stamp(c.ctx, puff, x - size / 2, y - size * 0.3);
-}
+let paper: OffscreenCanvas | null = null;
 
-function bow(c: Pass, arc: Arc, grown: number): void {
-  const { ctx } = c;
+/** The bow alone on black, to be added to the picture. */
+function bow(c: Pass, arc: Arc, grown: number, cut: number): OffscreenCanvas | null {
+  const [w, h] = [Math.ceil(c.w * SMALL), Math.ceil(c.h * SMALL)];
+  if (!paper || paper.width !== w || paper.height !== h) paper = new OffscreenCanvas(w, h);
+  const g = paper.getContext('2d');
+  if (!g) return null;
+  g.reset();
+  g.scale(SMALL, SMALL);
   const x = c.px(arc.x);
-  // Grows from the person's right to the left in the picture, turned round in the preview.
-  const from = c.mirrored ? 0 : Math.PI;
-  const to = c.mirrored ? -Math.PI * grown : Math.PI + Math.PI * grown;
-  ctx.save();
-  ctx.lineCap = 'butt';
-  RAINBOW.forEach((colour, i) => {
-    ctx.strokeStyle = colour;
-    // A hair wider than its share, otherwise the camera picture shines through between two bands.
-    ctx.lineWidth = arc.band * 1.06;
-    ctx.beginPath();
-    ctx.arc(x, arc.y, arc.outer - arc.band * (i + 0.5), from, to, c.mirrored);
-    ctx.stroke();
-  });
-  ctx.restore();
-}
+  const [inner, outer] = [arc.r - arc.band / 2, arc.r + arc.band / 2];
+  const ring = (from: number, to: number, strength: number, turned: boolean): void => {
+    const light = g.createRadialGradient(x, arc.y, from, x, arc.y, to);
+    const colours = turned ? [...RAINBOW].reverse() : RAINBOW;
+    colours.forEach((colour, i) => light.addColorStop(i / (colours.length - 1), colour));
+    g.globalAlpha = strength;
+    g.fillStyle = light;
+    g.beginPath();
+    g.arc(x, arc.y, to, 0, 2 * Math.PI);
+    g.arc(x, arc.y, from, 0, 2 * Math.PI, true);
+    g.fill();
+  };
+  // The sky inside of a real rainbow is brighter than the sky outside of it.
+  const glow = g.createRadialGradient(x, arc.y, 0, x, arc.y, inner + arc.band * 0.3);
+  glow.addColorStop(0, 'rgba(150, 165, 190, 0.05)');
+  glow.addColorStop(0.85, 'rgba(150, 165, 190, 0.2)');
+  glow.addColorStop(1, 'rgba(150, 165, 190, 0)');
+  g.fillStyle = glow;
+  g.fillRect(0, 0, c.w, c.h);
+  g.globalCompositeOperation = 'lighter';
+  ring(inner, outer, 1, false);
+  // And there is a second, faint one with the colours the other way round.
+  ring(outer + arc.band * 0.7, outer + arc.band * 1.9, 0.2, true);
 
-function sparkles(c: Pass, arc: Arc, seed: number, elapsed: number): void {
-  const { ctx, u } = c;
-  ctx.save();
-  ctx.fillStyle = C.white;
-  for (let i = 0; i < 22; i++) {
-    const angle = Math.PI * (1 + rand(seed, i));
-    const radius = arc.outer + (rand(seed, i + 50) - 0.72) * arc.band * 13;
-    const blink = Math.max(0, Math.sin(elapsed / 170 + rand(seed, i + 100) * TAU));
-    if (elapsed < rand(seed, i + 150) * ARC_MS || blink <= 0.05) continue;
-    const x = c.px(arc.x + Math.cos(angle) * radius);
-    const y = arc.y + Math.sin(angle) * radius;
-    const r = u * lerp(0.01, 0.026, rand(seed, i + 200)) * blink;
-    ctx.beginPath();
-    for (let k = 0; k < 8; k++) {
-      const reach = k % 2 ? r * 0.28 : r;
-      const a = (k * TAU) / 8;
-      if (k) ctx.lineTo(x + Math.cos(a) * reach, y + Math.sin(a) * reach);
-      else ctx.moveTo(x + reach, y);
-    }
-    ctx.fill();
+  // It appears from one foot to the other and fades towards the ground. The angles run over the top half.
+  g.globalCompositeOperation = 'destination-in';
+  g.globalAlpha = 1;
+  const seen = g.createConicGradient(Math.PI, x, arc.y);
+  const front = 0.5 * grown * 1.2;
+  const at = (turn: number): number => {
+    const way = c.mirrored ? 0.5 - turn : turn;
+    return smooth(-0.01, 0.075, turn) * smooth(-0.01, 0.075, 0.5 - turn) * (1 - smooth(front - 0.1, front, way));
+  };
+  for (let i = 0; i <= 24; i++) seen.addColorStop(i / 48, `rgba(0, 0, 0, ${at(i / 48).toFixed(3)})`);
+  seen.addColorStop(0.501, 'rgba(0, 0, 0, 0)');
+  seen.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  g.fillStyle = seen;
+  g.fillRect(0, 0, c.w, c.h);
+
+  // The bow stands behind the person. Where nobody knows their outline, its light gets weaker towards the head.
+  g.globalCompositeOperation = 'destination-out';
+  if (cut > 0.02 && c.outline) {
+    g.save();
+    g.globalAlpha = cut;
+    if (c.mirrored) g.transform(-1, 0, 0, 1, c.w, 0);
+    g.drawImage(c.outline, 0, 0, c.w, c.h);
+    g.restore();
   }
-  ctx.restore();
+  if (cut < 0.98) {
+    const { face } = c;
+    g.globalAlpha = 1 - cut;
+    g.translate(c.px(face.x + face.w / 2), face.y + face.h * 0.4);
+    g.scale(face.w * 0.95, face.h);
+    const head = g.createRadialGradient(0, 0, 0.55, 0, 0, 1);
+    head.addColorStop(0, 'rgba(0, 0, 0, 1)');
+    head.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    g.fillStyle = head;
+    g.fillRect(-1, -1, 2, 2);
+  }
+  return paper;
 }
 
-/** Two words above each other with an arrow beneath or above. */
-function sign(c: Pass, words: [string, string], x: number, y: number, size: number, colour: string, way: 1 | -1, since: number, leave: number, tilt: number): void {
+/** One line in meme letters, as large as the picture allows without touching the face. */
+function line(c: Pass, text: string, top: number, room: number, since: number, leave: number, tilt: number): void {
   if (since <= 0) return;
-  const { ctx } = c;
-  const lines = words.map((word) => memeTextSprite(word, size, null));
-  const wide = Math.max(...lines.map((one) => one.w));
-  const row = size * 1.02;
-  const arrow = size * 0.92;
-  const box = { x: x - wide / 2, y, w: wide, h: row * 2 + arrow };
-  const top = way === 1 ? arrow : 0;
-  posed(ctx, box, { scale: lerp(0.3, 1, outBack(since / 300, 2.2)), alpha: clamp(since / 90) * leave, tilt }, () => {
-    lines.forEach((one, i) => stamp(ctx, one, x - one.w / 2, y + top + i * row));
-    const nudge = Math.sin(since / 160) * size * 0.05 * -way;
-    const tip = way === 1 ? y + nudge : y + row * 2 + arrow * 0.95 + nudge;
-    const tail = tip + way * arrow * 0.82;
-    const [head, stem] = [size * 0.42, size * 0.17];
-    ctx.beginPath();
-    ctx.moveTo(x, tip);
-    ctx.lineTo(x + head, tip + way * head);
-    ctx.lineTo(x + stem, tip + way * head);
-    ctx.lineTo(x + stem, tail);
-    ctx.lineTo(x - stem, tail);
-    ctx.lineTo(x - stem, tip + way * head);
-    ctx.lineTo(x - head, tip + way * head);
-    ctx.closePath();
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = size * 0.15;
-    ctx.strokeStyle = C.night;
-    ctx.stroke();
-    ctx.fillStyle = colour;
-    ctx.fill();
-  });
+  const size = fitMeme(text, c.w * 0.62, room, 1, c.u * 0.17, true).size;
+  if (!size) return;
+  const words = memeTextSprite(text, size, null);
+  const box = { x: (c.w - words.w) / 2, y: top < 0 ? c.h + top - words.h : top, w: words.w, h: words.h };
+  posed(c.ctx, box, { scale: lerp(1.35, 1, outBack(since / 240, 1.1)), alpha: clamp(since / 80) * leave, tilt }, () => stamp(c.ctx, words, box.x, box.y));
 }
 
-export function rainbow(c: Pass, _scene: EffectScene, { elapsed, remaining, seed }: ActiveScene): void {
+export function rainbow(c: Pass, _scene: EffectScene, { elapsed, remaining }: ActiveScene): void {
   const { ctx, w, h, u, face } = c;
-  const leave = clamp(remaining / LEAVE_MS);
+  const leave = clamp(remaining / (LEAVE_MS * 3));
   // Fixed when it appears: a rainbow that follows every nod looks like a hat.
   const arc = (c.memo['arc'] ??= arcAround(c)) as Arc;
-  const on = smooth(0, 300, elapsed) * leave;
 
   ctx.save();
-  const sky = ctx.createLinearGradient(0, 0, 0, h);
-  sky.addColorStop(0, fade(RAINBOW[4]!, 0.5 * on));
-  sky.addColorStop(1, fade(RAINBOW[0]!, 0.28 * on));
-  ctx.fillStyle = sky;
+  // After the rain: the room goes down a little, so that the light has something to stand against.
+  ctx.globalCompositeOperation = 'multiply';
+  ctx.globalAlpha = smooth(0, 500, elapsed) * leave;
+  const [x, y] = [c.px(face.x + face.w / 2), face.y + face.h * 0.6];
+  // Less on the face: people still want to see who is talking.
+  const rain = ctx.createRadialGradient(x, y, face.h * 0.35, x, y, face.h * 2.1);
+  rain.addColorStop(0, fade(C.navy2, 0.16));
+  rain.addColorStop(0.45, fade(C.navy2, 0.46));
+  rain.addColorStop(1, fade(C.navy2, 0.6));
+  ctx.fillStyle = rain;
   ctx.fillRect(0, 0, w, h);
-  if (!c.hasPerson) {
-    // Nothing can go behind the head then, so the head is left out.
-    ctx.beginPath();
-    ctx.rect(0, 0, w, h);
-    ctx.ellipse(c.px(face.x + face.w / 2), face.y + face.h * 0.42, face.w * 0.72, face.h * 0.78, 0, 0, TAU);
-    ctx.clip('evenodd');
+  const [cut = 0] = glide(c.memo, 'cut', [c.hasPerson ? 1 : 0], elapsed, 130);
+  const light = bow(c, arc, outCubic(elapsed / ARC_MS), cut);
+  if (light) {
+    ctx.globalCompositeOperation = 'screen';
+    ctx.globalAlpha = leave * (0.94 + 0.06 * Math.sin(elapsed / 420));
+    ctx.drawImage(light, 0, 0, w, h);
   }
-  ctx.globalAlpha = 0.94 * leave;
-  bow(c, arc, outCubic(elapsed / ARC_MS));
-  const middle = arc.outer - (arc.band * RAINBOW.length) / 2;
-  const size = u * 0.34;
-  cloud(c, c.px(arc.x - middle), arc.y + u * 0.02, size, smooth(0, 200, elapsed) * leave);
-  cloud(c, c.px(arc.x + middle), arc.y + u * 0.02, size, smooth(ARC_MS * 0.6, ARC_MS, elapsed) * leave);
-  ctx.globalAlpha = leave;
-  sparkles(c, arc, seed, elapsed);
   ctx.restore();
 
-  c.drawPerson();
-
-  // As big as the space beside the head allows, but never over the face. Fixed like the bow.
-  const room = (c.memo['room'] ??= { left: face.x - face.w * 0.2, right: w - face.x - face.w * 1.2 }) as { left: number; right: number };
-  const place = (left: boolean) => {
-    const space = left ? room.left : room.right;
-    return { x: c.px(left ? space / 2 : w - space / 2), size: clamp(space * 0.42, u * 0.1, u * 0.2) };
-  };
-  const buy = place(!c.mirrored);
-  const sell = place(c.mirrored);
-  sign(c, ['Buy', 'high'], buy.x, h * 0.045, buy.size, C.nightGreen, 1, elapsed - BUY_AT, leave, -4 * DEG);
-  sign(c, ['Sell', 'low'], sell.x, h * 0.955 - sell.size * 2.96, sell.size, C.nightRed, -1, elapsed - SELL_AT, leave, 3 * DEG);
+  const margin = u * 0.045;
+  const above = Math.max(u * 0.1, face.y - face.h * 0.2 - margin);
+  const below = Math.max(u * 0.1, h - (face.y + face.h) - margin * 1.5);
+  line(c, 'Buy high', margin, above, elapsed - BUY_AT, leave, -1.5 * DEG);
+  line(c, 'Sell low', -margin, below, elapsed - SELL_AT, leave, 1.2 * DEG);
 }
