@@ -9,6 +9,9 @@ const made: { task: string; delegate: string; path: string }[] = [];
 /** How wide the last picture for each task was. */
 const widths = new Map<string, number>();
 let gpuWorks = true;
+/** Corners of the face and of each hand, 0..1. Null: the single points from below. */
+let seen: { face: number[][]; hands: number[][][] } | null = null;
+const corners = (list: number[][]) => list.map(([x, y]) => ({ x, y, z: 0, visibility: 0.9 }));
 
 vi.mock('@mediapipe/tasks-vision', () => {
   const point = { x: 0.5, y: 0.25, z: 0, visibility: 0.9 };
@@ -21,6 +24,8 @@ vi.mock('@mediapipe/tasks-vision', () => {
           calls.push({ task: name, ts });
           widths.set(name, source.width);
           callback?.(result);
+          if (seen && name === 'face') return { ...result, faceLandmarks: [corners(seen.face)] };
+          if (seen && name === 'hands') return { ...result, landmarks: seen.hands.map(corners) };
           return result;
         },
         close: () => {},
@@ -54,6 +59,7 @@ afterAll(() => vi.unstubAllGlobals());
 beforeEach(() => {
   calls.length = made.length = 0;
   gpuWorks = true;
+  seen = null;
 });
 
 async function loaded(): Promise<MediaPipeDetector> {
@@ -110,6 +116,19 @@ describe('MediaPipeDetector', () => {
     const frame = detector.look(picture, 5000, { face: true, hands: false, body: false });
     expect(calls.map((c) => c.task)).toEqual(['face']);
     expect(frame).toMatchObject({ hands: [], body: null });
+  });
+
+  it('drops a tiny hand on the nose, and makes the model forget it, but not every time', async () => {
+    const detector = await loaded();
+    calls.length = 0;
+    const real = [[0.7, 0.4], [0.85, 0.8]];
+    seen = { face: [[0.4, 0.2], [0.6, 0.7]], hands: [[[0.47, 0.4], [0.53, 0.5]], real] };
+    const looks = [5000, 5100, 5200, 5900].map((now) => {
+      const before = calls.length;
+      const { hands } = detector.look(picture, now, { ...everything, body: false });
+      return [hands.map((one) => one.pts[0]!.x), calls.slice(before).map((one) => one.task).join(' ')];
+    });
+    expect(looks).toEqual([[[448], 'face hands hands'], [[448], 'face hands'], [[448], 'face hands'], [[448], 'face hands hands']]);
   });
 
   it('hands over the mask', async () => {

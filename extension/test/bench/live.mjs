@@ -2,7 +2,9 @@
  * The whole way, as in a call: a film from local/bench/user is the camera, the built extension watches it,
  * and this says which meme came when. Needs `npm run build:e2e` and ffmpeg.
  *
- *   node test/bench/live.mjs take-1-part-3 [from] [seconds]
+ *   node test/bench/live.mjs take-1-part-3 [from] [seconds] [--poses]
+ *
+ * With --poses it also says which pose was building up when.
  */
 import { chromium } from '@playwright/test';
 import { spawnSync } from 'node:child_process';
@@ -11,7 +13,8 @@ import { createServer } from 'node:http';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const [film = 'take-1-part-3', from = '0', seconds = '40'] = process.argv.slice(2);
+const [film = 'take-1-part-3', from = '0', seconds = '40'] = process.argv.slice(2).filter((one) => !one.startsWith('--'));
+const poses = process.argv.includes('--poses');
 const root = join(import.meta.dirname, '../..');
 const extension = join(root, 'dist-e2e');
 const user = join(root, '../local/bench/user');
@@ -57,7 +60,15 @@ try {
     const status = await popup.evaluate(() => chrome.runtime.sendMessage({ m: 'status?' })).catch(() => null);
     if (status) costs.push(Math.round(status.detectMs));
   }, 1000);
+  const held = [];
+  let since = null;
+  const follow = poses && setInterval(async () => {
+    const status = await popup.evaluate(() => chrome.runtime.sendMessage({ m: 'status?' })).catch(() => null);
+    if (since === null || !status?.gesture) return;
+    held.push(`${(Number(from) + (Date.now() - since) / 1000).toFixed(1)} ${status.gesture.id} ${Math.round(status.gesture.progress * 100)} %`);
+  }, 100);
   // The file starts again with the camera.
+  since = Date.now();
   const seen = await tab.evaluate(async (ms) => {
     const hook = () => window.__igb;
     await window.fake.camOn();
@@ -81,6 +92,8 @@ try {
   }
   if (!seen.list.length) console.log('nothing came');
   clearInterval(watch);
+  clearInterval(follow);
+  if (held.length) console.log(`poses: ${held.join(', ')}`);
   console.log(`milliseconds per look, every second: ${costs.join(' ')}`);
   const got = new Set(seen.list.map((one) => gestures.get(one.id)));
   const wanted = [...new Set(labels.filter((one) => one.gesture && one.from >= offset && one.to <= offset + Number(seconds)).map((one) => one.gesture))];

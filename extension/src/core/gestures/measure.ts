@@ -1,6 +1,7 @@
 /** Turns one raw camera frame, plus a short memory, into the scene the rules look at. */
 import { Baseline } from '../baseline.ts';
 import { dist, median, palmOf } from '../geometry.ts';
+import { isGhost } from '../ghosts.ts';
 import type { Pt, RawFace, RawFrame, RawHand } from '../types.ts';
 import { viewBody, type BodyView } from './body.ts';
 import { palmLength, viewHand, type HandView, type Side } from './hand.ts';
@@ -59,12 +60,13 @@ function sampleOf(hand: RawHand, ts: number): HandSample {
 }
 
 /**
- * The detector sometimes reports one hand twice. Two real hands in one place have a wrist each.
+ * Without the hands that are none. The detector sometimes reports one hand twice. Two real hands in one place have a wrist each.
  * And in a bottle or a glass it sees a second, much smaller hand right beside the real one.
  */
-function withoutTwins(frame: RawFrame, faceWidth: number): RawHand[] {
-  const [a, b] = frame.hands;
-  if (!a || !b) return frame.hands;
+function realHands(frame: RawFrame, faceWidth: number): RawHand[] {
+  const hands = frame.hands.filter((hand) => !isGhost(hand, frame.face));
+  const [a, b] = hands;
+  if (!a || !b) return hands;
   const apart = a.pts.reduce((sum, p, i) => sum + dist(p, b.pts[i]!), 0) / a.pts.length;
   const place = palmOf(a.pts);
   const wrists = frame.body && [15, 16].filter((i) => (frame.body!.visibility[i] ?? 0) > 0.3 && dist(frame.body!.pts[i]!, place) < 1.1 * faceWidth);
@@ -72,7 +74,7 @@ function withoutTwins(frame: RawFrame, faceWidth: number): RawHand[] {
   if (apart < 0.08 * faceWidth || samePlace) return [a];
   const [small, large] = [palmLength(a.pts), palmLength(b.pts)].sort((x, y) => x - y) as [number, number];
   if (small < 0.62 * large && dist(place, palmOf(b.pts)) < 0.75 * large) return [palmLength(a.pts) === large ? a : b];
-  return frame.hands;
+  return hands;
 }
 
 const inPicture = (p: Pt, frame: RawFrame): boolean => p.x >= 0 && p.y >= 0 && p.x <= frame.w && p.y <= frame.h;
@@ -90,7 +92,7 @@ export class Observer {
   look(frame: RawFrame, base: Baseline): Scene {
     const { ts } = frame;
     const head = this.headIn(frame, base);
-    const samples = head ? withoutTwins(frame, head.w).filter((h) => inPicture(palmOf(h.pts), frame)) : [];
+    const samples = head ? realHands(frame, head.w).filter((h) => inPicture(palmOf(h.pts), frame)) : [];
     const tracks = head ? this.tracks.update(samples.map((h) => sampleOf(h, ts)), ts, head.w) : [];
     const bodySeen = Boolean(frame.body && Math.min(frame.body.visibility[11] ?? 0, frame.body.visibility[12] ?? 0) > 0.5);
     const hands = head ? samples.map((h, i) => viewHand(h, head, sideOf(h, frame, head), tracks[i]!)) : [];
@@ -101,7 +103,7 @@ export class Observer {
       face: frame.face ? this.expression(frame.face, base, ts) : null,
       hands,
       body,
-      claps: this.claps.update(frame.hands.length > 0, body && body.wristsSeen > WRISTS_OF_CLAPS ? body.wrists : null, body?.wristsSeen ?? 0, ts),
+      claps: this.claps.update(frame.hands.some((hand) => !isGhost(hand, frame.face)), body && body.wristsSeen > WRISTS_OF_CLAPS ? body.wrists : null, body?.wristsSeen ?? 0, ts),
       generic: base.generic,
       dwell: (key, on) => this.waiting.ms(key, on, ts),
       share: (key, on, windowMs) => this.shares.of(key, on, ts, windowMs),

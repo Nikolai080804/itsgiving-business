@@ -13,6 +13,7 @@ import {
   type NormalizedLandmark,
   type WasmFileset,
 } from '@mediapipe/tasks-vision';
+import { isGhost } from '../core/ghosts.ts';
 import type { HandShape, Pt, RawBody, RawFace, RawFrame, RawHand } from '../core/types.ts';
 import { Pace, type Detector, type Parts } from './pace.ts';
 
@@ -20,6 +21,8 @@ type Delegate = 'GPU' | 'CPU';
 const WARM_UP = { width: 640, height: 360 };
 /** Twice what the person model looks at. */
 const PERSON_WIDTH = 512;
+/** At most this often the hand model is made to forget what it follows. */
+const FORGET_EVERY_MS = 800;
 
 export class MediaPipeDetector implements Detector {
   #url: (path: string) => string;
@@ -32,6 +35,8 @@ export class MediaPipeDetector implements Detector {
   #lastTs = 0;
   #pace = new Pace();
   #lastBody: RawBody | null = null;
+  #blank = new OffscreenCanvas(WARM_UP.width, WARM_UP.height);
+  #forgotAt = -Infinity;
   state: Detector['state'] = 'idle';
 
   /** url: address of a file in the extension, for models/ and wasm/. */
@@ -59,7 +64,9 @@ export class MediaPipeDetector implements Detector {
     const ts = this.#timestamp(now);
     const started = performance.now();
     const face = parts.face && this.#face ? readFace(this.#face, source, ts) : null;
-    const hands = parts.hands && this.#hands ? readHands(this.#hands, source, ts) : [];
+    const found = parts.hands && this.#hands ? readHands(this.#hands, source, ts) : [];
+    const hands = found.filter((hand) => !isGhost(hand, face));
+    if (hands.length < found.length) this.#forgetHands(now);
     const restMs = performance.now() - started;
     let bodyMs: number | null = null;
     if (!parts.body) this.#lastBody = null;
@@ -70,6 +77,13 @@ export class MediaPipeDetector implements Detector {
     }
     if (parts.face && parts.hands) this.#pace.add(restMs, bodyMs);
     return { ts, w: width, h: height, face, hands, body: this.#lastBody };
+  }
+
+  /** The model follows two hands at most and would keep the one it made up. In an empty picture it loses both. */
+  #forgetHands(now: number): void {
+    if (now - this.#forgotAt < FORGET_EVERY_MS) return;
+    this.#forgotAt = now;
+    this.#hands?.recognizeForVideo(this.#blank, this.#timestamp(now));
   }
 
   /** Calls use() with the confidence per pixel, 1 = person. The data is valid only during the call. */
@@ -119,7 +133,7 @@ export class MediaPipeDetector implements Detector {
       PoseLandmarker.createFromOptions(files, { ...o, numPoses: 1 }),
     );
     // The first look compiles the GPU programs. Do it now, so that the first meme does not stall.
-    const blank = new OffscreenCanvas(WARM_UP.width, WARM_UP.height);
+    const blank = this.#blank;
     blank.getContext('2d')?.fillRect(0, 0, WARM_UP.width, WARM_UP.height);
     this.look(blank, performance.now(), { face: true, hands: true, body: true });
     this.#pace = new Pace();

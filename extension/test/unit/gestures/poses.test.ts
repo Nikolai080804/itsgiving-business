@@ -47,6 +47,19 @@ describe.each(SCALES)('seen from %s', (_, view) => {
   });
 });
 
+describe('a tiny hand in the middle of the face', () => {
+  // The hand model sometimes holds on to a nose after the real hands have left.
+  const ghost = { side: 'Right', at: [-0.05, -0.4], curl: 1, thumb: 'side', roll: 90, scale: 0.35, shape: 'Thumb_Down' } as const;
+
+  it('is no hand and fires nothing', () => {
+    expect(fired(film({ hands: [ghost] } as never, 5000))).toEqual([]);
+  });
+
+  it('does not stand in the way of a real one', () => {
+    expect(fired(film({ hands: [ghost, ...(POSES.thumb_up as { hands: unknown[] }).hands] } as never, 3000))).toEqual(['thumb_up']);
+  });
+});
+
 describe('with a hand that comes and goes', () => {
   it('finger guns stay finger guns when one hand is lost for a moment', () => {
     const one = { ...POSES.finger_guns, hands: (POSES.finger_guns as { hands: unknown[] }).hands.slice(0, 1) };

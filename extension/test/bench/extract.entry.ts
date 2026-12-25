@@ -9,13 +9,14 @@ let clock = 1000;
 
 const round = (value: number) => Math.round(value * 1000) / 1000;
 
-async function extract(pictures: string[], stepMs = 100): Promise<RawFrame[]> {
+/** `steps`: milliseconds between two pictures, one for all or one for each. */
+async function extract(pictures: string[], steps: number | number[] = 100): Promise<RawFrame[]> {
   await detector.load();
   clock = Math.max(clock, performance.now()) + 5000; // a new clip has nothing to do with the last one
   const frames: RawFrame[] = [];
-  for (const address of pictures) {
+  for (const [i, address] of pictures.entries()) {
     const picture = await createImageBitmap(await (await fetch(address)).blob());
-    frames.push(detector.look(picture, (clock += stepMs), { face: true, hands: true, body: true }));
+    frames.push(detector.look(picture, (clock += typeof steps === 'number' ? steps : steps[i]!), { face: true, hands: true, body: true }));
     picture.close();
   }
   return JSON.parse(JSON.stringify(frames, (_, value: unknown) => (typeof value === 'number' ? round(value) : value))) as RawFrame[];

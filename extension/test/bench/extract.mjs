@@ -6,6 +6,8 @@
  *   node test/bench/extract.mjs films [pose]     local/bench/films/<pose>/*.mp4, for movements
  *   node test/bench/extract.mjs poses [pose]     local/bench/poses/<pose>/*.jpg, each held for a good second
  *   node test/bench/extract.mjs user [name]      local/bench/user/*.mp4, a run through all gestures, with <name>.labels.json
+ *   node test/bench/extract.mjs unsteady [name]  the same films, each looked at four times out of step like a busy
+ *                                                computer does. What the models lose and invent depends on it.
  *
  * Films are looked at as often as in a call: 14 times a second.
  */
@@ -26,6 +28,9 @@ const [what = 'talking', only] = process.argv.slice(2);
 const HELD = 14;
 const PER_SECOND = 14;
 const PER_PAGE = 700;
+/** Pictures of a camera between two looks: 70 to 130 milliseconds. */
+const GAPS = [2, 3, 3, 4];
+const TURNS = 4;
 const folders = (path) => readdirSync(path, { withFileTypes: true }).filter((one) => one.isDirectory() && (!only || one.name === only)).map((one) => one.name);
 
 const folder = mkdtempSync(join(tmpdir(), 'igb-bench-'));
@@ -53,7 +58,7 @@ try {
   await openPage();
   const out = join(BENCH, 'frames', what);
   mkdirSync(out, { recursive: true });
-  const see = (pictures, stepMs = 100) => page.evaluate(([list, step]) => window.extract(list, step), [pictures, stepMs]);
+  const see = (pictures, steps = 100) => page.evaluate(([list, step]) => window.extract(list, step), [pictures, steps]);
   let films = 0;
   const watch = async (file) => {
     const name = `film${films++}`;
@@ -71,7 +76,35 @@ try {
     return frames;
   };
 
-  if (what === 'talking' || what === 'user') {
+  const watchUnsteadily = async (file) => {
+    const name = `film${films++}`;
+    mkdirSync(join(folder, name));
+    execFileSync(ffmpeg, ['-v', 'error', '-i', file, '-vf', 'scale=640:-2', '-r', '30', '-q:v', '3', join(folder, name, '%05d.jpg')]);
+    const pictures = readdirSync(join(folder, name)).sort().map((one) => `/${name}/${one}`);
+    const turns = [];
+    for (let turn = 1; turn <= TURNS; turn++) {
+      let state = turn * 7919;
+      const looks = [];
+      for (let i = turn; i < pictures.length; i += GAPS[(state = (state * 48271) % 2147483647) % GAPS.length]) looks.push(i);
+      const frames = [];
+      for (let i = 0; i < looks.length; i += PER_PAGE) {
+        await openPage();
+        const some = looks.slice(i, i + PER_PAGE);
+        frames.push(...(await see(some.map((one) => pictures[one]), some.map((one, k) => (k ? ((one - some[k - 1]) * 1000) / 30 : 100)))));
+      }
+      frames.forEach((one, i) => (one.ts = Math.round((looks[i] * 1000) / 30)));
+      turns.push(frames);
+      console.log(basename(file), `turn ${turn}`, frames.length, 'pictures');
+    }
+    rmSync(join(folder, name), { recursive: true });
+    return turns;
+  };
+
+  if (what === 'unsteady') {
+    for (const film of readdirSync(join(BENCH, 'user')).filter((name) => name.endsWith('.mp4') && (!only || name === `${only}.mp4`))) {
+      writeFileSync(join(out, `${basename(film, '.mp4')}.json`), JSON.stringify(await watchUnsteadily(join(BENCH, 'user', film))));
+    }
+  } else if (what === 'talking' || what === 'user') {
     for (const film of readdirSync(join(BENCH, what)).filter((name) => name.endsWith('.mp4') && (!only || name.startsWith(only)))) {
       writeFileSync(join(out, `${basename(film, '.mp4')}.json`), JSON.stringify(await watch(join(BENCH, what, film))));
     }

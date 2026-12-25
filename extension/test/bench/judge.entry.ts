@@ -208,6 +208,13 @@ for (const file of list('user')) {
       if (hits.some((one) => one.id === label.gesture && one.at >= label.from - 0.3 && one.at <= label.to + 0.3)) first.set(label, first.get(label)! + 1);
     }
   }
+  const turns = existsSync(join(FRAMES, 'unsteady', file)) ? read<RawFrame[][]>('unsteady', file) : [];
+  for (const [i, turn] of turns.entries()) {
+    const { hits } = run([{ ...turn[0]!, ts: 0 }, ...turn], 'normal');
+    const stray = hits.filter((one) => !labels.some((label) => label.gesture === one.id && one.at >= label.from - 0.3 && one.at <= label.to + 0.3));
+    const missing = labels.filter((label) => label.gesture && !hits.some((one) => one.id === label.gesture && one.at >= label.from - 0.3 && one.at <= label.to + 0.3));
+    console.log(`  unsteady camera ${i + 1}: missed ${missing.map((label) => `${label.gesture}@${label.from}`).join(' ') || '-'}  not asked for ${stray.map((one) => `${one.id}@${one.at.toFixed(1)}`).join(' ') || '-'}`);
+  }
   console.log(`  out of step, ${TIMES} times: ${[...first].map(([label, times]) => `${label.gesture}@${label.from} ${Math.round((100 * times) / TIMES)} %`).join(', ')}`);
 }
 
