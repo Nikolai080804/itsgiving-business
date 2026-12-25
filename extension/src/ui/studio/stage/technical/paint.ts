@@ -51,10 +51,13 @@ export function paint(c: Context, w: number, h: number, mirror: boolean, picture
   if (traced.face) paintFace(pen, traced.face);
   if (traced.ruler) paintRuler(pen, traced.ruler);
   for (const hand of traced.hands) paintHand(pen, hand);
-  const panel = picture.panel ? panelBox(pen, picture.rows.length) : null;
+  // A tall picture is narrow and often all face: a smaller panel with two rows leaves the eyes free.
+  const tall = h > w;
+  const [small, rows] = tall ? [{ ...pen, u: 0.88 * pen.u }, picture.rows.slice(0, 2)] : [pen, picture.rows];
+  const panel = picture.panel ? panelBox(small, rows.length) : null;
   for (const hand of traced.hands) paintHandLabel(pen, hand, panel);
   c.globalAlpha = 1;
-  if (picture.panel) paintReadout(pen, picture);
+  if (picture.panel) paintReadout(small, { ...picture, rows });
   c.restore();
 }
 

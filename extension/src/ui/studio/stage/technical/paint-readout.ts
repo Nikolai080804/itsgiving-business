@@ -21,7 +21,7 @@ const ROW = 26;
 
 /** Where the panel lies. At the very top of a tall picture the apps put their own buttons. */
 export function panelBox({ u, w, h }: Pen, rows: number): { x: number; y: number; width: number; height: number } {
-  return { x: 20 * u, y: w >= h ? 20 * u : 0.12 * h, width: WIDTH * u, height: (52 + rows * ROW + 34) * u };
+  return { x: 20 * u, y: w >= h ? 20 * u : 0.1 * h, width: WIDTH * u, height: (52 + rows * ROW + 34) * u };
 }
 
 export function paintReadout(pen: Pen, { traced, rows, held, msPerLook }: Reading): void {

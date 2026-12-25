@@ -19,12 +19,14 @@ export class Technical {
   /** Average brightness of the picture, 0..255. Null until it was measured. */
   light: number | null = null;
   #replay: Replay | null = null;
+  #last: Look | null = null;
   #rows = { live: [] as string[], recorded: [] as string[] };
 
   constructor(private readonly status: () => Status) {}
 
   look(look: Look, now: number): void {
     this.trace.look(look, now);
+    this.#last = look;
     this.#replay?.look(look);
   }
 
@@ -39,6 +41,8 @@ export class Technical {
 
   startRecording(): void {
     this.#replay = new Replay();
+    // So that the first frames are not without anything.
+    if (this.#last) this.#replay.look(this.#last);
   }
 
   endRecording(): void {

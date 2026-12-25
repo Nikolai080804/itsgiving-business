@@ -26,7 +26,7 @@
 .stage-more { color: var(--os-tinte-3); }
 .stage-more summary { width: fit-content; font-size: 14px; }
 .stage-more > div { display: grid; gap: var(--os-5); padding-top: var(--os-4); color: var(--os-tinte); }
-.show-meme { display: grid; grid-template-columns: minmax(0, 320px) auto auto auto; align-items: center; gap: var(--os-2); }
+.show-meme { display: grid; grid-template-columns: minmax(0, 320px) auto auto auto; align-items: center; justify-content: start; gap: var(--os-2); }
 .show-meme .os-knopf { height: 40px; min-width: 84px; }
 .speech-result { min-height: 40px; padding-top: var(--os-2); color: var(--os-tinte-2); }
 
@@ -89,15 +89,16 @@
   .check-words { min-height: 96px; }
 }
 
-/* Drawings of poses. The two tones of the hands are those of the technical view. */
+/* Drawings of poses. The two tones of the hands are those of the technical view. The skin is mixed from them
+   here: the bones have to stay visible on it by day and by night. */
 .pose { display: block; width: 100%; height: 100%; overflow: hidden; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .pose-body, .pose-head { fill: var(--os-flaeche); stroke: var(--os-linie-stark); stroke-width: var(--thin); }
 .pose-arm { stroke: var(--os-linie); stroke-width: 0.3; }
 .pose-bone, .pose-line { stroke: var(--os-tinte-3); stroke-width: var(--thin); }
 .pose-pupil, .pose-mouth { fill: var(--os-tinte-3); }
 .pose-extra { fill: var(--os-flaeche); stroke: var(--os-tinte-3); stroke-width: calc(var(--thin) * 1.5); }
-.pose [data-side='Left'] { --tone: var(--os-kat-blau); --tint: var(--os-kat-blau-flaeche); }
-.pose [data-side='Right'] { --tone: var(--os-kat-bernstein); --tint: var(--os-kat-bernstein-flaeche); }
+.pose [data-side='Left'] { --tone: var(--os-kat-blau); --tint: color-mix(in srgb, var(--os-kat-blau) 14%, var(--os-flaeche)); }
+.pose [data-side='Right'] { --tone: var(--os-kat-bernstein); --tint: color-mix(in srgb, var(--os-kat-bernstein) 14%, var(--os-flaeche)); }
 .pose-flesh-edge { stroke: var(--tone); stroke-width: calc(0.17 + 2 * var(--thin)); }
 .pose-flesh { stroke: var(--tint); stroke-width: 0.17; }
 .pose-palm { fill: var(--tint); stroke: var(--tint); stroke-width: 0.17; }
