@@ -120,4 +120,4 @@ In Desktop-Apps kommt keine Chrome-Erweiterung hinein. Dafür gibt es `desktop/s
 
 Die Meme-Bilder sind Filmbilder, Stockfotos und Zeichnungen, die jemandem gehören. Sie liegen nur auf diesem Rechner in `local/` und kommen beim Bauen dazu. Im öffentlichen Repo landen sie nicht. `npm run zip` im Ordner `extension` baut eine Fassung zum Weitergeben ohne diese Bilder. Dort steht der Meme-Text groß über der Person selbst, und jeder kann im Studio unter **Memes** ein eigenes Bild einsetzen (**Add your picture**).
 
-Die `README.md` schickt neue Nutzer auf die Releases-Seite bei GitHub. Dort liegt Version 0.3.0 vom 25.12.2026. Kommt eine neue Version, baut `npm run zip` das Paket, und Claude lädt es als neues Release hoch.
+Die `README.md` schickt neue Nutzer auf die Releases-Seite bei GitHub. Dort liegt Version 0.4.0 vom 31.12.2026. Kommt eine neue Version, baut `npm run zip` das Paket, und Claude lädt es als neues Release hoch.
